@@ -366,7 +366,7 @@ export const AccountDashboardPage: React.FC = () => {
                 <CardSkeleton />
               </div>
             ) : projects.length === 0 ? (
-              <div className="bg-white rounded-3xl border border-[#E5E7EB] p-12 text-center max-w-lg mx-auto shadow-xs space-y-4">
+              <div className="bg-white rounded-3xl border border-[#E5E7EB] p-6 sm:p-12 text-center max-w-lg mx-auto shadow-xs space-y-4">
                 <div className="w-16 h-16 rounded-2xl bg-[#EBF3EF] border border-[#D5E5DC] flex items-center justify-center text-[#1B3D34] mx-auto shadow-2xs">
                   <Building2 className="w-8 h-8 text-[#1B3D34]" />
                 </div>
@@ -506,7 +506,7 @@ export const AccountDashboardPage: React.FC = () => {
                 <CardSkeleton />
               </div>
             ) : reports.length === 0 ? (
-              <div className="bg-white rounded-3xl border border-[#E5E7EB] p-12 text-center max-w-lg mx-auto shadow-xs space-y-3">
+              <div className="bg-white rounded-3xl border border-[#E5E7EB] p-6 sm:p-12 text-center max-w-lg mx-auto shadow-xs space-y-3">
                 <FileCheck className="w-12 h-12 text-[#687770] mx-auto opacity-70" />
                 <h3 className="text-base font-bold text-[#1B3D34]">Reports you unlock will appear here</h3>
                 <p className="text-xs text-[#707873] leading-relaxed max-w-xs mx-auto">
@@ -526,7 +526,7 @@ export const AccountDashboardPage: React.FC = () => {
                 {reports.map((rep) => (
                   <div
                     key={rep.id}
-                    className="bg-white rounded-2xl border border-[#E5E7EB] p-5 shadow-xs flex items-start justify-between gap-4"
+                    className="bg-white rounded-2xl border border-[#E5E7EB] p-4 sm:p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                   >
                     <div className="space-y-1">
                       <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#EBF3EF] text-[#1B3D34] border border-[#D5E5DC]">
@@ -563,7 +563,7 @@ export const AccountDashboardPage: React.FC = () => {
             {loading ? (
               <TableSkeleton className="border-0 rounded-none p-6" />
             ) : purchases.length === 0 ? (
-              <div className="p-12 text-center text-[#707873] text-xs space-y-2">
+              <div className="p-6 sm:p-12 text-center text-[#707873] text-xs space-y-2">
                 <CreditCard className="w-10 h-10 text-[#687770] mx-auto opacity-70" />
                 <p className="font-semibold text-sm text-[#1B3D34]">No payment transactions found</p>
                 <p>All completed purchases and verified receipts will appear here automatically.</p>
@@ -623,7 +623,7 @@ export const AccountDashboardPage: React.FC = () => {
         {activeTab === 'consultations' && (
           <div className="space-y-4">
             {consultations.length === 0 ? (
-              <div className="bg-white rounded-3xl border border-[#E5E7EB] p-12 text-center max-w-lg mx-auto shadow-xs space-y-3">
+              <div className="bg-white rounded-3xl border border-[#E5E7EB] p-6 sm:p-12 text-center max-w-lg mx-auto shadow-xs space-y-3">
                 <Calendar className="w-12 h-12 text-[#687770] mx-auto opacity-70" />
                 <h3 className="text-base font-bold text-[#1B3D34]">Your consultation requests will appear here</h3>
                 <p className="text-xs text-[#707873] leading-relaxed max-w-xs mx-auto">

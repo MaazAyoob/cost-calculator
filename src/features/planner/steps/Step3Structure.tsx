@@ -56,21 +56,84 @@ const TIER_OPTIONS: QualityTierCard[] = [
 ];
 
 const STEEL_OPTIONS = [
-  { id: 'Tata Tiscon', label: 'Tata Tiscon Fe550D', desc: 'Primary virgin steel rebar with high earthquake ductility' },
-  { id: 'JSW Neosteel', label: 'JSW Neosteel Fe550D', desc: 'High yield strength with uniform ribbed concrete bonding' },
-  { id: 'Indus TMT', label: 'Indus TMT Fe500D', desc: 'Dependable value choice meeting BIS certification' },
+  {
+    id: 'Tata Tiscon',
+    label: 'Tata Tiscon Fe550D',
+    desc: 'Primary virgin steel rebar with high earthquake ductility',
+    swatchStyle: {
+      background: 'repeating-linear-gradient(135deg, #4B5563 0px, #4B5563 4px, #9CA3AF 4px, #9CA3AF 6px)',
+    },
+  },
+  {
+    id: 'JSW Neosteel',
+    label: 'JSW Neosteel Fe550D',
+    desc: 'High yield strength with uniform ribbed concrete bonding',
+    swatchStyle: {
+      background: 'repeating-linear-gradient(135deg, #374151 0px, #374151 4px, #6B7280 4px, #6B7280 6px)',
+    },
+  },
+  {
+    id: 'Indus TMT',
+    label: 'Indus TMT Fe500D',
+    desc: 'Dependable value choice meeting BIS certification',
+    swatchStyle: {
+      background: 'repeating-linear-gradient(135deg, #52525B 0px, #52525B 4px, #A1A1AA 4px, #A1A1AA 6px)',
+    },
+  },
 ];
 
 const CEMENT_OPTIONS = [
-  { id: 'UltraTech', label: 'UltraTech 53G / Super', desc: 'India’s leading cement with high early compressive strength' },
-  { id: 'ACC Cement', label: 'ACC Concrete+ / F2R', desc: 'Consistent mix design with low thermal cracking' },
-  { id: 'Dalmia Bharat', label: 'Dalmia Bharat Composite', desc: 'Corrosion resistant slag formulation for durable slabs' },
+  {
+    id: 'UltraTech',
+    label: 'UltraTech 53G / Super',
+    desc: 'India’s leading cement with high early compressive strength',
+    swatchStyle: {
+      background: 'linear-gradient(135deg, #E5E7EB 0%, #D1D5DB 55%, #F59E0B 100%)',
+    },
+  },
+  {
+    id: 'ACC Cement',
+    label: 'ACC Concrete+ / F2R',
+    desc: 'Consistent mix design with low thermal cracking',
+    swatchStyle: {
+      background: 'linear-gradient(135deg, #E2E8F0 0%, #CBD5E1 60%, #DC2626 100%)',
+    },
+  },
+  {
+    id: 'Dalmia Bharat',
+    label: 'Dalmia Bharat Composite',
+    desc: 'Corrosion resistant slag formulation for durable slabs',
+    swatchStyle: {
+      background: 'linear-gradient(135deg, #E5E7EB 0%, #94A3B8 60%, #183B32 100%)',
+    },
+  },
 ];
 
 const MASONRY_OPTIONS = [
-  { id: 'Concrete Blocks', label: 'Solid Concrete Blocks (6" & 4")', desc: 'Most popular in Bangalore: excellent structural load bearing' },
-  { id: 'AAC Blocks', label: 'AAC Lightweight Blocks', desc: 'Thermal insulation, reduced dead-load and faster construction' },
-  { id: 'Clay Bricks', label: 'Wire-Cut Clay Bricks', desc: 'Traditional red kiln bricks with high thermal mass' },
+  {
+    id: 'Concrete Blocks',
+    label: 'Solid Concrete Blocks (6" & 4")',
+    desc: 'Most popular in Bangalore: excellent structural load bearing',
+    swatchStyle: {
+      background: 'radial-gradient(circle at 30% 30%, #9CA3AF 0%, #6B7280 85%)',
+    },
+  },
+  {
+    id: 'AAC Blocks',
+    label: 'AAC Lightweight Blocks',
+    desc: 'Thermal insulation, reduced dead-load and faster construction',
+    swatchStyle: {
+      background: 'radial-gradient(circle at 30% 30%, #F1F5F9 0%, #CBD5E1 85%)',
+    },
+  },
+  {
+    id: 'Clay Bricks',
+    label: 'Wire-Cut Clay Bricks',
+    desc: 'Traditional red kiln bricks with high thermal mass',
+    swatchStyle: {
+      background: 'linear-gradient(135deg, #C66B4E 0%, #9A3B26 100%)',
+    },
+  },
 ];
 
 export const Step3Structure: React.FC = () => {
@@ -113,16 +176,15 @@ export const Step3Structure: React.FC = () => {
   return (
     <div className="space-y-6 text-left">
       {/* Step Header */}
-      <div className="space-y-1.5 border-b border-[#E5E7EB] pb-4">
-        <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#FAF4E8] border border-[#EADBBD] text-[11px] font-bold text-[#C5A46D]">
-          <Building2 className="w-3.5 h-3.5 text-[#C5A46D]" />
-          <span>STEP 03 OF 05 &bull; QUALITY &amp; MATERIALS</span>
-        </div>
+      <div className="space-y-1.5 border-b border-[#E2E6E2] pb-4">
+        <span className="text-[11px] font-semibold tracking-wider text-[#2B5E50] block">
+          Step 3 of 5 &bull; QUALITY &amp; MATERIALS
+        </span>
         <h2 className="text-2xl sm:text-3xl font-extrabold font-heading text-[#18211E] tracking-tight">
           Choose your construction quality.
         </h2>
-        <p className="text-xs sm:text-sm text-[#66716B] leading-relaxed">
-          Select your building quality tier and preferred brands for steel, cement, and walls.
+        <p className="text-xs sm:text-sm text-[#5C6964] leading-relaxed">
+          Pick your overall finish level and preferred brands for steel, cement, and wall blocks.
         </p>
       </div>
 
@@ -141,7 +203,7 @@ export const Step3Structure: React.FC = () => {
                 key={opt.id}
                 type="button"
                 onClick={() => handleSelectTier(opt)}
-                className={`p-4 rounded-2xl border-2 text-left transition-all cursor-pointer flex flex-col justify-between space-y-3 relative ${
+                className={`p-4 rounded-2xl border-2 text-left transition-all cursor-pointer flex flex-col justify-between space-y-3 relative active:scale-[0.985] ${
                   isSelected
                     ? 'border-[#183B32] bg-[#E8EFE9] shadow-2xs'
                     : 'border-[#E5E7EB] bg-white hover:bg-[#F8F8F6]'
@@ -192,13 +254,20 @@ export const Step3Structure: React.FC = () => {
                   key={st.id}
                   type="button"
                   onClick={() => handleSelectSteel(st.id)}
-                  className={`w-full p-2.5 rounded-xl border text-left transition-all cursor-pointer flex items-center justify-between text-xs ${
+                  className={`w-full p-2.5 rounded-xl border text-left transition-all cursor-pointer flex items-center justify-between text-xs active:scale-[0.985] ${
                     isSelected ? 'border-[#183B32] bg-[#E8EFE9] font-bold text-[#183B32]' : 'border-[#E5E7EB] hover:bg-[#F8F8F6] text-[#66716B]'
                   }`}
                 >
-                  <div>
-                    <span className="block font-semibold text-[#18211E]">{st.label}</span>
-                    <span className="block text-[10px] text-[#66716B]">{st.desc}</span>
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span
+                      aria-hidden="true"
+                      style={st.swatchStyle}
+                      className="w-7 h-7 rounded-lg border border-black/15 shrink-0 shadow-2xs"
+                    />
+                    <div className="min-w-0">
+                      <span className="block font-semibold text-[#18211E]">{st.label}</span>
+                      <span className="block text-[10px] text-[#66716B]">{st.desc}</span>
+                    </div>
                   </div>
                   {isSelected && <Check className="w-3.5 h-3.5 text-[#C66B4E] shrink-0 ml-2" />}
                 </button>
@@ -227,13 +296,20 @@ export const Step3Structure: React.FC = () => {
                   key={cm.id}
                   type="button"
                   onClick={() => handleSelectCement(cm.id)}
-                  className={`w-full p-2.5 rounded-xl border text-left transition-all cursor-pointer flex items-center justify-between text-xs ${
+                  className={`w-full p-2.5 rounded-xl border text-left transition-all cursor-pointer flex items-center justify-between text-xs active:scale-[0.985] ${
                     isSelected ? 'border-[#183B32] bg-[#E8EFE9] font-bold text-[#183B32]' : 'border-[#E5E7EB] hover:bg-[#F8F8F6] text-[#66716B]'
                   }`}
                 >
-                  <div>
-                    <span className="block font-semibold text-[#18211E]">{cm.label}</span>
-                    <span className="block text-[10px] text-[#66716B]">{cm.desc}</span>
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span
+                      aria-hidden="true"
+                      style={cm.swatchStyle}
+                      className="w-7 h-7 rounded-lg border border-black/15 shrink-0 shadow-2xs"
+                    />
+                    <div className="min-w-0">
+                      <span className="block font-semibold text-[#18211E]">{cm.label}</span>
+                      <span className="block text-[10px] text-[#66716B]">{cm.desc}</span>
+                    </div>
                   </div>
                   {isSelected && <Check className="w-3.5 h-3.5 text-[#C66B4E] shrink-0 ml-2" />}
                 </button>
@@ -268,9 +344,16 @@ export const Step3Structure: React.FC = () => {
                   isSelected ? 'border-[#183B32] bg-[#E8EFE9] shadow-2xs' : 'border-[#E5E7EB] hover:bg-[#F8F8F6]'
                 }`}
               >
-                <div className="flex items-center justify-between mb-0.5">
-                  <span className="text-xs font-bold text-[#18211E]">{ms.label}</span>
-                  {isSelected && <Check className="w-3.5 h-3.5 text-[#C66B4E]" />}
+                <div className="flex items-start gap-2.5 mb-1">
+                  <span
+                    aria-hidden="true"
+                    style={ms.swatchStyle}
+                    className="w-8 h-6 rounded-md border border-black/15 shrink-0 mt-0.5 shadow-2xs"
+                  />
+                  <div className="flex-1 flex items-center justify-between gap-1">
+                    <span className="text-xs font-bold text-[#18211E] leading-snug">{ms.label}</span>
+                    {isSelected && <Check className="w-3.5 h-3.5 text-[#C66B4E] shrink-0" />}
+                  </div>
                 </div>
                 <span className="text-[10px] text-[#66716B] block leading-tight">{ms.desc}</span>
               </button>

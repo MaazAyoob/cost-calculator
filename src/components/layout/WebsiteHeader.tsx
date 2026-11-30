@@ -1,11 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { ArrowRight, Menu, X, ChevronDown, User as UserIcon, LogOut, FolderKanban, FileText } from 'lucide-react';
 import { useWizardStore } from '../../store/useWizardStore';
 import { useCustomerAuthStore } from '../../store/useCustomerAuthStore';
 import { HuttyLogo } from '../brand/HuttyLogo';
-import { QuoteReviewModal } from '../modals/QuoteReviewModal';
-import { BuildTrackingModal } from '../modals/BuildTrackingModal';
 
 export const WebsiteHeader: React.FC = () => {
   const navigate = useNavigate();
@@ -14,8 +12,7 @@ export const WebsiteHeader: React.FC = () => {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [accountDropdown, setAccountDropdown] = useState(false);
-  const [showQuoteModal, setShowQuoteModal] = useState(false);
-  const [showTrackModal, setShowTrackModal] = useState(false);
+  const accountMenuRef = useRef<HTMLDivElement>(null);
 
   // Track scroll for architectural sticky transition
   useEffect(() => {
@@ -38,15 +35,25 @@ export const WebsiteHeader: React.FC = () => {
     };
   }, [mobileMenuOpen]);
 
-  // Handle escape key
+  // Handle escape key and click-outside for menus
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setMobileMenuOpen(false);
+        setAccountDropdown(false);
+      }
+    };
+    const handleClickOutside = (e: MouseEvent) => {
+      if (accountMenuRef.current && !accountMenuRef.current.contains(e.target as Node)) {
+        setAccountDropdown(false);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
   }, []);
 
   const handleNav = (path: string) => {
@@ -74,56 +81,46 @@ export const WebsiteHeader: React.FC = () => {
   return (
     <>
       <header
-        className={`sticky top-0 z-50 transition-all duration-300 border-b ${
+        className={`sticky top-0 z-50 transition-all duration-200 border-b ${
           scrolled
-            ? 'bg-[#F8F8F6]/95 backdrop-blur-md border-[#E5E7EB] py-2.5 shadow-xs'
-            : 'bg-[#F8F8F6] border-[#E5E7EB] py-3.5'
+            ? 'bg-[#F8F8F6]/95 backdrop-blur-md border-[#E2E6E2] py-2.5 shadow-2xs'
+            : 'bg-[#F8F8F6] border-[#E2E6E2] py-3'
         }`}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-6">
+        <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 flex items-center justify-between gap-2 sm:gap-6">
 
           {/* Hutty Logo */}
-          <div className="flex items-center gap-3">
-            <div
+          <div className="flex items-center gap-3 shrink-0">
+            <button
+              type="button"
               onClick={() => handleNav('/')}
-              className="cursor-pointer shrink-0 transition-transform active:scale-[0.98]"
-              role="link"
+              className="cursor-pointer shrink-0 transition-transform active:scale-[0.98] rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#183B32]"
               aria-label="Hutty — Home"
             >
               <HuttyLogo variant="full" width={105} className="hidden sm:block" />
-              <HuttyLogo variant="full" width={92} className="sm:hidden" />
-            </div>
+              <HuttyLogo variant="full" width={88} className="sm:hidden" />
+            </button>
           </div>
 
-          {/* Desktop Navigation: Elegant, Restrained & Report-First */}
-          <nav className="hidden lg:flex items-center gap-7" aria-label="Main Navigation">
+          {/* Desktop & Tablet Navigation */}
+          <nav className="hidden md:flex items-center gap-6 lg:gap-8" aria-label="Main Navigation">
             <button
               onClick={() => handleNav('#how-it-works')}
-              className={`text-sm transition-colors cursor-pointer py-1 font-semibold relative ${
+              className={`text-sm transition-colors cursor-pointer py-1.5 font-medium relative ${
                 isCurrent('/how-it-works')
-                  ? "text-[#183B32] font-bold after:content-[''] after:absolute after:bottom-[-4px] after:left-0 after:right-0 after:h-[2.5px] after:bg-[#C66B4E] after:rounded-full"
-                  : 'text-[#66716B] hover:text-[#18211E]'
+                  ? "text-[#183B32] font-semibold after:content-[''] after:absolute after:bottom-[-2px] after:left-0 after:right-0 after:h-[2px] after:bg-[#C66B4E] after:rounded-full"
+                  : 'text-[#5C6964] hover:text-[#18211E]'
               }`}
             >
-              How It Works
+              How it works
             </button>
 
-            <a
-              href="/Hutty-Sample-Construction-Report.pdf"
-              download="Hutty-Sample-Construction-Report.pdf"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-sm transition-colors cursor-pointer py-1 font-semibold text-[#66716B] hover:text-[#18211E]"
-            >
-              Sample Report
-            </a>
-
             <button
-              onClick={() => handleNav('/pricing')}
-              className={`text-sm transition-colors cursor-pointer py-1 font-semibold relative ${
+              onClick={() => handleNav('#pricing')}
+              className={`text-sm transition-colors cursor-pointer py-1.5 font-medium relative ${
                 isCurrent('/pricing')
-                  ? "text-[#183B32] font-bold after:content-[''] after:absolute after:bottom-[-4px] after:left-0 after:right-0 after:h-[2.5px] after:bg-[#C66B4E] after:rounded-full"
-                  : 'text-[#66716B] hover:text-[#18211E]'
+                  ? "text-[#183B32] font-semibold after:content-[''] after:absolute after:bottom-[-2px] after:left-0 after:right-0 after:h-[2px] after:bg-[#C66B4E] after:rounded-full"
+                  : 'text-[#5C6964] hover:text-[#18211E]'
               }`}
             >
               Pricing
@@ -131,13 +128,13 @@ export const WebsiteHeader: React.FC = () => {
 
             <button
               onClick={() => handleNav('/consult')}
-              className={`text-sm transition-colors cursor-pointer py-1 font-semibold relative ${
+              className={`text-sm transition-colors cursor-pointer py-1.5 font-medium relative ${
                 isCurrent('/consult')
-                  ? "text-[#183B32] font-bold after:content-[''] after:absolute after:bottom-[-4px] after:left-0 after:right-0 after:h-[2.5px] after:bg-[#C66B4E] after:rounded-full"
-                  : 'text-[#66716B] hover:text-[#18211E]'
+                  ? "text-[#183B32] font-semibold after:content-[''] after:absolute after:bottom-[-2px] after:left-0 after:right-0 after:h-[2px] after:bg-[#C66B4E] after:rounded-full"
+                  : 'text-[#5C6964] hover:text-[#18211E]'
               }`}
             >
-              Consult an Expert
+              Expert review
             </button>
           </nav>
 
@@ -145,10 +142,12 @@ export const WebsiteHeader: React.FC = () => {
           <div className="flex items-center gap-3 shrink-0">
             {isAuthenticated ? (
                 /* Authenticated Customer Pill */
-                <div className="relative" onMouseLeave={() => setAccountDropdown(false)}>
+                <div ref={accountMenuRef} className="relative" onMouseLeave={() => setAccountDropdown(false)}>
                   <button
                     type="button"
                     onClick={() => setAccountDropdown(!accountDropdown)}
+                    aria-expanded={accountDropdown}
+                    aria-haspopup="menu"
                     className="hidden sm:inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold text-[#183B32] bg-[#E8EFE9] border border-[#B7CDBB]/80 hover:bg-[#D5E5DC] transition-colors cursor-pointer select-none"
                     title="My Customer Account"
                   >
@@ -249,7 +248,7 @@ export const WebsiteHeader: React.FC = () => {
             {/* Mobile Menu Toggle Button (44px min touch target) */}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2.5 rounded-xl lg:hidden text-[#18211E] hover:bg-[rgba(24,59,50,0.06)] transition-colors cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center border border-[#E5E7EB]"
+              className="p-2.5 rounded-xl md:hidden text-[#18211E] hover:bg-[rgba(24,59,50,0.06)] transition-colors cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center border border-[#E5E7EB]"
               aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
               aria-expanded={mobileMenuOpen}
             >
@@ -260,8 +259,8 @@ export const WebsiteHeader: React.FC = () => {
 
         {/* Mobile Navigation Drawer */}
         {mobileMenuOpen && (
-          <div className="lg:hidden fixed inset-x-0 top-[57px] bottom-0 z-50 bg-[#F8F8F6] flex flex-col border-t border-[#E5E7EB] animate-in fade-in slide-in-from-top-3 duration-200">
-            <div className="flex-1 overflow-y-auto px-5 py-5 space-y-3">
+          <div className="md:hidden fixed inset-x-0 top-full h-[calc(100dvh-100%)] z-50 bg-[#F8F8F6] flex flex-col border-t border-[#E5E7EB] animate-in fade-in slide-in-from-top-3 duration-200">
+            <div className="flex-1 overflow-y-auto px-4 py-4 space-y-2.5">
               {/* Authenticated Customer Card in Mobile Menu */}
               {isAuthenticated ? (
                   <div className="p-4 bg-white rounded-2xl border border-[#E5E7EB] shadow-xs space-y-3 mb-2">
@@ -370,7 +369,7 @@ export const WebsiteHeader: React.FC = () => {
                 <div className="space-y-0.5">
                   <span className="text-base font-bold font-heading block">Sample Report (PDF)</span>
                   <p className="text-xs text-[#66716B]">
-                    Download an actual 10-page sample report for a Bangalore duplex home
+                    Download an actual 13-page sample report for a Bangalore duplex home
                   </p>
                 </div>
                 <ArrowRight className="w-4 h-4 text-[#66716B]" />
@@ -479,16 +478,6 @@ export const WebsiteHeader: React.FC = () => {
           </div>
         )}
       </header>
-
-      {/* Modals */}
-      <QuoteReviewModal
-        isOpen={showQuoteModal}
-        onClose={() => setShowQuoteModal(false)}
-      />
-      <BuildTrackingModal
-        isOpen={showTrackModal}
-        onClose={() => setShowTrackModal(false)}
-      />
     </>
   );
 };

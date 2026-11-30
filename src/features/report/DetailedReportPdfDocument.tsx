@@ -1,37 +1,40 @@
 import React from 'react';
-import { Document, Page, Text, View, StyleSheet, Svg, Rect, Line, G } from '@react-pdf/renderer';
-import { CalculationResult, FixtureScheduleItem, BOQItem } from '../../calculation-engine/types';
+import { Document, Page, Text, View, StyleSheet, Svg, Rect, Line, G, Path } from '@react-pdf/renderer';
+import { CalculationResult } from '../../calculation-engine/types';
 import { formatUnitLabel } from '../../calculation-engine/data/units';
 import {
   evaluatePlotSetbackDetails,
   evaluateBuildingHeight,
   getCityPlanningLimits,
 } from '../../calculation-engine/data/setbackRules';
+import { ensurePdfFontsRegistered } from './pdfFonts';
+
+const PDF_FONT = ensurePdfFontsRegistered();
 
 // ─────────────────────────────────────────────────────────────
 // HUTTY RESIDENTIAL ARCHITECTURAL EDITORIAL DESIGN SYSTEM
-// Strict brand tokens: Deep Forest Green, Warm Charcoal, Terracotta
-// Zero SaaS clutter, high readability, architectural elegance
+// Brand tokens: Deep Forest (#183B32), Charcoal (#18211E), Terracotta (#C66B4E)
 // ─────────────────────────────────────────────────────────────
 const C = {
-  forest: '#1B3D34', // Primary brand deep green
-  forestLt: '#2A5C4E', // Accent green
-  terracotta: '#C2410C', // Warm terracotta / burnt orange
-  amber: '#D97706', // Warning / advisory highlight
-  amberBg: '#FEF3C7', // Soft amber container
-  amberBorder: '#F59E0B', // Amber border
-  charcoal: '#1F2937', // Primary body text
-  titleDark: '#111827', // Headings
-  grey: '#4B5563', // Secondary body text
-  greyLt: '#6B7280', // Metadata & subtle labels
-  border: '#E5E7EB', // Table & divider border
-  borderDark: '#D1D5DB', // Card border
-  bgAlt: '#F9FAFB', // Alternate table rows
-  bgPage: '#FFFFFF', // Clean paper white
-  bgCover: '#1B3D34', // Executive cover background
-  bgSage: '#F0F5F3', // Light sage panel
-  bgSageDark: '#E6EFEA', // Setback hatched zone
-  sageBorder: '#CBDAD3', // Sage border
+  forest: '#183B32',
+  forestLt: '#2B5E50',
+  terracotta: '#C66B4E',
+  terracottaDark: '#A5543A',
+  amber: '#D97706',
+  amberBg: '#FEF5E7',
+  amberBorder: '#F1D19C',
+  charcoal: '#18211E',
+  titleDark: '#18211E',
+  grey: '#4A5550',
+  greyLt: '#5C6964',
+  border: '#E2E6E2',
+  borderDark: '#CDD4CF',
+  bgAlt: '#F8F8F6',
+  bgPage: '#FFFFFF',
+  bgCover: '#183B32',
+  bgSage: '#EEF4F1',
+  bgSageDark: '#DCE8E3',
+  sageBorder: '#C9DDD5',
   white: '#FFFFFF',
 };
 
@@ -39,106 +42,125 @@ const styles = StyleSheet.create({
   // ── Pages ──
   page: {
     paddingTop: 28,
-    paddingBottom: 36,
+    paddingBottom: 42,
     paddingHorizontal: 30,
-    fontFamily: 'Helvetica',
-    fontSize: 7.2,
+    fontFamily: PDF_FONT,
+    fontSize: 7.4,
     color: C.charcoal,
     backgroundColor: C.bgPage,
-    lineHeight: 1.3,
+    lineHeight: 1.35,
   },
   paragraph: {
-    fontSize: 6.5,
+    fontSize: 6.8,
     color: C.grey,
-    lineHeight: 1.35,
-    marginBottom: 6,
+    lineHeight: 1.4,
+    marginBottom: 7,
   },
 
-  // ── Executive Cover Page ──
+  // ── Executive Cover Page (Full Deep Forest Green — 100% solid hex palette) ──
   coverPage: {
-    fontFamily: 'Helvetica',
+    paddingTop: 30,
+    paddingBottom: 26,
+    paddingHorizontal: 36,
+    fontFamily: PDF_FONT,
     color: '#FFFFFF',
     backgroundColor: C.bgCover,
     flexDirection: 'column',
+    justifyContent: 'space-between',
   },
   coverTop: {
-    paddingHorizontal: 36,
-    paddingTop: 36,
-    paddingBottom: 20,
-    borderBottomWidth: 0.5,
-    borderBottomColor: 'rgba(255,255,255,0.15)',
+    borderBottomWidth: 1,
+    borderBottomColor: '#2E6254',
+    paddingBottom: 12,
+  },
+  coverLogoRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
   },
   coverLogoText: {
-    fontSize: 26,
-    fontFamily: 'Helvetica-Bold',
+    fontSize: 22,
+    fontFamily: PDF_FONT,
+    fontWeight: 'bold',
     color: '#FFFFFF',
-    letterSpacing: 3,
+    letterSpacing: 2.5,
   },
   coverTagline: {
-    fontSize: 7.5,
-    color: 'rgba(255,255,255,0.6)',
-    letterSpacing: 1.5,
-    marginTop: 4,
+    fontSize: 6.8,
+    color: '#A9C3B8',
+    letterSpacing: 1.1,
+    marginTop: 2,
     textTransform: 'uppercase',
   },
   coverMid: {
-    paddingHorizontal: 36,
-    paddingTop: 24,
-    paddingBottom: 24,
+    paddingTop: 18,
+    paddingBottom: 14,
     flex: 1,
+    justifyContent: 'center',
   },
   coverDocBadge: {
-    fontSize: 7.5,
-    fontFamily: 'Helvetica-Bold',
-    color: '#FDBA74',
+    fontSize: 7.2,
+    fontFamily: PDF_FONT,
+    fontWeight: 'bold',
+    color: '#F5C49F',
     textTransform: 'uppercase',
-    letterSpacing: 1.8,
-    marginBottom: 8,
+    letterSpacing: 1.3,
+    marginBottom: 6,
   },
   coverMainTitle: {
     fontSize: 22,
-    fontFamily: 'Helvetica-Bold',
+    fontFamily: PDF_FONT,
+    fontWeight: 'bold',
     color: '#FFFFFF',
     lineHeight: 1.2,
-    marginBottom: 6,
+    marginBottom: 8,
   },
   coverSubtitle: {
-    fontSize: 8.5,
-    color: 'rgba(255,255,255,0.7)',
-    lineHeight: 1.4,
-    maxWidth: 440,
-    marginBottom: 20,
+    fontSize: 8.2,
+    color: '#D2E0DA',
+    lineHeight: 1.45,
+    maxWidth: 475,
+    marginBottom: 18,
   },
 
-  // Cover KPI Cards
+  // Cover KPI Cards (Solid Forest Tints — zero alpha blending)
   coverKpiRow: {
     flexDirection: 'row',
     gap: 8,
-    marginBottom: 10,
+    marginBottom: 9,
   },
   coverKpi: {
     flex: 1,
-    backgroundColor: 'rgba(255,255,255,0.08)',
-    borderRadius: 4,
+    backgroundColor: '#1F493E',
+    borderRadius: 5,
     padding: 9,
-    borderWidth: 0.5,
-    borderColor: 'rgba(255,255,255,0.15)',
+    borderWidth: 0.8,
+    borderColor: '#366D5E',
+  },
+  coverKpiPrimary: {
+    flex: 1,
+    backgroundColor: '#274E43',
+    borderRadius: 5,
+    padding: 9,
+    borderWidth: 1,
+    borderColor: C.terracotta,
   },
   coverKpiLabel: {
     fontSize: 6,
-    color: 'rgba(255,255,255,0.5)',
+    color: '#A9C3B8',
     textTransform: 'uppercase',
-    letterSpacing: 0.8,
-    marginBottom: 2,
+    letterSpacing: 0.6,
+    marginBottom: 2.5,
   },
   coverKpiValue: {
-    fontSize: 11.5,
-    fontFamily: 'Helvetica-Bold',
+    fontSize: 11,
+    fontFamily: PDF_FONT,
+    fontWeight: 'bold',
     color: '#FFFFFF',
   },
   coverKpiSub: {
     fontSize: 5.8,
-    color: 'rgba(255,255,255,0.45)',
+    color: '#C9D8D1',
     marginTop: 2,
   },
 
@@ -147,68 +169,71 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 0,
-    backgroundColor: 'rgba(255,255,255,0.06)',
-    borderRadius: 4,
-    borderWidth: 0.5,
-    borderColor: 'rgba(255,255,255,0.12)',
-    overflow: 'hidden',
-    marginTop: 12,
+    backgroundColor: '#133129',
+    borderRadius: 5,
+    borderWidth: 0.8,
+    borderColor: '#316456',
+    marginTop: 8,
   },
   coverMetaCell: {
     width: '50%',
-    padding: 7,
-    borderBottomWidth: 0.5,
-    borderBottomColor: 'rgba(255,255,255,0.08)',
-    borderRightWidth: 0.5,
-    borderRightColor: 'rgba(255,255,255,0.08)',
+    paddingVertical: 7,
+    paddingHorizontal: 10,
+    borderBottomWidth: 0.6,
+    borderBottomColor: '#244E43',
+    borderRightWidth: 0.6,
+    borderRightColor: '#244E43',
   },
   coverMetaLabel: {
     fontSize: 5.8,
-    color: 'rgba(255,255,255,0.45)',
+    color: '#A9C3B8',
     textTransform: 'uppercase',
-    letterSpacing: 0.8,
+    letterSpacing: 0.6,
     marginBottom: 1.5,
   },
   coverMetaValue: {
-    fontSize: 7.5,
-    fontFamily: 'Helvetica-Bold',
+    fontSize: 7.6,
+    fontFamily: PDF_FONT,
+    fontWeight: 'bold',
     color: '#FFFFFF',
   },
 
   coverNoteBox: {
     marginTop: 14,
-    backgroundColor: 'rgba(194,65,12,0.18)',
+    backgroundColor: '#1D443A',
     borderWidth: 0.8,
-    borderColor: '#EA580C',
+    borderColor: '#356B5C',
+    borderLeftWidth: 2.5,
+    borderLeftColor: C.terracotta,
     borderRadius: 4,
-    padding: 8,
+    padding: 9,
   },
   coverNoteTitle: {
-    fontSize: 6.5,
-    fontFamily: 'Helvetica-Bold',
-    color: '#FDBA74',
+    fontSize: 6.6,
+    fontFamily: PDF_FONT,
+    fontWeight: 'bold',
+    color: '#F5C49F',
     textTransform: 'uppercase',
-    letterSpacing: 0.8,
+    letterSpacing: 0.7,
     marginBottom: 2,
   },
   coverNoteText: {
-    fontSize: 6,
-    color: 'rgba(255,255,255,0.9)',
-    lineHeight: 1.35,
+    fontSize: 6.3,
+    color: '#D4E2DC',
+    lineHeight: 1.4,
   },
 
   coverBottom: {
-    paddingVertical: 14,
-    paddingHorizontal: 36,
-    borderTopWidth: 0.5,
-    borderTopColor: 'rgba(255,255,255,0.12)',
+    borderTopWidth: 0.8,
+    borderTopColor: '#2E6254',
+    paddingTop: 10,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
   },
   coverBottomText: {
-    fontSize: 6,
-    color: 'rgba(255,255,255,0.4)',
+    fontSize: 6.2,
+    color: '#A9C3B8',
   },
 
   // ── Running Header ──
@@ -222,29 +247,30 @@ const styles = StyleSheet.create({
     borderBottomColor: C.forest,
   },
   runningHeaderLogo: {
-    fontSize: 10,
-    fontFamily: 'Helvetica-Bold',
+    fontSize: 10.5,
+    fontFamily: PDF_FONT,
+    fontWeight: 'bold',
     color: C.forest,
     letterSpacing: 1.5,
   },
   runningHeaderSection: {
-    fontSize: 6.2,
+    fontSize: 6.4,
     color: C.greyLt,
     textTransform: 'uppercase',
-    letterSpacing: 0.8,
+    letterSpacing: 0.7,
     marginTop: 1.5,
   },
   runningHeaderMeta: {
-    fontSize: 5.8,
+    fontSize: 6,
     color: C.greyLt,
     textAlign: 'right',
-    lineHeight: 1.25,
+    lineHeight: 1.3,
   },
 
   // ── Running Footer ──
   footer: {
     position: 'absolute',
-    bottom: 12,
+    bottom: 14,
     left: 30,
     right: 30,
     flexDirection: 'row',
@@ -252,73 +278,75 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderTopWidth: 0.5,
     borderTopColor: C.border,
-    paddingTop: 3.5,
-    fontSize: 5.6,
+    paddingTop: 4,
+    fontSize: 5.8,
     color: C.greyLt,
   },
 
   // ── Section Titles ──
   sectionBanner: {
     backgroundColor: C.forest,
-    paddingVertical: 3.5,
-    paddingHorizontal: 6,
-    borderRadius: 2,
+    paddingVertical: 4.5,
+    paddingHorizontal: 8,
+    borderRadius: 3,
     marginTop: 6,
-    marginBottom: 5,
+    marginBottom: 6,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
   },
   sectionBannerText: {
-    fontSize: 6.8,
-    fontFamily: 'Helvetica-Bold',
+    fontSize: 7,
+    fontFamily: PDF_FONT,
+    fontWeight: 'bold',
     color: '#FFFFFF',
     textTransform: 'uppercase',
-    letterSpacing: 0.8,
+    letterSpacing: 0.7,
   },
   sectionBannerSub: {
-    fontSize: 5.8,
-    color: 'rgba(255,255,255,0.7)',
+    fontSize: 6,
+    color: '#C9D8D1',
   },
 
   subSectionTitle: {
-    fontSize: 6.5,
-    fontFamily: 'Helvetica-Bold',
+    fontSize: 6.8,
+    fontFamily: PDF_FONT,
+    fontWeight: 'bold',
     color: C.forest,
     textTransform: 'uppercase',
     letterSpacing: 0.6,
-    marginTop: 6,
-    marginBottom: 3,
+    marginTop: 7,
+    marginBottom: 3.5,
   },
 
   // ── Summary KPI Cards ──
   kpiRow: {
     flexDirection: 'row',
-    gap: 4.5,
-    marginBottom: 5,
+    gap: 5,
+    marginBottom: 6,
   },
   kpiCard: {
     flex: 1,
     backgroundColor: C.bgSage,
-    borderRadius: 3,
-    padding: 5,
+    borderRadius: 3.5,
+    padding: 6,
     borderWidth: 0.5,
-    borderColor: C.border,
+    borderColor: C.sageBorder,
     borderLeftWidth: 2.2,
     borderLeftColor: C.forest,
   },
   kpiCardAlt: {
     flex: 1,
-    backgroundColor: '#FAF5F0',
-    borderRadius: 3,
-    padding: 5,
+    backgroundColor: '#FAEEE8',
+    borderRadius: 3.5,
+    padding: 6,
     borderWidth: 0.5,
-    borderColor: '#FED7AA',
+    borderColor: '#E8C5B8',
     borderLeftWidth: 2.2,
     borderLeftColor: C.terracotta,
   },
   kpiLabel: {
-    fontSize: 5.4,
+    fontSize: 5.6,
     color: C.greyLt,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
@@ -326,37 +354,40 @@ const styles = StyleSheet.create({
   },
   kpiValue: {
     fontSize: 8.8,
-    fontFamily: 'Helvetica-Bold',
+    fontFamily: PDF_FONT,
+    fontWeight: 'bold',
     color: C.titleDark,
   },
   kpiSub: {
-    fontSize: 5.4,
+    fontSize: 5.6,
     color: C.grey,
-    marginTop: 1,
+    marginTop: 1.5,
   },
 
   // ── Tables ──
   tableContainer: {
-    borderWidth: 0.5,
-    borderColor: C.border,
-    borderRadius: 2.5,
+    borderWidth: 0.6,
+    borderColor: C.borderDark,
+    borderRadius: 3,
     overflow: 'hidden',
-    marginBottom: 5,
+    marginBottom: 6,
   },
   tableHeaderRow: {
     flexDirection: 'row',
     backgroundColor: C.bgAlt,
     borderBottomWidth: 1,
     borderBottomColor: C.forest,
-    paddingVertical: 2.5,
-    paddingHorizontal: 4,
+    paddingVertical: 3.5,
+    paddingHorizontal: 6,
+    gap: 6,
   },
   tableRow: {
     flexDirection: 'row',
     borderBottomWidth: 0.5,
     borderBottomColor: C.border,
-    paddingVertical: 2,
-    paddingHorizontal: 4,
+    paddingVertical: 2.8,
+    paddingHorizontal: 6,
+    gap: 6,
     alignItems: 'center',
   },
   tableRowAlt: {
@@ -364,22 +395,24 @@ const styles = StyleSheet.create({
   },
   th: {
     fontSize: 5.8,
-    fontFamily: 'Helvetica-Bold',
+    fontFamily: PDF_FONT,
+    fontWeight: 'bold',
     color: C.forest,
     textTransform: 'uppercase',
     letterSpacing: 0.3,
   },
   td: {
-    fontSize: 6.2,
+    fontSize: 6.3,
     color: C.charcoal,
   },
   tdMuted: {
-    fontSize: 5.8,
+    fontSize: 5.9,
     color: C.grey,
   },
   tdBold: {
-    fontSize: 6.2,
-    fontFamily: 'Helvetica-Bold',
+    fontSize: 6.3,
+    fontFamily: PDF_FONT,
+    fontWeight: 'bold',
     color: C.titleDark,
   },
   tdRight: {
@@ -388,59 +421,63 @@ const styles = StyleSheet.create({
   totalRow: {
     flexDirection: 'row',
     backgroundColor: C.forest,
-    paddingVertical: 3,
-    paddingHorizontal: 4,
+    paddingVertical: 4,
+    paddingHorizontal: 6,
+    gap: 6,
     alignItems: 'center',
   },
   totalLabel: {
-    fontSize: 6.5,
-    fontFamily: 'Helvetica-Bold',
+    fontSize: 6.6,
+    fontFamily: PDF_FONT,
+    fontWeight: 'bold',
     color: '#FFFFFF',
     textTransform: 'uppercase',
     letterSpacing: 0.4,
   },
   totalValue: {
-    fontSize: 7.2,
-    fontFamily: 'Helvetica-Bold',
-    color: '#FDBA74',
+    fontSize: 7.4,
+    fontFamily: PDF_FONT,
+    fontWeight: 'bold',
+    color: '#F5C49F',
     textAlign: 'right',
   },
 
   // ── Info Boxes ──
   infoBox: {
     backgroundColor: C.bgSage,
-    padding: 5,
-    borderRadius: 3,
+    padding: 6,
+    borderRadius: 3.5,
     borderWidth: 0.5,
     borderColor: C.sageBorder,
-    borderLeftWidth: 2.2,
+    borderLeftWidth: 2.4,
     borderLeftColor: C.forest,
-    marginTop: 4,
+    marginTop: 5,
     marginBottom: 4,
   },
   warningBox: {
     backgroundColor: C.amberBg,
-    padding: 5,
-    borderRadius: 3,
+    padding: 6,
+    borderRadius: 3.5,
     borderWidth: 0.5,
     borderColor: C.amberBorder,
-    borderLeftWidth: 2.2,
-    borderLeftColor: C.amber,
-    marginTop: 4,
+    borderLeftWidth: 2.4,
+    borderLeftColor: C.terracotta,
+    marginTop: 5,
     marginBottom: 4,
   },
   boxTitle: {
-    fontSize: 6,
-    fontFamily: 'Helvetica-Bold',
+    fontSize: 6.2,
+    fontFamily: PDF_FONT,
+    fontWeight: 'bold',
     color: C.forest,
     textTransform: 'uppercase',
     letterSpacing: 0.6,
-    marginBottom: 1.5,
+    marginBottom: 2,
   },
   boxText: {
-    fontSize: 5.6,
+    fontSize: 5.9,
     color: C.grey,
-    lineHeight: 1.3,
+    lineHeight: 1.38,
   },
 });
 
@@ -514,23 +551,21 @@ export const DetailedReportPdfDocument: React.FC<DetailedReportPdfProps> = ({
   const isOneSideSetback = setbackDetails.sideCondition === 'one_side';
   const requiredSideSetback = isOneSideSetback ? (setbackDetails.left.feet || setbackDetails.right.feet) : setbackDetails.left.feet;
 
-  // Site plan SVG scaling calculations (515 x 300 box - substantially enlarged)
-  const SVG_SITE_W = 515;
-  const SVG_SITE_H = 300;
+  // Site plan SVG scaling calculations (525 x 308 box — generous side margins for dimension & setback labels)
+  const SVG_SITE_W = 525;
+  const SVG_SITE_H = 308;
   const aspect = plotWidth / (plotLength || 1);
-  let pw = 300;
-  let pl = 195;
+  let pw = 250;
+  let pl = 185;
   if (aspect <= 1) {
-    // Standard residential plot (e.g. 20x30, 30x40, 30x50, 40x60)
-    pl = 195;
-    pw = Math.max(275, Math.min(325, Math.round(pl * Math.max(0.75, aspect))));
+    pl = 185;
+    pw = Math.max(225, Math.min(265, Math.round(pl * Math.max(0.75, aspect))));
   } else {
-    // Wide frontage plot
-    pw = 325;
-    pl = Math.max(150, Math.min(195, Math.round(pw / Math.min(1.5, aspect))));
+    pw = 265;
+    pl = Math.max(145, Math.min(185, Math.round(pw / Math.min(1.5, aspect))));
   }
-  const px = (SVG_SITE_W - pw) / 2;
-  const py = 54 + (195 - pl) / 2;
+  const px = 152 + Math.round((265 - pw) / 2);
+  const py = 58 + Math.round((185 - pl) / 2);
 
   const siteScaleX = pw / (plotWidth || 1);
   const siteScaleY = pl / (plotLength || 1);
@@ -544,6 +579,19 @@ export const DetailedReportPdfDocument: React.FC<DetailedReportPdfProps> = ({
   const by = py + fsPx;
   const bw = Math.max(0, pw - (lsPx + rsbPx));
   const bh = Math.max(0, pl - (fsPx + rsPx));
+
+  // Real share percentages for Cover & Section 05 consistency
+  const matCost = budget?.directMaterialCost || 0;
+  const labCost = budget?.directLabourCost || 0;
+  const fixCost = budget?.directFixtureCost || 0;
+  const safeTotal = totalCost > 0 ? totalCost : 1;
+  const matPct = ((matCost / safeTotal) * 100).toFixed(1);
+  const labPct = ((labCost / safeTotal) * 100).toFixed(1);
+  const fixPct = ((fixCost / safeTotal) * 100).toFixed(1);
+
+  // Actual planned ground floor area vs max permissible footprint
+  const plannedFloorSqFt = area?.buaPerFloorSqFt || Math.round(totalBUA / Math.max(1, input?.floors || 2));
+  const plannedCoveragePct = plotArea > 0 ? Math.round((plannedFloorSqFt / plotArea) * 100) : groundCoveragePct;
 
   // Authoritative Building height evaluation
   const numFloors = input?.floors || 2;
@@ -572,13 +620,13 @@ export const DetailedReportPdfDocument: React.FC<DetailedReportPdfProps> = ({
       </View>
       <View style={{ alignItems: 'flex-end' }}>
         {isSample ? (
-          <Text style={{ fontSize: 6.2, fontFamily: 'Helvetica-Bold', color: '#C2410C', letterSpacing: 0.5 }}>
-            SAMPLE REPORT · NOT A REAL PROJECT
+          <Text style={{ fontSize: 6.2, fontFamily: PDF_FONT, fontWeight: 'bold', color: C.terracottaDark, letterSpacing: 0.4 }}>
+            SAMPLE REPORT &bull; FOR DEMONSTRATION
           </Text>
         ) : (
-          <Text style={styles.runningHeaderMeta}>Ref: {refId} · Date: {dateStr}</Text>
+          <Text style={styles.runningHeaderMeta}>Ref: {refId} &bull; Date: {dateStr}</Text>
         )}
-        <Text style={styles.runningHeaderMeta}>{projectName} · {city}</Text>
+        <Text style={styles.runningHeaderMeta}>{projectName} &bull; {city}</Text>
       </View>
     </View>
   );
@@ -629,69 +677,76 @@ export const DetailedReportPdfDocument: React.FC<DetailedReportPdfProps> = ({
           PAGE 1 — SECTION 01: COVER PAGE
       ══════════════════════════════════════════════════ */}
       <Page size="A4" style={styles.coverPage}>
+        {/* Deep Forest Top Header */}
         <View style={styles.coverTop}>
-          <Text style={styles.coverLogoText}>HUTTY</Text>
-          <Text style={styles.coverTagline}>Residential Construction Planning &amp; Estimation Platform</Text>
+          <View style={styles.coverLogoRow}>
+            <View>
+              <Text style={styles.coverLogoText}>HUTTY</Text>
+              <Text style={styles.coverTagline}>Residential Construction Planning &amp; Cost Platform</Text>
+            </View>
+            <View style={{ alignItems: 'flex-end' }}>
+              <Text style={{ fontSize: 6.5, color: '#A9C3B8' }}>Reference: {refId}</Text>
+              <Text style={{ fontSize: 6.5, color: '#A9C3B8', marginTop: 1.5 }}>Issued: {dateStr}</Text>
+            </View>
+          </View>
         </View>
 
         <View style={styles.coverMid}>
           {isSample && (
-            <View style={{ backgroundColor: '#EA580C', paddingVertical: 3.5, paddingHorizontal: 8, borderRadius: 2, marginBottom: 8, alignSelf: 'flex-start' }}>
-              <Text style={{ color: '#FFFFFF', fontSize: 7.5, fontFamily: 'Helvetica-Bold', letterSpacing: 1.2 }}>
-                SAMPLE REPORT — NOT A REAL PROJECT
+            <View style={{ backgroundColor: C.terracotta, paddingVertical: 3, paddingHorizontal: 8, borderRadius: 3, marginBottom: 10, alignSelf: 'flex-start' }}>
+              <Text style={{ color: '#FFFFFF', fontSize: 7.2, fontFamily: PDF_FONT, fontWeight: 'bold', letterSpacing: 1 }}>
+                SAMPLE REPORT &bull; FOR DEMONSTRATION
               </Text>
             </View>
           )}
-          <Text style={styles.coverDocBadge}>Complete Construction Planning &amp; Estimation Report</Text>
+          <Text style={styles.coverDocBadge}>Home Construction Planning &amp; Cost Report</Text>
           <Text style={styles.coverMainTitle}>
-            {houseType} Residence{'\n'}
-            {num(totalBUA)} sq.ft Built-Up Area
+            {houseType} Home Plan &bull; {num(totalBUA)} sq.ft Total Built Area
           </Text>
           <Text style={styles.coverSubtitle}>
-            Authoritative pre-construction digital planning dossier for {city}.{'\n'}
-            Includes Site &amp; Setback Analysis, Detailed Works BOQ, Material Takeoff, Specifications, Inclusions &amp; Exclusions, Timeline, and Milestone Payment Schedule.
+            Prepared for building in {city}. Includes your plot open-space rules, building height guide, step-by-step work &amp; cost list, materials needed, construction timeline, and safe stage-by-stage payment plan.
           </Text>
 
           {/* 4 Primary Project KPIs */}
           <View style={styles.coverKpiRow}>
-            <View style={styles.coverKpi}>
-              <Text style={styles.coverKpiLabel}>Total Estimated Cost</Text>
+            <View style={styles.coverKpiPrimary}>
+              <Text style={[styles.coverKpiLabel, { color: '#F5C49F' }]}>Estimated Total Cost</Text>
               <Text style={styles.coverKpiValue}>{fmt(totalCost)}</Text>
-              <Text style={styles.coverKpiSub}>All-Inclusive Turnkey Plan</Text>
+              <Text style={styles.coverKpiSub}>Complete home estimate</Text>
             </View>
             <View style={styles.coverKpi}>
-              <Text style={styles.coverKpiLabel}>Estimated Rate</Text>
+              <Text style={styles.coverKpiLabel}>Cost Per Sq.Ft</Text>
               <Text style={styles.coverKpiValue}>₹{num(budget?.costPerSqFt)} / sq.ft</Text>
-              <Text style={styles.coverKpiSub}>Effective Gross BUA Rate</Text>
+              <Text style={styles.coverKpiSub}>Based on total built area</Text>
             </View>
             <View style={styles.coverKpi}>
-              <Text style={styles.coverKpiLabel}>Built-Up Area</Text>
+              <Text style={styles.coverKpiLabel}>Total Built Area</Text>
               <Text style={styles.coverKpiValue}>{num(totalBUA)} sq.ft</Text>
-              <Text style={styles.coverKpiSub}>{input?.floors || 2} Floors · {houseType}</Text>
+              <Text style={styles.coverKpiSub}>{input?.floors || 2} Floors &bull; {houseType}</Text>
             </View>
             <View style={styles.coverKpi}>
-              <Text style={styles.coverKpiLabel}>Est. Timeline</Text>
+              <Text style={styles.coverKpiLabel}>Estimated Time</Text>
               <Text style={styles.coverKpiValue}>{timeline?.totalMonths || 8} Months</Text>
-              <Text style={styles.coverKpiSub}>Groundbreak to Handover</Text>
+              <Text style={styles.coverKpiSub}>Start to handover</Text>
             </View>
           </View>
 
-          {/* 3 Core Execution Sub-Cards */}
+          {/* 3 Core Execution Sub-Cards (Synced with Section 05 Percentages) */}
           <View style={[styles.coverKpiRow, { marginTop: 2, marginBottom: 14 }]}>
-            <View style={[styles.coverKpi, { backgroundColor: 'rgba(255,255,255,0.04)' }]}>
-              <Text style={styles.coverKpiLabel}>Physical Materials</Text>
-              <Text style={[styles.coverKpiValue, { fontSize: 9.5 }]}>{fmt(budget?.directMaterialCost)}</Text>
-              <Text style={styles.coverKpiSub}>What We Consume (~41%)</Text>
+            <View style={styles.coverKpi}>
+              <Text style={styles.coverKpiLabel}>Building Materials</Text>
+              <Text style={[styles.coverKpiValue, { fontSize: 9.8 }]}>{fmt(matCost)}</Text>
+              <Text style={styles.coverKpiSub}>Steel, cement, tiles &amp; paint ({matPct}%)</Text>
             </View>
-            <View style={[styles.coverKpi, { backgroundColor: 'rgba(255,255,255,0.04)' }]}>
-              <Text style={styles.coverKpiLabel}>Trade Labour</Text>
-              <Text style={[styles.coverKpiValue, { fontSize: 9.5 }]}>{fmt(budget?.directLabourCost)}</Text>
-              <Text style={styles.coverKpiSub}>Civil &amp; Finishing Trades (~15%)</Text>
+            <View style={styles.coverKpi}>
+              <Text style={styles.coverKpiLabel}>Work &amp; Labour</Text>
+              <Text style={[styles.coverKpiValue, { fontSize: 9.8 }]}>{fmt(labCost)}</Text>
+              <Text style={styles.coverKpiSub}>Site workers &amp; finishing ({labPct}%)</Text>
             </View>
-            <View style={[styles.coverKpi, { backgroundColor: 'rgba(255,255,255,0.04)' }]}>
-              <Text style={styles.coverKpiLabel}>Installed Fixtures</Text>
-              <Text style={[styles.coverKpiValue, { fontSize: 9.5 }]}>{fmt(budget?.directFixtureCost)}</Text>
-              <Text style={styles.coverKpiSub}>Joinery, Electrical, Plumbing (~12%)</Text>
+            <View style={styles.coverKpi}>
+              <Text style={styles.coverKpiLabel}>Fittings &amp; Fixtures</Text>
+              <Text style={[styles.coverKpiValue, { fontSize: 9.8 }]}>{fmt(fixCost)}</Text>
+              <Text style={styles.coverKpiSub}>Doors, windows, wiring &amp; pipes ({fixPct}%)</Text>
             </View>
           </View>
 
@@ -701,13 +756,20 @@ export const DetailedReportPdfDocument: React.FC<DetailedReportPdfProps> = ({
               ['Project Reference', refId],
               ['Prepared For', preparedFor],
               ['Date Issued', dateStr],
-              ['Location / Jurisdiction', `${city} (${area?.authorityMetadata?.authority || 'BBMP/BDA'})`],
-              ['Plot Dimensions', `${plotLength}' × ${plotWidth}' (${num(plotArea)} sq.ft)`],
-              ['Specification Standard', `${specificationTier.toUpperCase()} Quality`],
-              ['Rate Master Dataset', rateMeta?.datasetVersion || 'HUTTY-RM-2026.1'],
-              ['Engineering Engine', rateMeta?.calculationEngineVersion || 'v2.6.0 (NBC 2016 Aligned)'],
+              ['City & Authority', `${city} (${area?.authorityMetadata?.authority || 'BBMP/BDA'})`],
+              ['Plot Size', `${plotLength}' × ${plotWidth}' (${num(plotArea)} sq.ft)`],
+              ['Finish Quality', `${specificationTier.toUpperCase()} Quality`],
+              ['Rate Catalog', rateMeta?.datasetVersion || 'HUTTY-RM-2026.1'],
+              ['Calculation Engine', rateMeta?.calculationEngineVersion || 'v2.6.0'],
             ].map(([lbl, val], i) => (
-              <View key={i} style={styles.coverMetaCell}>
+              <View
+                key={i}
+                style={[
+                  styles.coverMetaCell,
+                  i % 2 === 1 ? { borderRightWidth: 0 } : {},
+                  i >= 6 ? { borderBottomWidth: 0 } : {},
+                ]}
+              >
                 <Text style={styles.coverMetaLabel}>{lbl}</Text>
                 <Text style={styles.coverMetaValue}>{val}</Text>
               </View>
@@ -716,16 +778,16 @@ export const DetailedReportPdfDocument: React.FC<DetailedReportPdfProps> = ({
 
           {/* Early Estimate Advisory Notice */}
           <View style={styles.coverNoteBox}>
-            <Text style={styles.coverNoteTitle}>Important Planning &amp; Estimation Notice</Text>
+            <Text style={styles.coverNoteTitle}>Important Planning Note</Text>
             <Text style={styles.coverNoteText}>
-              This report provides a preliminary quantity surveying estimation to assist with residential construction planning, budgeting, and contractor quote vetting. Final costs and quantities are subject to certified site soil testing, structural working drawings, and approved architectural layouts.
+              This is an early planning estimate to help you budget and compare contractor quotes with clarity. Final costs and quantities depend on on-site soil testing, structural drawings, and your final architectural design.
             </Text>
           </View>
         </View>
 
         <View style={styles.coverBottom}>
-          <Text style={styles.coverBottomText}>Hutty Construction Technologies · https://hutty.in</Text>
-          <Text style={styles.coverBottomText}>PRELIMINARY ESTIMATE — NOT A CONTRACTUAL BINDING DOCUMENT</Text>
+          <Text style={styles.coverBottomText}>Hutty Pre-Construction Platform &bull; https://hutty.in</Text>
+          <Text style={styles.coverBottomText}>Preliminary Planning Estimate &bull; Page 1</Text>
         </View>
       </Page>
 
@@ -745,125 +807,121 @@ export const DetailedReportPdfDocument: React.FC<DetailedReportPdfProps> = ({
         </Text>
 
         {/* Large Architectural Site Plan */}
-        <View style={{ backgroundColor: '#FAF9F6', borderWidth: 0.5, borderColor: '#D1D5DB', borderRadius: 3, padding: 4, alignItems: 'center' }}>
+        <View style={{ backgroundColor: '#FAF9F6', borderWidth: 0.6, borderColor: C.borderDark, borderRadius: 4, padding: 6, alignItems: 'center' }}>
           <Svg width={SVG_SITE_W} height={SVG_SITE_H} viewBox={`0 0 ${SVG_SITE_W} ${SVG_SITE_H}`}>
             {/* 1. Road Frontage at top */}
-            <Rect x={20} y={6} width={475} height={22} fill="#202824" rx={2} />
-            <Line x1={30} y1={17} x2={485} y2={17} stroke="#C2410C" strokeWidth={1} strokeDasharray="5 4" />
-            <Text x={257.5} y={15} textAnchor="middle" fill="#FFFFFF" style={{ fontSize: 7.5, fontFamily: 'Helvetica-Bold' }}>
-              {`PUBLIC ROAD FRONTAGE: ${roadWidthFt} FT WIDE MUNICIPAL ACCESS ROAD`}
+            <Rect x={24} y={6} width={477} height={22} fill="#18211E" rx={2} />
+            <Line x1={34} y1={17} x2={491} y2={17} stroke="#C66B4E" strokeWidth={1} strokeDasharray="5 4" />
+            <Text x={262.5} y={15} textAnchor="middle" fill="#FFFFFF" style={{ fontSize: 7.4, fontFamily: PDF_FONT, fontWeight: 'bold' }}>
+              {`ROAD FRONTAGE: ${roadWidthFt} FT WIDE ACCESS ROAD`}
             </Text>
 
             {/* Frontage line */}
-            <Line x1={px - 20} y1={36} x2={px + pw + 20} y2={36} stroke="#1B3D34" strokeWidth={0.8} strokeDasharray="3 2" />
-            <Text x={257.5} y={33} textAnchor="middle" fill="#1B3D34" style={{ fontSize: 6, fontFamily: 'Helvetica-Bold' }}>
-              PROPERTY FRONTAGE &amp; DEMARCATION LINE
+            <Line x1={px - 16} y1={37} x2={px + pw + 16} y2={37} stroke="#183B32" strokeWidth={0.8} strokeDasharray="3 2" />
+            <Text x={px + pw / 2} y={34} textAnchor="middle" fill="#183B32" style={{ fontSize: 5.8, fontFamily: PDF_FONT, fontWeight: 'bold' }}>
+              FRONT PLOT BOUNDARY
             </Text>
 
             {/* 2. Outer Plot Boundary */}
-            <Rect x={px} y={py} width={pw} height={pl} fill="#FAF7F2" stroke="#1B3D34" strokeWidth={1.6} rx={2} />
+            <Rect x={px} y={py} width={pw} height={pl} fill="#FAF7F2" stroke="#183B32" strokeWidth={1.5} rx={2} />
 
-            {/* Plot Dimensions */}
             {/* Top dimension (Plot Width) */}
-            <Line x1={px} y1={py - 6} x2={px + pw} y2={py - 6} stroke="#1B3D34" strokeWidth={0.8} />
-            <Line x1={px} y1={py - 9} x2={px} y2={py - 3} stroke="#1B3D34" strokeWidth={0.8} />
-            <Line x1={px + pw} y1={py - 9} x2={px + pw} y2={py - 3} stroke="#1B3D34" strokeWidth={0.8} />
-            <Text x={px + pw / 2} y={py - 8} textAnchor="middle" fill="#1B3D34" style={{ fontSize: 6.8, fontFamily: 'Helvetica-Bold' }}>
-              {`PLOT WIDTH: ${plotWidth} FT (${(plotWidth * 0.3048).toFixed(2)}m)`}
+            <Line x1={px} y1={py - 6} x2={px + pw} y2={py - 6} stroke="#183B32" strokeWidth={0.8} />
+            <Line x1={px} y1={py - 9} x2={px} y2={py - 3} stroke="#183B32" strokeWidth={0.8} />
+            <Line x1={px + pw} y1={py - 9} x2={px + pw} y2={py - 3} stroke="#183B32" strokeWidth={0.8} />
+            <Text x={px + pw / 2} y={py - 9} textAnchor="middle" fill="#183B32" style={{ fontSize: 6.6, fontFamily: PDF_FONT, fontWeight: 'bold' }}>
+              {`PLOT WIDTH: ${plotWidth} FT (${(plotWidth * 0.3048).toFixed(2)} m)`}
             </Text>
 
-            {/* Far Left dimension (Plot Depth) */}
-            <Line x1={px - 62} y1={py} x2={px - 62} y2={py + pl} stroke="#1B3D34" strokeWidth={0.8} />
-            <Line x1={px - 65} y1={py} x2={px - 59} y2={py} stroke="#1B3D34" strokeWidth={0.8} />
-            <Line x1={px - 65} y1={py + pl} x2={px - 59} y2={py + pl} stroke="#1B3D34" strokeWidth={0.8} />
-            <Text x={px - 67} y={py + pl / 2 + 2} textAnchor="end" fill="#1B3D34" style={{ fontSize: 6.8, fontFamily: 'Helvetica-Bold' }}>
-              {`${plotLength} FT DEPTH`}
+            {/* Far Left dimension (Plot Depth) — clear separation from Left Setback label */}
+            <Line x1={52} y1={py} x2={52} y2={py + pl} stroke="#183B32" strokeWidth={0.8} />
+            <Line x1={49} y1={py} x2={55} y2={py} stroke="#183B32" strokeWidth={0.8} />
+            <Line x1={49} y1={py + pl} x2={55} y2={py + pl} stroke="#183B32" strokeWidth={0.8} />
+            <Text x={46} y={py + pl / 2 - 2} textAnchor="end" fill="#183B32" style={{ fontSize: 6.5, fontFamily: PDF_FONT, fontWeight: 'bold' }}>
+              {`${plotLength} FT`}
+            </Text>
+            <Text x={46} y={py + pl / 2 + 7} textAnchor="end" fill="#5C6964" style={{ fontSize: 5.5, fontFamily: PDF_FONT, fontWeight: 'bold' }}>
+              DEPTH
             </Text>
 
-            {/* 3. Setback Clearances (Distinct Soft Amber Hatch/Fill) */}
-            {/* Front Setback */}
+            {/* 3. Setback Clearances */}
             <Rect x={px} y={py} width={pw} height={fsPx} fill="#FEF3C7" stroke="#F59E0B" strokeWidth={0.6} />
-            <Text x={px + pw / 2} y={py + fsPx / 2 + 2} textAnchor="middle" fill="#92400E" style={{ fontSize: 6.6, fontFamily: 'Helvetica-Bold' }}>
-              {`FRONT SETBACK CLEARANCE: ${frontSetback.toFixed(2)} FT (${(frontSetback * 0.3048).toFixed(2)}m)`}
+            <Text x={px + pw / 2} y={py + fsPx / 2 + 2} textAnchor="middle" fill="#92400E" style={{ fontSize: 6.4, fontFamily: PDF_FONT, fontWeight: 'bold' }}>
+              {`FRONT OPEN SPACE: ${frontSetback.toFixed(2)} FT (${(frontSetback * 0.3048).toFixed(2)} m)`}
             </Text>
 
-            {/* Rear Setback */}
             {rsPx > 0 && (
               <Rect x={px} y={py + pl - rsPx} width={pw} height={rsPx} fill="#FEF3C7" stroke="#F59E0B" strokeWidth={0.6} />
             )}
-            <Text x={px + pw / 2} y={py + pl - (rsPx > 0 ? rsPx / 2 : 4) + 2} textAnchor="middle" fill="#92400E" style={{ fontSize: 6.6, fontFamily: 'Helvetica-Bold' }}>
+            <Text x={px + pw / 2} y={py + pl - (rsPx > 0 ? rsPx / 2 : 4) + 2} textAnchor="middle" fill="#92400E" style={{ fontSize: 6.4, fontFamily: PDF_FONT, fontWeight: 'bold' }}>
               {rearSetback === 0
-                ? 'REAR: 0 FT — CAN BUILD TO BOUNDARY'
-                : `REAR SETBACK CLEARANCE: ${rearSetback.toFixed(2)} FT (${(rearSetback * 0.3048).toFixed(2)}m)`}
+                ? 'BACK: 0 FT — CAN BUILD TO BOUNDARY'
+                : `BACK OPEN SPACE: ${rearSetback.toFixed(2)} FT (${(rearSetback * 0.3048).toFixed(2)} m)`}
             </Text>
 
-            {/* Left Setback */}
             {lsPx > 0 && (
               <Rect x={px} y={py + fsPx} width={lsPx} height={pl - fsPx - rsPx} fill="#FEF3C7" stroke="#F59E0B" strokeWidth={0.6} />
             )}
 
-            {/* Right Setback */}
             {rsbPx > 0 && (
               <Rect x={px + pw - rsbPx} y={py + fsPx} width={rsbPx} height={pl - fsPx - rsPx} fill="#FEF3C7" stroke="#F59E0B" strokeWidth={0.6} />
             )}
 
             {/* 4. Permissible Buildable Footprint */}
-            <Rect x={bx} y={by} width={bw} height={bh} fill="#FFFFFF" stroke="#1B3D34" strokeWidth={2} rx={2} />
-            <Rect x={bx + 2} y={by + 2} width={bw - 4} height={bh - 4} fill="#EAF2EE" />
+            <Rect x={bx} y={by} width={bw} height={bh} fill="#FFFFFF" stroke="#183B32" strokeWidth={1.8} rx={2} />
+            <Rect x={bx + 2} y={by + 2} width={bw - 4} height={bh - 4} fill="#EEF4F1" />
 
             {/* Center Labels inside Buildable Area */}
-            <Text x={bx + bw / 2} y={by + bh / 2 - 16} textAnchor="middle" fill="#1B3D34" style={{ fontSize: 8.2, fontFamily: 'Helvetica-Bold' }}>
-              PERMISSIBLE BUILDABLE FOOTPRINT
+            <Text x={bx + bw / 2} y={by + bh / 2 - 16} textAnchor="middle" fill="#183B32" style={{ fontSize: 7.8, fontFamily: PDF_FONT, fontWeight: 'bold' }}>
+              ALLOWED BUILDING AREA
             </Text>
-            <Text x={bx + bw / 2} y={by + bh / 2 - 3} textAnchor="middle" fill="#C2410C" style={{ fontSize: 7.8, fontFamily: 'Helvetica-Bold' }}>
-              {`${buildableWidth.toFixed(2)} FT (${(buildableWidth * 0.3048).toFixed(2)}m) WIDTH × ${buildableLength.toFixed(2)} FT (${(buildableLength * 0.3048).toFixed(2)}m) DEPTH`}
+            <Text x={bx + bw / 2} y={by + bh / 2 - 3} textAnchor="middle" fill="#A5543A" style={{ fontSize: 7.4, fontFamily: PDF_FONT, fontWeight: 'bold' }}>
+              {`${buildableWidth.toFixed(2)} FT × ${buildableLength.toFixed(2)} FT`}
             </Text>
-            <Text x={bx + bw / 2} y={by + bh / 2 + 10} textAnchor="middle" fill="#374151" style={{ fontSize: 7, fontFamily: 'Helvetica-Bold' }}>
-              {`~${buildableFootprint.toLocaleString()} SQ.FT GROUND ENVELOPE (${groundCoveragePct}% COVERAGE)`}
+            <Text x={bx + bw / 2} y={by + bh / 2 + 10} textAnchor="middle" fill="#18211E" style={{ fontSize: 6.8, fontFamily: PDF_FONT, fontWeight: 'bold' }}>
+              {`~${buildableFootprint.toLocaleString()} SQ.FT MAX GROUND SPACE`}
             </Text>
-            <Text x={bx + bw / 2} y={by + bh / 2 + 22} textAnchor="middle" fill="#6B7280" style={{ fontSize: 6 }}>
-              (Approximate area available for your house)
+            <Text x={bx + bw / 2} y={by + bh / 2 + 21} textAnchor="middle" fill="#5C6964" style={{ fontSize: 5.8 }}>
+              (Maximum space available for your house)
             </Text>
 
-            {/* 5. Side Setback Descriptive Labels (Positioned outside plot with clear callouts) */}
-            {/* Left Boundary Callout */}
-            <Line x1={px - 22} y1={py + pl / 2} x2={px} y2={py + pl / 2} stroke="#C2410C" strokeWidth={0.8} />
-            <Text x={px - 25} y={py + pl / 2 - 2} textAnchor="end" fill="#C2410C" style={{ fontSize: 6.5, fontFamily: 'Helvetica-Bold' }}>
+            {/* 5. Side Setback Descriptive Labels (Positioned safely between x=58..px-8 on left, and px+pw+8..520 on right) */}
+            <Line x1={px - 10} y1={py + pl / 2} x2={px} y2={py + pl / 2} stroke="#C66B4E" strokeWidth={0.9} />
+            <Text x={px - 13} y={py + pl / 2 - 2} textAnchor="end" fill="#A5543A" style={{ fontSize: 6.2, fontFamily: PDF_FONT, fontWeight: 'bold' }}>
               {leftSetback > 0 ? `LEFT: ${setbackDetails.left.displayFeet}` : 'LEFT: 0 FT'}
             </Text>
-            <Text x={px - 25} y={py + pl / 2 + 8} textAnchor="end" fill="#6B7280" style={{ fontSize: 5.2 }}>
-              {leftSetback > 0 ? `(${setbackDetails.left.displayMeters} Open Side)` : '(Can Build to Boundary)'}
+            <Text x={px - 13} y={py + pl / 2 + 8} textAnchor="end" fill="#5C6964" style={{ fontSize: 5.2 }}>
+              {leftSetback > 0 ? `(${setbackDetails.left.displayMeters} Open)` : '(To Boundary)'}
             </Text>
 
-            {/* Right Boundary Callout */}
-            <Line x1={px + pw} y1={py + pl / 2} x2={px + pw + 22} y2={py + pl / 2} stroke="#C2410C" strokeWidth={0.8} />
-            <Text x={px + pw + 25} y={py + pl / 2 - 2} textAnchor="start" fill="#C2410C" style={{ fontSize: 6.5, fontFamily: 'Helvetica-Bold' }}>
+            <Line x1={px + pw} y1={py + pl / 2} x2={px + pw + 10} y2={py + pl / 2} stroke="#C66B4E" strokeWidth={0.9} />
+            <Text x={px + pw + 13} y={py + pl / 2 - 2} textAnchor="start" fill="#A5543A" style={{ fontSize: 6.2, fontFamily: PDF_FONT, fontWeight: 'bold' }}>
               {rightSetback > 0 ? `RIGHT: ${setbackDetails.right.displayFeet}` : 'RIGHT: 0 FT'}
             </Text>
-            <Text x={px + pw + 25} y={py + pl / 2 + 8} textAnchor="start" fill="#6B7280" style={{ fontSize: 5.2 }}>
-              {rightSetback > 0 ? `(${setbackDetails.right.displayMeters} Open Side)` : '(Can Build to Boundary)'}
+            <Text x={px + pw + 13} y={py + pl / 2 + 8} textAnchor="start" fill="#5C6964" style={{ fontSize: 5.2 }}>
+              {rightSetback > 0 ? `(${setbackDetails.right.displayMeters} Open)` : '(Can Build to Boundary)'}
             </Text>
 
             {/* Total Area Callout Box in Bottom Right */}
-            <Rect x={px + pw - 130} y={py + pl + 14} width={130} height={16} fill="#F3F4F6" stroke="#D1D5DB" strokeWidth={0.5} rx={2} />
-            <Text x={px + pw - 65} y={py + pl + 25} textAnchor="middle" fill="#1B3D34" style={{ fontSize: 5.8, fontFamily: 'Helvetica-Bold' }}>
-              {`TOTAL LAND: ${plotWidth}' × ${plotLength}' = ${plotArea.toLocaleString()} SQ.FT`}
+            <Rect x={px + pw - 140} y={py + pl + 14} width={140} height={17} fill="#EEF4F1" stroke="#C9DDD5" strokeWidth={0.6} rx={2} />
+            <Text x={px + pw - 70} y={py + pl + 25} textAnchor="middle" fill="#183B32" style={{ fontSize: 5.8, fontFamily: PDF_FONT, fontWeight: 'bold' }}>
+              {`TOTAL PLOT: ${plotWidth}' × ${plotLength}' = ${plotArea.toLocaleString()} SQ.FT`}
             </Text>
           </Svg>
 
           {/* SVG Legend */}
-          <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 15, width: '100%', marginTop: 2, paddingVertical: 2 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
+          <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 16, width: '100%', marginTop: 2, paddingVertical: 2 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
               <View style={{ width: 8, height: 8, backgroundColor: '#FEF3C7', borderWidth: 0.5, borderColor: '#F59E0B' }} />
-              <Text style={{ fontSize: 5.4, color: C.grey }}>Required Open Space Buffer (Setback)</Text>
+              <Text style={{ fontSize: 5.6, color: C.grey }}>Required Open Space (Setback)</Text>
             </View>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
-              <View style={{ width: 8, height: 8, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#1B3D34' }} />
-              <Text style={{ fontSize: 5.4, fontFamily: 'Helvetica-Bold', color: C.forest }}>Permissible Ground Footprint</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+              <View style={{ width: 8, height: 8, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#183B32' }} />
+              <Text style={{ fontSize: 5.6, fontFamily: PDF_FONT, fontWeight: 'bold', color: C.forest }}>Allowed Building Area</Text>
             </View>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
-              <View style={{ width: 14, height: 6, backgroundColor: '#202824' }} />
-              <Text style={{ fontSize: 5.4, color: C.grey }}>Public Road Access</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+              <View style={{ width: 14, height: 6, backgroundColor: '#18211E' }} />
+              <Text style={{ fontSize: 5.6, color: C.grey }}>Access Road</Text>
             </View>
           </View>
         </View>
@@ -900,14 +958,14 @@ export const DetailedReportPdfDocument: React.FC<DetailedReportPdfProps> = ({
                 : 'Compliant · Air circulation gap',
             ],
             [
-              'Ground Coverage (Footprint)',
+              'Ground Coverage (House Footprint)',
               planningLimits.isCoverageStatutory
                 ? `Max ${planningLimits.maxGroundCoveragePct}% (${Math.round(plotArea * (planningLimits.maxGroundCoveragePct / 100)).toLocaleString()} sq.ft)`
-                : `Baseline: ~${planningLimits.maxGroundCoveragePct}% (${planningLimits.coverageSourceNote})`,
-              `${setbackDetails.groundCoveragePct}% (${setbackDetails.buildableFootprintSqFt.toLocaleString()} sq.ft)`,
+                : `Guideline: ~${planningLimits.maxGroundCoveragePct}% (${Math.round(plotArea * (planningLimits.maxGroundCoveragePct / 100)).toLocaleString()} sq.ft)`,
+              `Planned: ${plannedCoveragePct}% (${plannedFloorSqFt.toLocaleString()} sq.ft) · Max Envelope: ${setbackDetails.groundCoveragePct}% (${setbackDetails.buildableFootprintSqFt.toLocaleString()} sq.ft)`,
               planningLimits.isCoverageStatutory
-                ? (setbackDetails.groundCoveragePct <= planningLimits.maxGroundCoveragePct ? 'Within Permissible Limit' : 'Exceeds Statutory Ceiling')
-                : (setbackDetails.groundCoveragePct <= planningLimits.maxGroundCoveragePct ? 'Within Assumed Baseline (~70%)' : 'Exceeds Assumed Baseline (~70%) · Subject to Sanction'),
+                ? (plannedCoveragePct <= planningLimits.maxGroundCoveragePct ? 'Within Allowed Limit' : 'Exceeds Limit')
+                : (plannedCoveragePct <= planningLimits.maxGroundCoveragePct ? 'Within Guideline (~70%)' : 'Exceeds ~70% · Subject to Approval'),
             ],
             [
               'Floor Area Ratio (FAR)',
@@ -956,124 +1014,129 @@ export const DetailedReportPdfDocument: React.FC<DetailedReportPdfProps> = ({
         </Text>
 
         {/* Large Architectural Building Height Elevation */}
-        <View style={{ backgroundColor: '#FAF9F6', borderWidth: 0.5, borderColor: '#D1D5DB', borderRadius: 3, padding: 4, alignItems: 'center' }}>
-          <Svg width={515} height={270} viewBox="0 0 515 270">
+        <View style={{ backgroundColor: '#FAF9F6', borderWidth: 0.6, borderColor: C.borderDark, borderRadius: 4, padding: 6, alignItems: 'center' }}>
+          <Svg width={515} height={272} viewBox="0 0 515 272">
             {/* Ground / Road Level Line */}
-            <Line x1={150} y1={230} x2={500} y2={230} stroke="#1B3D34" strokeWidth={2} />
-            {/* Earth hatching lines */}
+            <Line x1={150} y1={226} x2={500} y2={226} stroke="#183B32" strokeWidth={2} />
+            {/* Earth hatching lines — stopped cleanly at y=234 above label */}
             {[160, 180, 200, 220, 240, 260, 280, 300, 320, 340, 360, 380, 400, 420, 440, 460, 480].map((hx, i) => (
-              <Line key={i} x1={hx} y1={230} x2={hx - 7} y2={240} stroke="#9CA3AF" strokeWidth={0.8} />
+              <Line key={i} x1={hx} y1={226} x2={hx - 6} y2={234} stroke="#9CA3AF" strokeWidth={0.8} />
             ))}
-            <Text x={325} y={242} textAnchor="middle" fill="#6B7280" style={{ fontSize: 6, fontFamily: 'Helvetica-Bold' }}>
-              STREET LEVEL / NATURAL GROUND LEVEL DATUM (± 0.00 FT)
+            <Text x={325} y={248} textAnchor="middle" fill="#5C6964" style={{ fontSize: 6.2, fontFamily: PDF_FONT, fontWeight: 'bold' }}>
+              STREET LEVEL / NATURAL GROUND LEVEL (± 0.00 FT)
             </Text>
 
-            {/* Plinth Level (y = 212 to 230, height 18) */}
-            <Rect x={180} y={212} width={200} height={18} fill="#E5E7EB" stroke="#4B5563" strokeWidth={0.8} />
-            <Text x={280} y={223} textAnchor="middle" fill="#4B5563" style={{ fontSize: 6.2, fontFamily: 'Helvetica-Bold' }}>
-              PLINTH LEVEL (+2.5 FT ABOVE ROAD) · RAIN SURFACE DEFENSE
+            {/* Plinth Level (y = 208 to 226, height 18) */}
+            <Rect x={180} y={208} width={200} height={18} fill="#E5E7EB" stroke="#4A5550" strokeWidth={0.8} />
+            <Text x={280} y={219.5} textAnchor="middle" fill="#18211E" style={{ fontSize: 6, fontFamily: PDF_FONT, fontWeight: 'bold' }}>
+              PLINTH LEVEL (+2.5 FT ABOVE ROAD) · RAINWATER PROTECTION
             </Text>
 
-            {/* Ground Floor (y = 146 to 212, height 66) */}
-            <Rect x={180} y={146} width={200} height={66} fill="#FFFFFF" stroke="#1B3D34" strokeWidth={1.4} />
+            {/* Ground Floor (y = 142 to 208, height 66) */}
+            <Rect x={180} y={142} width={200} height={66} fill="#FFFFFF" stroke="#183B32" strokeWidth={1.4} />
             {/* Columns */}
-            <Rect x={180} y={146} width={9} height={66} fill="#1B3D34" />
-            <Rect x={371} y={146} width={9} height={66} fill="#1B3D34" />
-            {/* Entrance Door */}
-            <Rect x={205} y={166} width={26} height={46} fill="#FAF5F0" stroke="#C2410C" strokeWidth={0.9} />
-            <Line x1={218} y1={166} x2={218} y2={212} stroke="#C2410C" strokeWidth={0.6} />
-            {/* Ground Floor Window */}
-            <Rect x={302} y={168} width={42} height={32} fill="#F0F5F3" stroke="#2A5C4E" strokeWidth={0.9} />
-            <Line x1={323} y1={168} x2={323} y2={200} stroke="#2A5C4E" strokeWidth={0.6} />
-            {/* Ground Floor Label */}
-            <Text x={280} y={158} textAnchor="middle" fill="#1B3D34" style={{ fontSize: 7, fontFamily: 'Helvetica-Bold' }}>
+            <Rect x={180} y={142} width={8} height={66} fill="#183B32" />
+            <Rect x={372} y={142} width={8} height={66} fill="#183B32" />
+            {/* Entrance Door (Left side, clear of center text) */}
+            <Rect x={194} y={166} width={22} height={42} fill="#FAEEE8" stroke="#C66B4E" strokeWidth={0.9} />
+            <Line x1={205} y1={166} x2={205} y2={208} stroke="#C66B4E" strokeWidth={0.6} />
+            {/* Ground Floor Window (Right side, clear of center text) */}
+            <Rect x={332} y={162} width={32} height={28} fill="#EEF4F1" stroke="#2B5E50" strokeWidth={0.9} />
+            <Line x1={348} y1={162} x2={348} y2={190} stroke="#2B5E50" strokeWidth={0.6} />
+            {/* Ground Floor Labels — cleanly centered in open zone x=216..332 */}
+            <Text x={274} y={162} textAnchor="middle" fill="#183B32" style={{ fontSize: 7.2, fontFamily: PDF_FONT, fontWeight: 'bold' }}>
               GROUND FLOOR
             </Text>
-            <Text x={280} y={206} textAnchor="middle" fill="#6B7280" style={{ fontSize: 5.5 }}>
-              10' 0" Floor-to-Floor · 9' 0" Clear Headroom
+            <Text x={274} y={176} textAnchor="middle" fill="#5C6964" style={{ fontSize: 5.8 }}>
+              10&apos; 0&quot; Floor Height
+            </Text>
+            <Text x={274} y={187} textAnchor="middle" fill="#5C6964" style={{ fontSize: 5.6 }}>
+              (9&apos; 0&quot; Clear Headroom)
             </Text>
 
-            {/* Ground Floor Slab (y = 141 to 146) */}
-            <Rect x={178} y={141} width={204} height={5} fill="#1B3D34" />
+            {/* Ground Floor Slab (y = 137 to 142) */}
+            <Rect x={178} y={137} width={204} height={5} fill="#183B32" />
 
-            {/* First Floor (y = 75 to 141, height 66) */}
-            <Rect x={180} y={75} width={200} height={66} fill="#FFFFFF" stroke="#1B3D34" strokeWidth={1.4} />
+            {/* First Floor (y = 71 to 137, height 66) */}
+            <Rect x={180} y={71} width={200} height={66} fill="#FFFFFF" stroke="#183B32" strokeWidth={1.4} />
             {/* Columns */}
-            <Rect x={180} y={75} width={9} height={66} fill="#1B3D34" />
-            <Rect x={371} y={75} width={9} height={66} fill="#1B3D34" />
+            <Rect x={180} y={71} width={8} height={66} fill="#183B32" />
+            <Rect x={372} y={71} width={8} height={66} fill="#183B32" />
             {/* Balcony Projection on Left */}
-            <Rect x={150} y={105} width={30} height={36} fill="none" stroke="#C2410C" strokeWidth={0.9} />
-            <Line x1={150} y1={105} x2={180} y2={105} stroke="#C2410C" strokeWidth={1.2} />
-            <Text x={165} y={124} textAnchor="middle" fill="#C2410C" style={{ fontSize: 5.5 }}>Balcony</Text>
-            {/* First Floor Windows */}
-            <Rect x={218} y={93} width={38} height={32} fill="#F0F5F3" stroke="#2A5C4E" strokeWidth={0.9} />
-            <Rect x={306} y={93} width={38} height={32} fill="#F0F5F3" stroke="#2A5C4E" strokeWidth={0.9} />
-            {/* First Floor Label */}
-            <Text x={280} y={87} textAnchor="middle" fill="#1B3D34" style={{ fontSize: 7, fontFamily: 'Helvetica-Bold' }}>
+            <Rect x={150} y={101} width={30} height={36} fill="none" stroke="#C66B4E" strokeWidth={0.9} />
+            <Line x1={150} y1={101} x2={180} y2={101} stroke="#C66B4E" strokeWidth={1.2} />
+            <Text x={165} y={120} textAnchor="middle" fill="#A5543A" style={{ fontSize: 5.5, fontFamily: PDF_FONT, fontWeight: 'bold' }}>Balcony</Text>
+            {/* First Floor Windows (Outer sides, leaving wide center clear) */}
+            <Rect x={194} y={88} width={30} height={28} fill="#EEF4F1" stroke="#2B5E50" strokeWidth={0.9} />
+            <Rect x={336} y={88} width={30} height={28} fill="#EEF4F1" stroke="#2B5E50" strokeWidth={0.9} />
+            {/* First Floor Labels — cleanly centered in open zone x=224..336 */}
+            <Text x={280} y={92} textAnchor="middle" fill="#183B32" style={{ fontSize: 7.2, fontFamily: PDF_FONT, fontWeight: 'bold' }}>
               FIRST FLOOR
             </Text>
-            <Text x={280} y={135} textAnchor="middle" fill="#6B7280" style={{ fontSize: 5.5 }}>
-              10' 0" Floor-to-Floor · 9' 0" Clear Headroom
+            <Text x={280} y={106} textAnchor="middle" fill="#5C6964" style={{ fontSize: 5.8 }}>
+              10&apos; 0&quot; Floor Height
+            </Text>
+            <Text x={280} y={117} textAnchor="middle" fill="#5C6964" style={{ fontSize: 5.6 }}>
+              (9&apos; 0&quot; Clear Headroom)
             </Text>
 
-            {/* Roof Slab / Terrace Level (y = 70 to 75) */}
-            <Rect x={178} y={70} width={204} height={5} fill="#1B3D34" />
+            {/* Roof Slab / Terrace Level (y = 66 to 71) */}
+            <Rect x={178} y={66} width={204} height={5} fill="#183B32" />
 
-            {/* Rooftop Parapet Wall (y = 52 to 70, height 18 = 3 ft) */}
-            <Rect x={180} y={52} width={46} height={18} fill="#D1D5DB" stroke="#4B5563" strokeWidth={0.8} />
-            <Text x={203} y={63} textAnchor="middle" fill="#1F2937" style={{ fontSize: 5.5 }}>3' Parapet</Text>
-            <Rect x={334} y={52} width={46} height={18} fill="#D1D5DB" stroke="#4B5563" strokeWidth={0.8} />
-            <Text x={357} y={63} textAnchor="middle" fill="#1F2937" style={{ fontSize: 5.5 }}>3' Parapet</Text>
+            {/* Rooftop Parapet Wall (y = 48 to 66, height 18 = 3 ft) */}
+            <Rect x={180} y={48} width={46} height={18} fill="#E2E6E2" stroke="#4A5550" strokeWidth={0.8} />
+            <Text x={203} y={59} textAnchor="middle" fill="#18211E" style={{ fontSize: 5.5 }}>3&apos; Parapet</Text>
+            <Rect x={334} y={48} width={46} height={18} fill="#E2E6E2" stroke="#4A5550" strokeWidth={0.8} />
+            <Text x={357} y={59} textAnchor="middle" fill="#18211E" style={{ fontSize: 5.5 }}>3&apos; Parapet</Text>
 
-            {/* Staircase Headroom Enclosure (y = 24 to 70, height 46 = 7.5 ft) */}
-            <Rect x={228} y={24} width={104} height={46} fill="#F9FAFB" stroke="#1B3D34" strokeWidth={1.4} />
+            {/* Staircase Headroom Enclosure (y = 22 to 66) */}
+            <Rect x={228} y={22} width={104} height={44} fill="#F8F8F6" stroke="#183B32" strokeWidth={1.4} />
             {/* Overhead Water Tank Tower */}
-            <Rect x={248} y={10} width={64} height={14} fill="#0284C7" stroke="#0369A1" strokeWidth={0.9} rx={1} />
-            <Text x={280} y={20} textAnchor="middle" fill="#FFFFFF" style={{ fontSize: 5.5, fontFamily: 'Helvetica-Bold' }}>
+            <Rect x={248} y={8} width={64} height={14} fill="#0284C7" stroke="#0369A1" strokeWidth={0.9} rx={1} />
+            <Text x={280} y={18} textAnchor="middle" fill="#FFFFFF" style={{ fontSize: 5.5, fontFamily: PDF_FONT, fontWeight: 'bold' }}>
               WATER TANK
             </Text>
-            <Text x={280} y={48} textAnchor="middle" fill="#1B3D34" style={{ fontSize: 6.8, fontFamily: 'Helvetica-Bold' }}>
+            <Text x={280} y={46} textAnchor="middle" fill="#183B32" style={{ fontSize: 6.4, fontFamily: PDF_FONT, fontWeight: 'bold' }}>
               STAIR HEADROOM (+7.5 FT)
             </Text>
 
             {/* ── Left Elevation Datum Spine (x = 75) ── */}
-            <Line x1={75} y1={230} x2={75} y2={24} stroke="#1B3D34" strokeWidth={1.2} />
-            {/* Level tick markers & labels */}
+            <Line x1={75} y1={226} x2={75} y2={22} stroke="#183B32" strokeWidth={1.2} />
             {[
-              { y: 230, lbl: '± 0.00 FT', desc: 'Road Level Datum' },
-              { y: 212, lbl: '+ 2.50 FT', desc: 'Plinth Beam Top' },
-              { y: 141, lbl: '+ 12.50 FT', desc: 'Ground Floor Slab' },
-              { y: 70, lbl: '+ 22.50 FT', desc: 'First Floor Slab' },
-              { y: 52, lbl: '+ 25.50 FT', desc: 'Terrace Parapet' },
-              { y: 24, lbl: '+ 30.00 FT', desc: 'Stair Headroom Top' },
+              { y: 226, lbl: '± 0.00 FT', desc: 'Road Level' },
+              { y: 208, lbl: '+ 2.50 FT', desc: 'Plinth Top' },
+              { y: 137, lbl: '+ 12.50 FT', desc: 'Ground Slab' },
+              { y: 66, lbl: '+ 22.50 FT', desc: 'First Slab' },
+              { y: 48, lbl: '+ 25.50 FT', desc: 'Terrace Wall' },
+              { y: 22, lbl: '+ 30.00 FT', desc: 'Stair Top' },
             ].map((lm, i) => (
               <G key={i}>
-                <Line x1={67} y1={lm.y} x2={83} y2={lm.y} stroke="#1B3D34" strokeWidth={0.9} />
-                <Text x={65} y={lm.y + 2.5} textAnchor="end" fill="#1B3D34" style={{ fontSize: 6.5, fontFamily: 'Helvetica-Bold' }}>
+                <Line x1={67} y1={lm.y} x2={83} y2={lm.y} stroke="#183B32" strokeWidth={0.9} />
+                <Text x={64} y={lm.y + 2.5} textAnchor="end" fill="#183B32" style={{ fontSize: 6.3, fontFamily: PDF_FONT, fontWeight: 'bold' }}>
                   {lm.lbl}
                 </Text>
-                <Text x={85} y={lm.y + 2.5} fill="#6B7280" style={{ fontSize: 5.4 }}>
+                <Text x={86} y={lm.y + 2.5} fill="#5C6964" style={{ fontSize: 5.5 }}>
                   {lm.desc}
                 </Text>
               </G>
             ))}
 
             {/* ── Prominent Total Height Callout Badge on Right (x = 390) ── */}
-            <Rect x={390} y={48} width={118} height={96} fill="#1B3D34" stroke="#2A5C4E" strokeWidth={1} rx={3} />
-            <Text x={449} y={62} textAnchor="middle" fill="#FDBA74" style={{ fontSize: 6.8, fontFamily: 'Helvetica-Bold', letterSpacing: 0.8 }}>
+            <Rect x={390} y={44} width={118} height={96} fill="#183B32" stroke="#2B5E50" strokeWidth={1} rx={4} />
+            <Text x={449} y={59} textAnchor="middle" fill="#F5C49F" style={{ fontSize: 6.6, fontFamily: PDF_FONT, fontWeight: 'bold', letterSpacing: 0.7 }}>
               TOTAL BUILDING HEIGHT
             </Text>
-            <Text x={449} y={81} textAnchor="middle" fill="#FFFFFF" style={{ fontSize: 18, fontFamily: 'Helvetica-Bold' }}>
+            <Text x={449} y={79} textAnchor="middle" fill="#FFFFFF" style={{ fontSize: 17, fontFamily: PDF_FONT, fontWeight: 'bold' }}>
               {`${heightDetails.totalProposedHeightFt.toFixed(1)} FT`}
             </Text>
-            <Text x={449} y={94} textAnchor="middle" fill="#FDBA74" style={{ fontSize: 6.8, fontFamily: 'Helvetica-Bold' }}>
+            <Text x={449} y={92} textAnchor="middle" fill="#F5C49F" style={{ fontSize: 6.6, fontFamily: PDF_FONT, fontWeight: 'bold' }}>
               {`${heightDetails.totalProposedHeightM.toFixed(2)} METERS OVERALL`}
             </Text>
-            <Line x1={400} y1={101} x2={498} y2={101} stroke="rgba(255,255,255,0.2)" strokeWidth={0.8} />
-            <Text x={449} y={112} textAnchor="middle" fill="#CBD5E1" style={{ fontSize: 6 }}>
-              {`Statutory Ceiling: ${heightDetails.maxPermittedHeightFt.toFixed(1)} FT`}
+            <Line x1={400} y1={100} x2={498} y2={100} stroke="#336B5B" strokeWidth={0.8} />
+            <Text x={449} y={112} textAnchor="middle" fill="#C9D8D1" style={{ fontSize: 6 }}>
+              {`Max Allowed: ${heightDetails.maxPermittedHeightFt.toFixed(1)} FT`}
             </Text>
-            <Text x={449} y={125} textAnchor="middle" fill={heightDetails.isCompliant ? '#86EFAC' : '#FCA5A5'} style={{ fontSize: 7, fontFamily: 'Helvetica-Bold' }}>
+            <Text x={449} y={125} textAnchor="middle" fill={heightDetails.isCompliant ? '#86EFAC' : '#FCA5A5'} style={{ fontSize: 6.6, fontFamily: PDF_FONT, fontWeight: 'bold' }}>
               {heightDetails.statusBadge}
             </Text>
           </Svg>
@@ -1205,29 +1268,33 @@ export const DetailedReportPdfDocument: React.FC<DetailedReportPdfProps> = ({
         {/* Commercial Cost Distribution Table */}
         <View style={styles.tableContainer}>
           <View style={styles.tableHeaderRow} fixed>
-            <Text style={[styles.th, { width: W_COMM.name }]}>Commercial Cost Head</Text>
-            <Text style={[styles.th, { width: W_COMM.desc }]}>Scope Description</Text>
-            <Text style={[styles.th, styles.tdRight, { width: W_COMM.amt }]}>Amount (INR)</Text>
-            <Text style={[styles.th, styles.tdRight, { width: W_COMM.pct }]}>% of Total</Text>
+            <Text style={[styles.th, { width: W_COMM.name }]}>Cost Category</Text>
+            <Text style={[styles.th, { width: W_COMM.desc }]}>What It Covers</Text>
+            <Text style={[styles.th, styles.tdRight, { width: W_COMM.amt }]}>Amount (₹)</Text>
+            <Text style={[styles.th, styles.tdRight, { width: W_COMM.pct }]}>Share</Text>
           </View>
           {[
-            ['1. Direct Physical Materials', 'Rebar steel, cement, sand, aggregates, blocks, tiles & paint', budget?.directMaterialCost || 0, ((budget?.directMaterialCost || 0) / totalCost) * 100],
-            ['2. Direct Trade Labour', 'Civil RCC framing, masonry, bar-bending, plastering, tiling labour', budget?.directLabourCost || 0, ((budget?.directLabourCost || 0) / totalCost) * 100],
-            ['3. Installed Fixtures & Systems', 'Doors, windows, modular electrical hardware, sanitaryware & piping', budget?.directFixtureCost || 0, ((budget?.directFixtureCost || 0) / totalCost) * 100],
-            ['4. Contractor Execution Margin', 'Contractor operational overhead, tooling, scaffolding & supervision', budget?.contractorMargin || 0, ((budget?.contractorMargin || 0) / totalCost) * 100],
-            ['5. Contingency Allowance', 'Buffer for unforeseen market rate shifts and site variances (3%)', budget?.contingency || 0, ((budget?.contingency || 0) / totalCost) * 100],
-            ['6. Professional Engineering Fees', 'Architectural working drawings, structural vetting & MEP design (3%)', budget?.professionalFees || 0, ((budget?.professionalFees || 0) / totalCost) * 100],
-            ['7. Statutory Taxes (GST)', '18% GST applied on contractor services and execution margin', budget?.gstAmount || 0, ((budget?.gstAmount || 0) / totalCost) * 100],
-          ].map(([headName, scopeDesc, amt, pct], idx) => (
-            <View key={idx} style={[styles.tableRow, idx % 2 === 1 ? styles.tableRowAlt : {}]}>
-              <Text style={[styles.tdBold, { width: W_COMM.name }]}>{headName as string}</Text>
-              <Text style={[styles.tdMuted, { width: W_COMM.desc }]}>{scopeDesc as string}</Text>
-              <Text style={[styles.tdBold, styles.tdRight, { width: W_COMM.amt }]}>{fmt(amt as number)}</Text>
-              <Text style={[styles.tdMuted, styles.tdRight, { width: W_COMM.pct }]}>{(pct as number).toFixed(1)}%</Text>
-            </View>
-          ))}
+            ['1. Building Materials', 'Steel, cement, sand, stone, blocks, tiles & paint', budget?.directMaterialCost || 0],
+            ['2. Work & Labour', 'Concrete work, wall building, plastering & tiling labour', budget?.directLabourCost || 0],
+            ['3. Fittings & Fixtures', 'Doors, windows, switches, lights, taps & sanitaryware', budget?.directFixtureCost || 0],
+            ['4. Contractor Margin', 'Site supervision, tools, scaffolding & overheads', budget?.contractorMargin || 0],
+            ['5. Safety Buffer (Contingency)', 'Buffer for small market price or site changes', budget?.contingency || 0],
+            ['6. Engineering & Design Fees', 'Architectural drawings and structural design', budget?.professionalFees || 0],
+            ['7. Taxes (GST)', 'Applicable GST on construction works', budget?.gstAmount || 0],
+          ]
+            .filter(([, , amt]) => (amt as number) > 0)
+            .map(([headName, scopeDesc, amt], idx) => (
+              <View key={idx} style={[styles.tableRow, idx % 2 === 1 ? styles.tableRowAlt : {}]}>
+                <Text style={[styles.tdBold, { width: W_COMM.name }]}>{headName as string}</Text>
+                <Text style={[styles.tdMuted, { width: W_COMM.desc }]}>{scopeDesc as string}</Text>
+                <Text style={[styles.tdBold, styles.tdRight, { width: W_COMM.amt }]}>{fmt(amt as number)}</Text>
+                <Text style={[styles.tdMuted, styles.tdRight, { width: W_COMM.pct }]}>
+                  {(((amt as number) / safeTotal) * 100).toFixed(1)}%
+                </Text>
+              </View>
+            ))}
           <View style={styles.totalRow}>
-            <Text style={[styles.totalLabel, { width: '72%' }]}>Total Estimated Project Cost (Turnkey All-Inclusive)</Text>
+            <Text style={[styles.totalLabel, { width: '72%' }]}>Total Estimated Home Construction Cost</Text>
             <Text style={[styles.totalValue, { width: '16%' }]}>{fmt(totalCost)}</Text>
             <Text style={[styles.totalValue, { width: '12%' }]}>100.0%</Text>
           </View>
@@ -1235,9 +1302,9 @@ export const DetailedReportPdfDocument: React.FC<DetailedReportPdfProps> = ({
 
         {/* Cost Disclaimer */}
         <View style={styles.warningBox} wrap={false}>
-          <Text style={[styles.boxTitle, { color: C.terracotta }]}>Budget Allocation &amp; Market Rate Basis</Text>
+          <Text style={[styles.boxTitle, { color: C.terracottaDark }]}>How These Costs Are Calculated</Text>
           <Text style={styles.boxText}>
-            All financial heads reflect prevailing Q1 2026 Bangalore market baseline rates. Material procurement efficiency, custom architectural modifications, and contractor negotiations can vary the final execution sum within the indicated ±4% planning bandwidth.
+            All amounts reflect Q1 2026 {city} market rates and include standard material, labour, and execution allowances within the unit rates above. Actual contractor quotes usually fall within ±4% depending on site access and final design choices.
           </Text>
         </View>
 
@@ -1266,7 +1333,7 @@ export const DetailedReportPdfDocument: React.FC<DetailedReportPdfProps> = ({
           </View>
           {divSubstructure.map((item, idx) => (
             <View key={idx} style={[styles.tableRow, idx % 2 === 1 ? styles.tableRowAlt : {}]} wrap={false}>
-              <Text style={[styles.tdMuted, { width: W_BOQ.sl }]}>{item.slNo}</Text>
+              <Text style={[styles.tdMuted, { width: W_BOQ.sl }]}>{idx + 1}</Text>
               <View style={{ width: W_BOQ.desc }}>
                 <Text style={styles.tdBold}>{item.description}</Text>
                 {item.remarks ? <Text style={[styles.tdMuted, { fontSize: 5.2 }]}>{item.remarks}</Text> : null}
@@ -1299,7 +1366,7 @@ export const DetailedReportPdfDocument: React.FC<DetailedReportPdfProps> = ({
           </View>
           {divSuperstructure.map((item, idx) => (
             <View key={idx} style={[styles.tableRow, idx % 2 === 1 ? styles.tableRowAlt : {}]} wrap={false}>
-              <Text style={[styles.tdMuted, { width: W_BOQ.sl }]}>{item.slNo}</Text>
+              <Text style={[styles.tdMuted, { width: W_BOQ.sl }]}>{divSubstructure.length + idx + 1}</Text>
               <View style={{ width: W_BOQ.desc }}>
                 <Text style={styles.tdBold}>{item.description}</Text>
                 {item.remarks ? <Text style={[styles.tdMuted, { fontSize: 5.2 }]}>{item.remarks}</Text> : null}
@@ -1325,14 +1392,14 @@ export const DetailedReportPdfDocument: React.FC<DetailedReportPdfProps> = ({
       </Page>
 
       {/* ══════════════════════════════════════════════════
-          PAGE 5 — SECTION 06: DETAILED WORKS BOQ (PART 2)
+          PAGE 6 — SECTION 06: DETAILED WORKS BOQ (PART 2)
       ══════════════════════════════════════════════════ */}
       <Page size="A4" style={styles.page}>
         <RunHeader section="Section 06: Detailed Works Bill of Quantities (BOQ)" />
 
         <View style={styles.sectionBanner}>
           <Text style={styles.sectionBannerText}>Section 06 — Detailed Works Bill of Quantities (BOQ)</Text>
-          <Text style={styles.sectionBannerSub}>Part 2: Masonry, Finishes, Openings &amp; MEP</Text>
+          <Text style={styles.sectionBannerSub}>Part 2: Walls, Finishes, Doors/Windows &amp; Wiring/Plumbing</Text>
         </View>
 
         <Text style={styles.subSectionTitle}>Division D &amp; E — Masonry Walls, Plastering &amp; Waterproofing</Text>
@@ -1346,7 +1413,7 @@ export const DetailedReportPdfDocument: React.FC<DetailedReportPdfProps> = ({
           </View>
           {divMasonryPlaster.map((item, idx) => (
             <View key={idx} style={[styles.tableRow, idx % 2 === 1 ? styles.tableRowAlt : {}]} wrap={false}>
-              <Text style={[styles.tdMuted, { width: W_BOQ.sl }]}>{item.slNo}</Text>
+              <Text style={[styles.tdMuted, { width: W_BOQ.sl }]}>{divSubstructure.length + divSuperstructure.length + idx + 1}</Text>
               <View style={{ width: W_BOQ.desc }}>
                 <Text style={styles.tdBold}>{item.description}</Text>
                 {item.remarks ? <Text style={[styles.tdMuted, { fontSize: 5.2 }]}>{item.remarks}</Text> : null}
@@ -1368,7 +1435,7 @@ export const DetailedReportPdfDocument: React.FC<DetailedReportPdfProps> = ({
           </View>
         </View>
 
-        <Text style={styles.subSectionTitle}>Division F, G &amp; H — Architectural Finishes &amp; MEP Infrastructure</Text>
+        <Text style={styles.subSectionTitle}>Division F, G &amp; H — Flooring, Doors, Painting, Wiring &amp; Plumbing</Text>
         <View style={styles.tableContainer}>
           <View style={styles.tableHeaderRow} fixed>
             <Text style={[styles.th, { width: W_BOQ.sl }]}>Sl</Text>
@@ -1379,7 +1446,7 @@ export const DetailedReportPdfDocument: React.FC<DetailedReportPdfProps> = ({
           </View>
           {[...divFinishes, ...divMEP].map((item, idx) => (
             <View key={idx} style={[styles.tableRow, idx % 2 === 1 ? styles.tableRowAlt : {}]} wrap={false}>
-              <Text style={[styles.tdMuted, { width: W_BOQ.sl }]}>{item.slNo}</Text>
+              <Text style={[styles.tdMuted, { width: W_BOQ.sl }]}>{divSubstructure.length + divSuperstructure.length + divMasonryPlaster.length + idx + 1}</Text>
               <View style={{ width: W_BOQ.desc }}>
                 <Text style={styles.tdBold}>{item.description}</Text>
                 {item.remarks ? <Text style={[styles.tdMuted, { fontSize: 5.2 }]}>{item.remarks}</Text> : null}
@@ -1393,6 +1460,12 @@ export const DetailedReportPdfDocument: React.FC<DetailedReportPdfProps> = ({
               <Text style={[styles.tdBold, styles.tdRight, { width: W_BOQ.amt }]}>{fmt(item.amount)}</Text>
             </View>
           ))}
+          <View style={[styles.tableRow, { backgroundColor: C.bgSage }]}>
+            <Text style={[styles.tdBold, { width: '70%', color: C.forest }]}>Subtotal — Division F, G &amp; H Finishes &amp; Services</Text>
+            <Text style={[styles.tdBold, styles.tdRight, { width: '30%', color: C.forest }]}>
+              {fmt([...divFinishes, ...divMEP].reduce((s, i) => s + (i.amount || 0), 0))}
+            </Text>
+          </View>
           <View style={styles.totalRow}>
             <Text style={[styles.totalLabel, { width: '70%' }]}>Section 06 Grand Total — Complete Works BOQ</Text>
             <Text style={[styles.totalValue, { width: '30%' }]}>{fmt(budget?.baseConstructionCost)}</Text>
@@ -1447,12 +1520,12 @@ export const DetailedReportPdfDocument: React.FC<DetailedReportPdfProps> = ({
             <Text style={[styles.th, styles.tdRight, { width: '16%' }]}>Total Cost (₹)</Text>
           </View>
           {(materialSchedule || []).map((mat, idx) => (
-            <View key={idx} style={[styles.tableRow, idx % 2 === 1 ? styles.tableRowAlt : {}]} wrap={false}>
+            <View key={idx} style={[styles.tableRow, { paddingVertical: 2.1 }, idx % 2 === 1 ? styles.tableRowAlt : {}]} wrap={false}>
               <Text style={[styles.tdMuted, { width: '6%' }]}>{mat.slNo}</Text>
               <View style={{ width: '48%' }}>
                 <Text style={styles.tdBold}>{mat.material}</Text>
-                <Text style={[styles.tdMuted, { fontSize: 5.5 }]}>
-                  {mat.brand} · {mat.specification}
+                <Text style={[styles.tdMuted, { fontSize: 5.3 }]}>
+                  {mat.brand} &bull; {mat.specification}
                 </Text>
               </View>
               <Text style={[styles.tdMuted, styles.tdRight, { width: '15%' }]}>
@@ -1595,12 +1668,16 @@ export const DetailedReportPdfDocument: React.FC<DetailedReportPdfProps> = ({
         </View>
 
         {/* 2-Column Side-by-Side Checklist */}
-        <View style={{ flexDirection: 'row', gap: 6, marginBottom: 6 }}>
+        <View style={{ flexDirection: 'row', gap: 8, marginBottom: 8 }}>
           {/* Column 1: Inclusions */}
-          <View style={{ flex: 1, backgroundColor: C.bgSage, borderWidth: 0.8, borderColor: C.sageBorder, borderRadius: 3, padding: 6 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginBottom: 5, borderBottomWidth: 0.8, borderBottomColor: C.forest, paddingBottom: 3 }}>
-              <Text style={{ fontSize: 6.8, fontFamily: 'Helvetica-Bold', color: C.forest, textTransform: 'uppercase' }}>
-                [✓] Included In This Estimate
+          <View style={{ flex: 1, backgroundColor: C.bgSage, borderWidth: 0.8, borderColor: C.sageBorder, borderRadius: 4, padding: 8 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, marginBottom: 6, borderBottomWidth: 0.8, borderBottomColor: C.forest, paddingBottom: 4 }}>
+              <Svg width={10} height={10} viewBox="0 0 12 12">
+                <Rect x={0.5} y={0.5} width={11} height={11} rx={2} fill={C.forest} />
+                <Path d="M3 6.2 L5.1 8.3 L9.2 3.8" stroke="#FFFFFF" strokeWidth={1.5} fill="none" />
+              </Svg>
+              <Text style={{ fontSize: 7, fontFamily: PDF_FONT, fontWeight: 'bold', color: C.forest, textTransform: 'uppercase' }}>
+                Included in This Estimate
               </Text>
             </View>
             {[
@@ -1619,18 +1696,24 @@ export const DetailedReportPdfDocument: React.FC<DetailedReportPdfProps> = ({
               'Full 2-coat interior wall putty, acrylic primer & luxury emulsion painting',
               'Site engineer supervision, scaffolding, curing water storage & safety gear',
             ].map((item, idx) => (
-              <View key={idx} style={{ flexDirection: 'row', gap: 3.5, marginBottom: 3 }}>
-                <Text style={{ fontSize: 6, fontFamily: 'Helvetica-Bold', color: C.forest }}>✓</Text>
-                <Text style={{ fontSize: 5.8, color: C.charcoal, flex: 1, lineHeight: 1.25 }}>{item}</Text>
+              <View key={idx} style={{ flexDirection: 'row', gap: 5, marginBottom: 3.5, alignItems: 'flex-start' }}>
+                <Svg width={7} height={7} viewBox="0 0 12 12" style={{ marginTop: 1.5 }}>
+                  <Path d="M2 6.5 L4.8 9.2 L10 3.2" stroke={C.forest} strokeWidth={2} fill="none" />
+                </Svg>
+                <Text style={{ fontSize: 6, color: C.charcoal, flex: 1, lineHeight: 1.3 }}>{item}</Text>
               </View>
             ))}
           </View>
 
           {/* Column 2: Exclusions */}
-          <View style={{ flex: 1, backgroundColor: '#FAF5F0', borderWidth: 0.8, borderColor: '#FED7AA', borderRadius: 3, padding: 6 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginBottom: 5, borderBottomWidth: 0.8, borderBottomColor: C.terracotta, paddingBottom: 3 }}>
-              <Text style={{ fontSize: 6.8, fontFamily: 'Helvetica-Bold', color: C.terracotta, textTransform: 'uppercase' }}>
-                [✕] Excluded / Separate Budget Required
+          <View style={{ flex: 1, backgroundColor: '#FAEEE8', borderWidth: 0.8, borderColor: '#E8C5B8', borderRadius: 4, padding: 8 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, marginBottom: 6, borderBottomWidth: 0.8, borderBottomColor: C.terracottaDark, paddingBottom: 4 }}>
+              <Svg width={10} height={10} viewBox="0 0 12 12">
+                <Rect x={0.5} y={0.5} width={11} height={11} rx={2} fill={C.terracottaDark} />
+                <Path d="M3.5 3.5 L8.5 8.5 M8.5 3.5 L3.5 8.5" stroke="#FFFFFF" strokeWidth={1.5} fill="none" />
+              </Svg>
+              <Text style={{ fontSize: 7, fontFamily: PDF_FONT, fontWeight: 'bold', color: C.terracottaDark, textTransform: 'uppercase' }}>
+                Not Included (Separate Budget)
               </Text>
             </View>
             {[
@@ -1647,9 +1730,11 @@ export const DetailedReportPdfDocument: React.FC<DetailedReportPdfProps> = ({
               'Elevator / lift machine supply and commissioning (unless specifically checked)',
               'Structural changes after column casting or foundation excavation',
             ].map((item, idx) => (
-              <View key={idx} style={{ flexDirection: 'row', gap: 3.5, marginBottom: 3 }}>
-                <Text style={{ fontSize: 6, fontFamily: 'Helvetica-Bold', color: C.terracotta }}>✕</Text>
-                <Text style={{ fontSize: 5.8, color: C.charcoal, flex: 1, lineHeight: 1.25 }}>{item}</Text>
+              <View key={idx} style={{ flexDirection: 'row', gap: 5, marginBottom: 3.5, alignItems: 'flex-start' }}>
+                <Svg width={7} height={7} viewBox="0 0 12 12" style={{ marginTop: 1.5 }}>
+                  <Path d="M3 3 L9 9 M9 3 L3 9" stroke={C.terracottaDark} strokeWidth={2} fill="none" />
+                </Svg>
+                <Text style={{ fontSize: 6, color: C.charcoal, flex: 1, lineHeight: 1.3 }}>{item}</Text>
               </View>
             ))}
           </View>
@@ -1659,7 +1744,7 @@ export const DetailedReportPdfDocument: React.FC<DetailedReportPdfProps> = ({
         <View style={styles.infoBox} wrap={false}>
           <Text style={styles.boxTitle}>Standard Site Conditions &amp; Geotechnical Assumptions</Text>
           <Text style={styles.boxText}>
-            1. Site Soil Strata: Assumed uniform firm gravelly soil with safe bearing capacity (SBC) ≥ 180 kN/m² at 1.5m foundation depth. Black cotton, waterlogged, or rock strata require separate structural engineering design.{'\n'}
+            1. Site Soil Strata: Assumed uniform firm gravelly soil with safe bearing capacity (SBC) of at least 180 kN/m² at 1.5m foundation depth. Black cotton, waterlogged, or rock strata require separate structural engineering design.{'\n'}
             2. Site Utilities: Assumes motorable road access and availability of potable construction curing water and temporary 3-phase electricity at the site boundary.{'\n'}
             3. Ground Slope: Assumes a level plot with no major slope cutting or retaining wall requirements.
           </Text>
@@ -1748,9 +1833,9 @@ export const DetailedReportPdfDocument: React.FC<DetailedReportPdfProps> = ({
 
         {/* Homeowner Stage Payment Protection Guideline */}
         <View style={styles.warningBox} wrap={false}>
-          <Text style={[styles.boxTitle, { color: C.terracotta }]}>Crucial Homeowner Financial Protection Guideline</Text>
+          <Text style={[styles.boxTitle, { color: C.terracottaDark }]}>Safe Payment Rule for Homeowners</Text>
           <Text style={styles.boxText}>
-            Never release milestone payments based purely on calendar dates or contractor advance demands. Every stage disbursement must correspond to physical inspection and verification of completed works on site. Retain the final 5% until all snagging items are cleared and occupancy is handed over.
+            Never pay by calendar dates alone. Release each stage payment only after checking that the work for that stage is finished on site. Hold back the final {(paymentPlan && paymentPlan.length > 0 ? paymentPlan[paymentPlan.length - 1]?.percentage : 5) ?? 5}% handover amount until all finishing checks and keys are handed over.
           </Text>
         </View>
 
@@ -1803,18 +1888,20 @@ export const DetailedReportPdfDocument: React.FC<DetailedReportPdfProps> = ({
         </View>
 
         {/* High-Risk Missing Scope Checklist (Contractor Redlines) */}
-        <Text style={styles.subSectionTitle}>2. High-Risk Missing Scope Checklist (Contractor Redlines)</Text>
-        <View style={{ marginBottom: 5 }}>
+        <Text style={styles.subSectionTitle}>2. Important Checks Before Signing a Contractor Quote</Text>
+        <View style={{ marginBottom: 8, gap: 4 }}>
           {[
-            ['Soil Bearing Capacity Test', 'Demand written geotechnical report before footing depth sign-off. Turnkey contractors frequently omit this.'],
-            ['Temporary 3-Phase Power & Curing Water', 'Verify whether temporary BESCOM meter deposit, wiring, and borewell water for curing are included in the quote.'],
-            ['Compound Wall & Gate Columns', 'Often charged as an extra variation cost. Ensure linear footage and foundation depth are explicitly agreed.'],
-            ['Sump Waterproofing & Debris Disposal', 'Ensure 2-coat crystalline waterproofing on underground tanks and periodic carting of construction debris away from site.'],
+            ['Soil Bearing Capacity Test', 'Demand a written soil test report before foundation work starts. Turnkey contractors often skip this.'],
+            ['Temporary Power & Curing Water', 'Confirm whether the temporary electricity meter, wiring, and curing water are included in the quote.'],
+            ['Compound Wall & Gate Columns', 'Often billed as an extra cost later. Agree on boundary wall length and foundation depth in writing.'],
+            ['Sump Waterproofing & Debris Removal', 'Confirm 2-coat waterproofing on underground water tanks and regular carting away of site debris.'],
           ].map(([head, note], idx) => (
-            <View key={idx} style={{ flexDirection: 'row', gap: 4, marginBottom: 2.5 }}>
-              <Text style={{ fontSize: 6.2, fontFamily: 'Helvetica-Bold', color: C.terracotta }}>[!]:</Text>
-              <Text style={{ fontSize: 5.8, color: C.charcoal, flex: 1, lineHeight: 1.25 }}>
-                <Text style={{ fontFamily: 'Helvetica-Bold' }}>{head}: </Text>
+            <View key={idx} style={{ flexDirection: 'row', gap: 6, alignItems: 'flex-start', backgroundColor: '#FAEEE8', borderRadius: 3, padding: 5, borderWidth: 0.5, borderColor: '#E8C5B8' }}>
+              <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: C.terracottaDark, alignItems: 'center', justifyContent: 'center', marginTop: 0.5 }}>
+                <Text style={{ fontSize: 6.5, fontFamily: PDF_FONT, fontWeight: 'bold', color: '#FFFFFF' }}>!</Text>
+              </View>
+              <Text style={{ fontSize: 6, color: C.charcoal, flex: 1, lineHeight: 1.35 }}>
+                <Text style={{ fontFamily: PDF_FONT, fontWeight: 'bold' }}>{head}: </Text>
                 {note}
               </Text>
             </View>
@@ -1822,24 +1909,24 @@ export const DetailedReportPdfDocument: React.FC<DetailedReportPdfProps> = ({
         </View>
 
         {/* Multi-Scenario Layout Comparison */}
-        <Text style={styles.subSectionTitle}>3. Multi-Scenario Footprint Comparison on Plot ({plotLength}' × {plotWidth}')</Text>
+        <Text style={styles.subSectionTitle}>3. Other Size Options on Your Plot ({plotLength}&apos; × {plotWidth}&apos;)</Text>
         <View style={styles.tableContainer}>
           <View style={styles.tableHeaderRow} fixed>
-            <Text style={[styles.th, { width: '30%' }]}>Layout Scenario</Text>
-            <Text style={[styles.th, { width: '30%' }]}>Built-Up Area (BUA)</Text>
-            <Text style={[styles.th, styles.tdRight, { width: '20%' }]}>Estimated Budget</Text>
-            <Text style={[styles.th, styles.tdRight, { width: '20%' }]}>Effective Rate</Text>
+            <Text style={[styles.th, { width: '30%' }]}>Home Option</Text>
+            <Text style={[styles.th, { width: '26%' }]}>Total Built Area</Text>
+            <Text style={[styles.th, styles.tdRight, { width: '22%' }]}>Estimated Cost</Text>
+            <Text style={[styles.th, styles.tdRight, { width: '22%' }]}>Rate Per Sq.Ft</Text>
           </View>
           {[
-            ['Scenario A: Single Floor (Compact)', `${num(area?.buaPerFloorSqFt || Math.round(totalBUA / 2))} sq.ft`, fmt((area?.buaPerFloorSqFt || Math.round(totalBUA / 2)) * (budget?.costPerSqFt || 3592)), `₹${num(budget?.costPerSqFt || 3592)}/sqft`],
-            ['Scenario B: Current Plan (G+1 Duplex)', `${num(totalBUA)} sq.ft`, fmt(totalCost), `₹${num(budget?.costPerSqFt)}/sqft`],
-            ['Scenario C: +1 Floor (Rental Unit)', `${num(totalBUA + Math.round(totalBUA / 2))} sq.ft`, fmt(totalCost + Math.round((totalBUA / 2) * (budget?.costPerSqFt || 3592) * 0.88)), `₹${num(Math.round((budget?.costPerSqFt || 3592) * 0.96))}/sqft`],
+            ['Option A: Single Floor (Compact)', `${num(area?.buaPerFloorSqFt || Math.round(totalBUA / 2))} sq.ft`, fmt((area?.buaPerFloorSqFt || Math.round(totalBUA / 2)) * (budget?.costPerSqFt || 3592)), `₹${num(budget?.costPerSqFt || 3592)} / sq.ft`],
+            ['Option B: Current Plan', `${num(totalBUA)} sq.ft`, fmt(totalCost), `₹${num(budget?.costPerSqFt)} / sq.ft`],
+            ['Option C: +1 Extra Floor', `${num(totalBUA + Math.round(totalBUA / 2))} sq.ft`, fmt(totalCost + Math.round((totalBUA / 2) * (budget?.costPerSqFt || 3592) * 0.88)), `₹${num(Math.round((budget?.costPerSqFt || 3592) * 0.96))} / sq.ft`],
           ].map(([scen, buaCol, estBud, effR], idx) => (
             <View key={idx} style={[styles.tableRow, idx === 1 ? { backgroundColor: C.bgSage } : idx % 2 === 1 ? styles.tableRowAlt : {}]}>
               <Text style={[styles.tdBold, { width: '30%', color: idx === 1 ? C.forest : C.charcoal }]}>{scen}</Text>
-              <Text style={[styles.tdBold, { width: '30%' }]}>{buaCol}</Text>
-              <Text style={[styles.tdBold, styles.tdRight, { width: '20%' }]}>{estBud}</Text>
-              <Text style={[styles.tdMuted, styles.tdRight, { width: '20%' }]}>{effR}</Text>
+              <Text style={[styles.tdBold, { width: '26%' }]}>{buaCol}</Text>
+              <Text style={[styles.tdBold, styles.tdRight, { width: '22%' }]}>{estBud}</Text>
+              <Text style={[styles.tdMuted, styles.tdRight, { width: '22%' }]}>{effR}</Text>
             </View>
           ))}
         </View>
@@ -1847,7 +1934,7 @@ export const DetailedReportPdfDocument: React.FC<DetailedReportPdfProps> = ({
         {/* Final Sign-off Box */}
         {isSample && (
           <View style={{ backgroundColor: '#FEF3C7', borderColor: '#F59E0B', borderWidth: 0.8, padding: 6, borderRadius: 2.5, marginBottom: 6 }} wrap={false}>
-            <Text style={{ fontSize: 6.8, fontFamily: 'Helvetica-Bold', color: '#92400E', marginBottom: 2 }}>
+            <Text style={{ fontSize: 6.8, fontFamily: PDF_FONT, fontWeight: 'bold', color: '#92400E', marginBottom: 2 }}>
               SAMPLE REPORT NOTICE — NOT A REAL ESTIMATE
             </Text>
             <Text style={{ fontSize: 5.8, color: '#78350F', lineHeight: 1.35 }}>
@@ -1891,7 +1978,7 @@ export const DetailedReportPdfDocument: React.FC<DetailedReportPdfProps> = ({
             {[
               ['Soil SBC Test', 'Safe Bearing Capacity report by certified geotechnical lab', 'Minimum 150 kN/m² at 2.0m depth'],
               ['RCC Structural Drawings', 'Signed by licensed structural engineer (BBMP/Local Authority)', 'Zero deviation without written approval'],
-              ['Concrete Mix Sampling', 'Cube compressive strength test at 7 and 28 days', 'M20 ≥ 20 N/mm², M25 ≥ 25 N/mm²'],
+              ['Concrete Mix Sampling', 'Cube compressive strength test at 7 and 28 days', 'M20: min 20 N/mm², M25: min 25 N/mm²'],
               ['Steel Rebar Heat Vetting', 'BIS certification tag and batch test certificates', 'Fe 550D / Fe 500D (IS 1786)'],
               ['Plinth Beam Elevation', 'Minimum 450mm above finished permanent road crown level', 'Strict mandatory barrier against water ingress'],
             ].map(([chk, req, tol], idx) => (
@@ -1912,7 +1999,7 @@ export const DetailedReportPdfDocument: React.FC<DetailedReportPdfProps> = ({
               'Waterproofing Warranty: Minimum 10-year joint leak-free warranty certificate from chemical waterproofing specialist manufacturer.',
             ].map((clause, idx) => (
               <View key={idx} style={{ flexDirection: 'row', gap: 6, alignItems: 'flex-start' }}>
-                <Text style={{ fontSize: 7, color: C.forest, fontFamily: 'Helvetica-Bold' }}>&bull;</Text>
+                <Text style={{ fontSize: 7, color: C.forest, fontFamily: PDF_FONT, fontWeight: 'bold' }}>&bull;</Text>
                 <Text style={{ fontSize: 6.6, color: C.charcoal, lineHeight: 1.35, flex: 1 }}>{clause}</Text>
               </View>
             ))}

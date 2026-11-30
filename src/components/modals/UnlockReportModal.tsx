@@ -404,7 +404,7 @@ export const UnlockReportModal: React.FC<Props> = ({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.15 }}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 select-none"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="unlock-report-title"
@@ -412,7 +412,7 @@ export const UnlockReportModal: React.FC<Props> = ({
           {/* Backdrop */}
           <div
             onClick={onClose}
-            className="fixed inset-0 bg-[#1B3D34]/40 backdrop-blur-xs"
+            className="fixed inset-0 bg-[#183B32]/45 backdrop-blur-xs"
             aria-hidden="true"
           />
 
@@ -426,8 +426,10 @@ export const UnlockReportModal: React.FC<Props> = ({
         
         {/* Close Button */}
         <button
+          type="button"
           onClick={onClose}
-          className="absolute top-4 right-4 p-1.5 rounded-lg text-[#707873] hover:text-[#1B3D34] hover:bg-[rgba(27,61,52,0.04)] cursor-pointer"
+          aria-label="Close modal"
+          className="absolute top-4 right-4 p-1.5 rounded-lg text-[#66716B] hover:text-[#183B32] hover:bg-[rgba(24,59,50,0.05)] cursor-pointer transition-colors"
         >
           <X className="w-5 h-5" />
         </button>
@@ -437,63 +439,63 @@ export const UnlockReportModal: React.FC<Props> = ({
             {/* Modal Header */}
             <div className="space-y-1.5 pr-6">
               <div className="flex items-center gap-2">
-                <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#F28C28] bg-[rgba(242,140,40,0.1)] px-2 py-0.5 rounded border border-[#F28C28]/20">
-                  HUTTY • COMPLETE REPORT
+                <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#C66B4E] bg-[#FDF0EB] px-2.5 py-0.5 rounded-full border border-[#E8C5B8]">
+                  HUTTY &bull; COMPLETE REPORT
                 </span>
               </div>
-              <h2 className="text-xl sm:text-2xl font-extrabold text-[#1B3D34] font-heading tracking-tight">
+              <h2 id="unlock-report-title" className="text-xl sm:text-2xl font-extrabold text-[#18211E] font-heading tracking-tight">
                 Unlock Complete Construction Report
               </h2>
-              <p className="text-xs text-[#707873]">
+              <p className="text-xs text-[#66716B]">
                 Get the complete list of work, exact materials needed, estimated costs, and your downloadable PDF.
               </p>
             </div>
 
             {/* Single Locked Report Product Banner */}
-            <div className="p-4 bg-[rgba(27,61,52,0.04)] rounded-xl border border-[#1B3D34]/20 flex items-center justify-between">
+            <div className="p-4 bg-[#E8EFE9]/70 rounded-xl border border-[#B7CDBB] flex items-center justify-between">
               <div>
-                <span className="text-[10px] font-bold text-[#707873] uppercase tracking-wider block">One-time payment</span>
-                <span className="text-2xl font-black text-[#1B3D34] font-mono">₹199</span>
-                <span className="text-[10px] text-[#707873] ml-1">all inclusive • lifetime access</span>
+                <span className="text-[10px] font-bold text-[#66716B] uppercase tracking-wider block">One-time payment</span>
+                <span className="text-2xl font-black text-[#183B32] font-mono tabular-nums">₹199</span>
+                <span className="text-[10px] text-[#66716B] ml-1">all inclusive &bull; lifetime access</span>
               </div>
               <div className="text-right">
-                <span className="text-[10px] font-bold text-[#1B3D34] bg-white px-2.5 py-1 rounded border border-[#E5E7EB] block font-mono">
+                <span className="text-[10px] font-bold text-[#183B32] bg-white px-2.5 py-1 rounded-lg border border-[#B7CDBB]/70 block font-mono">
                   Instant Downloadable PDF
                 </span>
-                <span className="text-[9px] text-[#707873] block mt-0.5">
+                <span className="text-[9px] text-[#66716B] block mt-0.5">
                   *Consultation is a separate service
                 </span>
               </div>
             </div>
 
             {/* Deliverables Checklist */}
-            <div className="space-y-2 text-xs text-[#1B3D34]">
-              <span className="font-bold text-[11px] uppercase tracking-wider text-[#707873] block">
+            <div className="space-y-2 text-xs text-[#18211E]">
+              <span className="font-bold text-[11px] uppercase tracking-wider text-[#66716B] block">
                 Included in Your ₹199 Complete Construction Planning &amp; Estimation Report:
               </span>
               <div className="grid grid-cols-1 gap-2">
                 <div className="flex items-start gap-2">
-                  <Check className="w-4 h-4 text-[#1B3D34] shrink-0 mt-0.5" />
+                  <Check className="w-4 h-4 text-[#C66B4E] shrink-0 mt-0.5" />
                   <span><strong>List of Work &amp; Costs (BOQ):</strong> Detailed list of building and finishing tasks with clear market rates.</span>
                 </div>
                 <div className="flex items-start gap-2">
-                  <Check className="w-4 h-4 text-[#1B3D34] shrink-0 mt-0.5" />
+                  <Check className="w-4 h-4 text-[#C66B4E] shrink-0 mt-0.5" />
                   <span><strong>Materials Needed:</strong> Exact steel tonnes, cement bags, sand volume, and blocks needed for your house.</span>
                 </div>
                 <div className="flex items-start gap-2">
-                  <Check className="w-4 h-4 text-[#1B3D34] shrink-0 mt-0.5" />
+                  <Check className="w-4 h-4 text-[#C66B4E] shrink-0 mt-0.5" />
                   <span><strong>Fittings &amp; Finishes:</strong> Doors, windows, bathroom fittings, and electrical points.</span>
                 </div>
                 <div className="flex items-start gap-2">
-                  <Check className="w-4 h-4 text-[#1B3D34] shrink-0 mt-0.5" />
+                  <Check className="w-4 h-4 text-[#C66B4E] shrink-0 mt-0.5" />
                   <span><strong>Cost Summary &amp; Payment Plan:</strong> Material and labour expenses with safe milestone payment stages.</span>
                 </div>
                 <div className="flex items-start gap-2">
-                  <Check className="w-4 h-4 text-[#1B3D34] shrink-0 mt-0.5" />
+                  <Check className="w-4 h-4 text-[#C66B4E] shrink-0 mt-0.5" />
                   <span><strong>Plot &amp; Setback Rules:</strong> Open space required around your home and legal building area.</span>
                 </div>
                 <div className="flex items-start gap-2">
-                  <Check className="w-4 h-4 text-[#1B3D34] shrink-0 mt-0.5" />
+                  <Check className="w-4 h-4 text-[#C66B4E] shrink-0 mt-0.5" />
                   <span><strong>Downloadable PDF Report:</strong> Instant downloadable complete construction planning document.</span>
                 </div>
               </div>
@@ -509,44 +511,44 @@ export const UnlockReportModal: React.FC<Props> = ({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="text-[11px] font-bold text-[#1B3D34] block">Your Name</label>
+                  <label className="text-[11px] font-bold text-[#183B32] block">Your Name</label>
                   <input
                     type="text"
                     required
                     placeholder="e.g. Rahul Sharma"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    className="w-full px-3 py-2 text-xs rounded-lg border border-[#E5E7EB] bg-[#F8F8F6] focus:bg-white focus:outline-none focus:border-[#1B3D34]"
+                    className="w-full px-3 py-2 text-xs rounded-lg border border-[#E5E7EB] bg-[#F8F8F6] focus:bg-white focus:outline-none focus:border-[#183B32]"
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-[11px] font-bold text-[#1B3D34] block">Phone Number</label>
+                  <label className="text-[11px] font-bold text-[#183B32] block">Phone Number</label>
                   <input
                     type="tel"
                     required
                     placeholder="10-digit mobile"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    className="w-full px-3 py-2 text-xs rounded-lg border border-[#E5E7EB] bg-[#F8F8F6] focus:bg-white focus:outline-none focus:border-[#1B3D34]"
+                    className="w-full px-3 py-2 text-xs rounded-lg border border-[#E5E7EB] bg-[#F8F8F6] focus:bg-white focus:outline-none focus:border-[#183B32]"
                   />
                 </div>
               </div>
 
               <div className="space-y-1">
-                <label className="text-[11px] font-bold text-[#1B3D34] block">Email Address (for plan copy)</label>
+                <label className="text-[11px] font-bold text-[#183B32] block">Email Address (for plan copy)</label>
                 <input
                   type="email"
                   required
                   placeholder="rahul@example.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full px-3 py-2 text-xs rounded-lg border border-[#E5E7EB] bg-[#F8F8F6] focus:bg-white focus:outline-none focus:border-[#1B3D34]"
+                  className="w-full px-3 py-2 text-xs rounded-lg border border-[#E5E7EB] bg-[#F8F8F6] focus:bg-white focus:outline-none focus:border-[#183B32]"
                 />
               </div>
 
               {/* Payment Mode Selector */}
               <div className="space-y-1.5">
-                <label className="text-[11px] font-bold text-[#1B3D34] block">Payment Method</label>
+                <label className="text-[11px] font-bold text-[#183B32] block">Payment Method</label>
                 <div className="grid grid-cols-3 gap-2 text-xs">
                   {[
                     { id: 'upi', label: 'UPI / QR' },
@@ -559,8 +561,8 @@ export const UnlockReportModal: React.FC<Props> = ({
                       onClick={() => setPaymentMethod(m.id as any)}
                       className={`py-2 px-2.5 rounded-lg border font-bold text-center transition-all cursor-pointer ${
                         paymentMethod === m.id
-                          ? 'bg-[#1B3D34] text-white border-[#1B3D34]'
-                          : 'bg-[#F8F8F6] text-[#707873] border-[#E5E7EB] hover:bg-white'
+                          ? 'bg-[#183B32] text-white border-[#183B32]'
+                          : 'bg-[#F8F8F6] text-[#66716B] border-[#E5E7EB] hover:bg-white'
                       }`}
                     >
                       {m.label}
@@ -577,12 +579,12 @@ export const UnlockReportModal: React.FC<Props> = ({
               >
                 {isProcessing ? (
                   <>
-                    <Loader2 className="w-4 h-4 animate-spin text-[#F28C28]" />
+                    <Loader2 className="w-4 h-4 animate-spin text-[#C66B4E]" />
                     <span>Processing Payment ({selectedTierPriceDisplay})...</span>
                   </>
                 ) : (
                   <>
-                    <Lock className="w-4 h-4 text-[#F28C28]" />
+                    <Lock className="w-4 h-4 text-[#C66B4E]" />
                     <span>Confirm &amp; Unlock — {selectedTierPriceDisplay}</span>
                     <ArrowRight className="w-4 h-4" />
                   </>
@@ -625,40 +627,40 @@ export const UnlockReportModal: React.FC<Props> = ({
         ) : (
           /* Payment Success & Access State */
           <div className="text-center space-y-6 py-4">
-            <div className="w-14 h-14 rounded-2xl bg-[rgba(27,61,52,0.08)] text-[#1B3D34] border border-[#1B3D34]/20 flex items-center justify-center mx-auto">
-              <ShieldCheck className="w-7 h-7 text-[#1B3D34]" />
+            <div className="w-14 h-14 rounded-2xl bg-[#E8EFE9] text-[#183B32] border border-[#B7CDBB] flex items-center justify-center mx-auto">
+              <ShieldCheck className="w-7 h-7 text-[#183B32]" />
             </div>
 
             <div className="space-y-2">
-              <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#1B3D34] bg-[rgba(27,61,52,0.08)] px-2.5 py-1 rounded">
+              <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#183B32] bg-[#E8EFE9] px-2.5 py-1 rounded">
                 PAYMENT CONFIRMED &bull; ACCESS GRANTED
               </span>
-              <h2 className="text-2xl font-extrabold text-[#1B3D34] font-heading">
+              <h2 className="text-2xl font-extrabold text-[#18211E] font-heading">
                 Your Construction Report Is Ready
               </h2>
-              <p className="text-xs text-[#707873] max-w-sm mx-auto leading-relaxed">
+              <p className="text-xs text-[#66716B] max-w-sm mx-auto leading-relaxed">
                 Order reference: <strong>{completedOrderRef}</strong>. Linked to project ID <strong>{projectId}</strong>.
               </p>
             </div>
 
             <div className="p-4 bg-[#F8F8F6] rounded-xl border border-[#E5E7EB] space-y-2 text-xs text-left">
               <div className="flex justify-between">
-                <span className="text-[#707873]">Recipient:</span>
-                <span className="font-bold text-[#1B3D34]">{name || 'Valued Homeowner'}</span>
+                <span className="text-[#66716B]">Recipient:</span>
+                <span className="font-bold text-[#183B32]">{name || 'Valued Homeowner'}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#707873]">Amount Paid:</span>
-                <span className="font-bold text-[#1B3D34]">{selectedTierPriceDisplay} (Inclusive of GST)</span>
+                <span className="text-[#66716B]">Amount Paid:</span>
+                <span className="font-bold text-[#183B32] tabular-nums">{selectedTierPriceDisplay} (Inclusive of GST)</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#707873]">Plan:</span>
-                <span className="font-bold text-[#1B3D34]">
+                <span className="text-[#66716B]">Plan:</span>
+                <span className="font-bold text-[#183B32]">
                   Complete Construction Planning &amp; Estimation Report
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#707873]">Status:</span>
-                <span className="font-bold text-[#1B3D34]">
+                <span className="text-[#66716B]">Status:</span>
+                <span className="font-bold text-[#183B32]">
                   Unlocked &bull; PDF Generated
                 </span>
               </div>
@@ -677,7 +679,7 @@ export const UnlockReportModal: React.FC<Props> = ({
                 }}
                 className="hutty-btn-primary py-3 px-6 rounded-xl text-xs font-bold flex items-center justify-center gap-2 cursor-pointer"
               >
-                <Download className="w-4 h-4 text-[#F28C28]" />
+                <Download className="w-4 h-4 text-[#C66B4E]" />
                 <span>Download PDF Again</span>
               </button>
 

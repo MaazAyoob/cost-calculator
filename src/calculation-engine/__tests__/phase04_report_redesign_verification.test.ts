@@ -5,6 +5,7 @@ import { EngineInput } from '../types';
 import { DetailedReportPdfDocument } from '../../features/report/DetailedReportPdfDocument';
 import { pdf } from '@react-pdf/renderer';
 import fs from 'fs';
+import os from 'os';
 import path from 'path';
 
 async function streamToBuffer(stream: any): Promise<Buffer> {
@@ -202,8 +203,8 @@ describe('HUTTY 3.2 — PHASE 04: COMPLETE REPORT REDESIGN VERIFICATION', () => 
       expect(buffer.length).toBeGreaterThan(10000);
       console.log('Project B PDF successfully compiled! Byte size:', buffer.length);
 
-      // Save to artifact scratch directory
-      const scratchDir = 'C:/Users/Avita/.gemini/antigravity/brain/b7c6ab9b-a7fa-48d0-806c-0fccc27c98b4/scratch';
+      // Save to portable temporary directory
+      const scratchDir = path.join(os.tmpdir(), 'hutty-phase04-verification');
       if (!fs.existsSync(scratchDir)) {
         fs.mkdirSync(scratchDir, { recursive: true });
       }

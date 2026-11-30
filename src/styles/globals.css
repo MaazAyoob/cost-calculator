@@ -105,12 +105,14 @@
   html {
     background-color: #F8F8F6;
     color: #18211E;
+    overflow-x: clip;
   }
 
   body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     background-color: #F8F8F6;
     color: #18211E;
+    overflow-x: clip;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     line-height: 1.6;
@@ -188,21 +190,21 @@
   font-size: 1.125rem;
   line-height: 1.60;
   font-weight: 400;
-  color: #707873;
+  color: #66716B;
 }
 
 .body-base {
   font-size: 1rem;
   line-height: 1.60;
   font-weight: 400;
-  color: #707873;
+  color: #66716B;
 }
 
 .body-sm {
   font-size: 0.875rem;
   line-height: 1.50;
   font-weight: 400;
-  color: #707873;
+  color: #66716B;
 }
 
 /* ============================================================
@@ -213,12 +215,12 @@
   background-color: #FFFFFF;
   border: 1px solid #E5E7EB;
   border-radius: var(--cc-radius-card);
-  color: #1B3D34;
+  color: #183B32;
   transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .hutty-selectable:hover {
-  background-color: rgba(27, 61, 52, 0.04);
+  background-color: rgba(24, 59, 50, 0.04);
   border-color: #D1D5DB;
   transform: translateY(-1px);
 }
@@ -229,9 +231,9 @@
 
 /* Selected State */
 .hutty-selectable-selected {
-  background-color: rgba(27, 61, 52, 0.08) !important;
-  border-color: #1B3D34 !important;
-  box-shadow: 0 0 0 1.5px #1B3D34 !important;
+  background-color: rgba(24, 59, 50, 0.08) !important;
+  border-color: #183B32 !important;
+  box-shadow: 0 0 0 1.5px #183B32 !important;
   transform: scale(1.008);
 }
 
@@ -244,15 +246,15 @@
 .arch-grid-bg {
   background-size: 24px 24px;
   background-image: 
-    linear-gradient(to right, rgba(27, 61, 52, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(27, 61, 52, 0.05) 1px, transparent 1px);
+    linear-gradient(to right, rgba(24, 59, 50, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(24, 59, 50, 0.05) 1px, transparent 1px);
 }
 
 .arch-grid-fine {
   background-size: 12px 12px;
   background-image: 
-    linear-gradient(to right, rgba(27, 61, 52, 0.035) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(27, 61, 52, 0.035) 1px, transparent 1px);
+    linear-gradient(to right, rgba(24, 59, 50, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(24, 59, 50, 0.035) 1px, transparent 1px);
 }
 
 .arch-blueprint-dark {
@@ -281,7 +283,7 @@
 
 .tactile-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 10px 24px -4px rgba(27, 61, 52, 0.08);
+  box-shadow: 0 10px 24px -4px rgba(24, 59, 50, 0.08);
 }
 
 .arch-grid-dark {
@@ -319,7 +321,7 @@
   width: 10px;
   height: 10px;
   pointer-events: none;
-  border-color: rgba(27, 61, 52, 0.35);
+  border-color: rgba(24, 59, 50, 0.35);
   border-style: solid;
 }
 .arch-bracketed::before {
@@ -344,7 +346,7 @@
   right: 12px;
   font-family: monospace;
   font-size: 14px;
-  color: rgba(27, 61, 52, 0.25);
+  color: rgba(24, 59, 50, 0.25);
   pointer-events: none;
 }
 
@@ -382,9 +384,9 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
   font-weight: 700;
-  color: #1B3D34;
-  background-color: rgba(27, 61, 52, 0.06);
-  border: 1px solid rgba(27, 61, 52, 0.12);
+  color: #183B32;
+  background-color: rgba(24, 59, 50, 0.06);
+  border: 1px solid rgba(24, 59, 50, 0.12);
   padding: 0.25rem 0.625rem;
   border-radius: 4px;
   display: inline-flex;
@@ -547,7 +549,7 @@
 
 .hutty-tactile-card:hover {
   border-color: #CBD5CB;
-  background-color: rgba(27, 61, 52, 0.04);
+  background-color: rgba(24, 59, 50, 0.04);
   transform: translateY(-1px);
 }
 
@@ -556,9 +558,9 @@
 }
 
 .hutty-tactile-card-selected {
-  background-color: #F0F5F0 !important;
-  border-color: #1B3D34 !important;
-  box-shadow: 0 0 0 1.5px #1B3D34 !important;
+  background-color: #E8EFE9 !important;
+  border-color: #183B32 !important;
+  box-shadow: 0 0 0 1.5px #183B32 !important;
   transform: scale(1.008);
 }
 
@@ -579,8 +581,8 @@
   background-color: #F8FAF8;
 }
 .hutty-choice-btn.active {
-  border: 1.5px solid #1B3D34;
-  background-color: #F0F5F0;
+  border: 1.5px solid #183B32;
+  background-color: #E8EFE9;
 }
 .hutty-choice-btn b {
   display: block;
@@ -591,7 +593,7 @@
 .hutty-choice-btn small {
   font-size: 11px;
   line-height: 1.4;
-  color: #707873;
+  color: #66716B;
 }
 
 /* Stepper Counter */
@@ -618,16 +620,16 @@
               box-shadow 0.15s ease;
 }
 .hutty-counter-control button:hover:not(:disabled) {
-  border-color: #1B3D34;
-  background: #F0F5F0;
+  border-color: #183B32;
+  background: #E8EFE9;
 }
 .hutty-counter-control button:active:not(:disabled) {
   transform: scale(0.92);
-  background: #E3EDE4;
+  background: #D5E5DC;
 }
 .hutty-counter-control button:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 2px #1B3D34;
+  box-shadow: 0 0 0 2px #183B32;
 }
 .hutty-counter-control button:disabled {
   opacity: 0.3;
@@ -659,9 +661,9 @@
 }
 
 .hutty-number-box:focus-within {
-  border-color: #1B3D34;
-  background-color: rgba(27, 61, 52, 0.03);
-  box-shadow: 0 0 0 1.5px #1B3D34;
+  border-color: #183B32;
+  background-color: rgba(24, 59, 50, 0.03);
+  box-shadow: 0 0 0 1.5px #183B32;
 }
 
 /* Tactile Custom Range Slider with Dynamic Green Active Track */
@@ -670,7 +672,7 @@ input[type="range"].hutty-slider {
   appearance: none;
   width: 100%;
   height: 6px;
-  background: linear-gradient(to right, #1B3D34 var(--range-progress, 0%), #E5E7EB var(--range-progress, 0%));
+  background: linear-gradient(to right, #183B32 var(--range-progress, 0%), #E5E7EB var(--range-progress, 0%));
   border-radius: 9999px;
   outline: none;
   cursor: pointer;
@@ -680,7 +682,7 @@ input[type="range"].hutty-slider {
 
 input[type="range"].hutty-slider:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 3px rgba(27, 61, 52, 0.18);
+  box-shadow: 0 0 0 3px rgba(24, 59, 50, 0.18);
 }
 
 input[type="range"].hutty-slider::-webkit-slider-runnable-track {
@@ -695,10 +697,10 @@ input[type="range"].hutty-slider::-webkit-slider-thumb {
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: #1B3D34;
+  background: #183B32;
   cursor: grab;
   border: 2.5px solid #FFFFFF;
-  box-shadow: 0 1px 4px rgba(27, 61, 52, 0.28);
+  box-shadow: 0 1px 4px rgba(24, 59, 50, 0.28);
   margin-top: -6px;
   transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1),
               background-color 0.15s ease,
@@ -707,15 +709,15 @@ input[type="range"].hutty-slider::-webkit-slider-thumb {
 
 input[type="range"].hutty-slider::-webkit-slider-thumb:hover {
   transform: scale(1.15);
-  background: #142F28;
-  box-shadow: 0 2px 6px rgba(27, 61, 52, 0.35);
+  background: #245747;
+  box-shadow: 0 2px 6px rgba(24, 59, 50, 0.35);
 }
 
 input[type="range"].hutty-slider::-webkit-slider-thumb:active {
   cursor: grabbing;
   transform: scale(1.22);
-  background: #0F231D;
-  box-shadow: 0 0 0 4px rgba(27, 61, 52, 0.18), 0 2px 8px rgba(27, 61, 52, 0.4);
+  background: #142E27;
+  box-shadow: 0 0 0 4px rgba(24, 59, 50, 0.18), 0 2px 8px rgba(24, 59, 50, 0.4);
 }
 
 input[type="range"].hutty-slider::-moz-range-track {
@@ -727,17 +729,17 @@ input[type="range"].hutty-slider::-moz-range-track {
 input[type="range"].hutty-slider::-moz-range-progress {
   height: 6px;
   border-radius: 9999px;
-  background: #1B3D34;
+  background: #183B32;
 }
 
 input[type="range"].hutty-slider::-moz-range-thumb {
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: #1B3D34;
+  background: #183B32;
   cursor: grab;
   border: 2.5px solid #FFFFFF;
-  box-shadow: 0 1px 4px rgba(27, 61, 52, 0.28);
+  box-shadow: 0 1px 4px rgba(24, 59, 50, 0.28);
   transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1),
               background-color 0.15s ease,
               box-shadow 0.15s ease;
@@ -745,14 +747,14 @@ input[type="range"].hutty-slider::-moz-range-thumb {
 
 input[type="range"].hutty-slider::-moz-range-thumb:hover {
   transform: scale(1.15);
-  background: #142F28;
+  background: #245747;
 }
 
 input[type="range"].hutty-slider::-moz-range-thumb:active {
   cursor: grabbing;
   transform: scale(1.22);
-  background: #0F231D;
-  box-shadow: 0 0 0 4px rgba(27, 61, 52, 0.18);
+  background: #142E27;
+  box-shadow: 0 0 0 4px rgba(24, 59, 50, 0.18);
 }
 
 /* ============================================================
@@ -811,7 +813,7 @@ input[type="range"].hutty-slider::-moz-range-thumb:active {
   }
   body {
     background: #FFFFFF !important;
-    color: #1B3D34 !important;
+    color: #183B32 !important;
     font-size: 10pt;
   }
   header, footer, nav, button, .print\:hidden {

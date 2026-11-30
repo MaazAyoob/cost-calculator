@@ -26,62 +26,61 @@ export const FaqSection: React.FC = () => {
   ];
 
   return (
-    <section id="faq" className="py-16 lg:py-20 bg-white border-b border-[#E5E7EB] select-none scroll-mt-16 text-[#18211E]">
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-        
-        {/* Section Header */}
-        <div className="space-y-2 text-left">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E8EFE9] border border-[#B7CDBB]/70 text-xs font-semibold text-[#183B32]">
-            <span className="w-2 h-2 rounded-full bg-[#C66B4E]" />
-            <span className="font-bold">COMMON QUESTIONS</span>
+    <section id="faq" className="py-10 lg:py-12 bg-white border-b border-[#E5E7EB] scroll-mt-16 text-[#18211E]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
+          {/* Left Column Header */}
+          <div className="lg:col-span-4 space-y-2 text-left">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[#2B5E50] block">
+              Questions
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#18211E] font-heading tracking-tight leading-[1.15]">
+              Good to know.
+            </h2>
+            <p className="text-xs sm:text-sm text-[#5C6964] leading-relaxed font-normal">
+              Simple answers about your free estimate, the ₹199 PDF report, and contractor quotes.
+            </p>
           </div>
-          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#18211E] font-heading tracking-tight leading-[1.14]">
-            Frequently asked questions.
-          </h2>
-          <p className="text-xs sm:text-sm text-[#66716B] leading-relaxed font-normal">
-            Clear answers about your estimate, the ₹199 report, and contractor negotiations.
-          </p>
+
+          {/* Right Column Compact Accordion */}
+          <div className="lg:col-span-8 divide-y divide-[#E5E7EB] border-y border-[#E5E7EB] text-left">
+            {faqs.map((faq, idx) => {
+              const isOpen = openIdx === idx;
+              return (
+                <div key={idx} className="py-3.5">
+                  <button
+                    type="button"
+                    onClick={() => setOpenIdx(isOpen ? null : idx)}
+                    className="w-full min-h-[40px] flex items-center justify-between text-left gap-4 cursor-pointer group"
+                  >
+                    <span className="text-sm sm:text-[15px] font-bold text-[#18211E] group-hover:text-[#183B32] transition-colors leading-snug font-heading">
+                      {faq.q}
+                    </span>
+                    <div className="w-7 h-7 rounded-full border border-[#E5E7EB] bg-white flex items-center justify-center text-[#18211E] shrink-0 group-hover:border-[#183B32] transition-colors shadow-2xs">
+                      {isOpen ? <Minus className="w-3.5 h-3.5 text-[#C66B4E]" /> : <Plus className="w-3.5 h-3.5" />}
+                    </div>
+                  </button>
+
+                  <AnimatePresence initial={false}>
+                    {isOpen && (
+                      <motion.div
+                        variants={accordionVariant}
+                        initial="initial"
+                        animate="animate"
+                        exit="exit"
+                        className="overflow-hidden"
+                      >
+                        <p className="mt-2.5 text-xs sm:text-sm text-[#66716B] leading-relaxed font-normal pr-6">
+                          {faq.a}
+                        </p>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              );
+            })}
+          </div>
         </div>
-
-        {/* Compact Accordion */}
-        <div className="divide-y divide-[#E5E7EB] border-y border-[#E5E7EB] text-left">
-          {faqs.map((faq, idx) => {
-            const isOpen = openIdx === idx;
-            return (
-              <div key={idx} className="py-5">
-                <button
-                  type="button"
-                  onClick={() => setOpenIdx(isOpen ? null : idx)}
-                  className="w-full min-h-[44px] flex items-center justify-between text-left gap-4 cursor-pointer group"
-                >
-                  <span className="text-sm sm:text-base font-bold text-[#18211E] group-hover:text-[#183B32] transition-colors leading-snug font-heading">
-                    {faq.q}
-                  </span>
-                  <div className="w-7 h-7 rounded-full border border-[#E5E7EB] bg-white flex items-center justify-center text-[#18211E] shrink-0 group-hover:border-[#183B32] transition-colors shadow-2xs">
-                    {isOpen ? <Minus className="w-3.5 h-3.5 text-[#C66B4E]" /> : <Plus className="w-3.5 h-3.5" />}
-                  </div>
-                </button>
-
-                <AnimatePresence initial={false}>
-                  {isOpen && (
-                    <motion.div
-                      variants={accordionVariant}
-                      initial="initial"
-                      animate="animate"
-                      exit="exit"
-                      className="overflow-hidden"
-                    >
-                      <p className="mt-3 text-xs sm:text-sm text-[#66716B] leading-relaxed font-normal pr-6">
-                        {faq.a}
-                      </p>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-            );
-          })}
-        </div>
-
       </div>
     </section>
   );

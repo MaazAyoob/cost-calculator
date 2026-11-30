@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, Suspense, lazy } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useWizardStore } from '../../store/useWizardStore';
 import { modalScaleVariant, backdropFadeVariant } from '../../animations/variants';
@@ -13,7 +13,11 @@ import {
 } from '../../calculation-engine/data/packageConfig';
 import { formatCurrency } from '../../utils/cn';
 import { AnimatedNumber } from '../../components/common/AnimatedNumber';
-import { Architectural3DViewer } from '../../components/3d/Architectural3DViewer';
+const Architectural3DViewer = lazy(() =>
+  import('../../components/3d/Architectural3DViewer').then((mod) => ({
+    default: mod.Architectural3DViewer,
+  }))
+);
 import {
   getHouseTypeLabel,
   getFloorLabel,
@@ -114,72 +118,42 @@ export const LivePreviewPanel: React.FC<LivePreviewPanelProps> = ({
   const isZeroState = totalCost === 0;
 
   return (
-    <aside className="w-full bg-white rounded-3xl border-2 border-[#E5E7EB] p-4 sm:p-5 shadow-xs flex flex-col space-y-4 text-left relative text-[#18211E]">
+    <aside className="w-full bg-white rounded-2xl border border-[#CDD4CF] p-4 sm:p-5 shadow-2xs flex flex-col space-y-4 text-left relative text-[#18211E]">
       
       {/* ── 1. SNAPSHOT HEADER ── */}
-      <div className="flex items-center justify-between pb-3 border-b border-[#E5E7EB]">
+      <div className="flex items-center justify-between pb-2.5 border-b border-[#E2E6E2]">
         <div>
-          <span className="text-[10px] font-bold uppercase tracking-wider text-[#66716B] block">
-            LIVE ESTIMATE SUMMARY
+          <span className="text-[11px] font-medium text-[#5C6964] block">
+            Your home summary
           </span>
-          <span className="text-xs font-bold text-[#183B32]">
-            {city || 'Bengaluru'} Home Project
-          </span>
-        </div>
-
-        <div className="flex items-center gap-1.5">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#C66B4E] animate-pulse" />
-          <span className="text-[9px] font-mono font-bold text-[#183B32] bg-[#E8EFE9] px-2 py-0.5 rounded-md border border-[#B7CDBB]/70">
-            UPDATES LIVE
+          <span className="text-sm font-bold text-[#18211E]">
+            {city || 'Bangalore'} Home Plan
           </span>
         </div>
+
+        <span className="text-[11px] font-medium text-[#1D7349] bg-[#E7F4EC] px-2.5 py-0.5 rounded-full">
+          Live estimate
+        </span>
       </div>
 
-      {/* ── 2. 3D ARCHITECTURAL HOUSE PREVIEW (Properly Proportioned) ── */}
-      <div className="w-full h-44 sm:h-48 lg:h-52 rounded-2xl overflow-hidden border-2 border-[#E5E7EB] relative bg-[#183B32] shrink-0 shadow-inner group">
-        <Architectural3DViewer
-          city={city === 'Other' ? 'Bangalore' : city}
-          plotLength={plotLength || 30}
-          plotWidth={plotWidth || 40}
-          floors={effectiveFloors}
-          parkingType={parkingType}
-          carCount={carCount}
-          bikeCount={bikeCount}
-          evCharging={evCharging}
-          liftRequired={liftRequired}
-          houseType={effectiveHouseType}
-          qualityTier={qualityTier}
-          rooms={rooms}
-          materialBrands={materialBrands}
-          flooringZones={flooringZones}
-          wallCladding={wallCladding}
-          doors={doors}
-          windows={windows}
-          electrical={electrical}
-          bathroomFittings={bathroomFittings}
-          painting={painting}
-          className="w-full h-full"
-        />
-      </div>
-
-      {/* ── 3. ESTIMATE PREVIEW HERO CARD ── */}
-      <div className="p-3.5 bg-[#E8EFE9] rounded-2xl border-2 border-[#B7CDBB]/70 space-y-1.5">
+      {/* ── 2. ESTIMATE HERO CARD (Dark Forest Banner) ── */}
+      <div className="p-4 bg-[#183B32] text-white rounded-xl space-y-1.5">
         <div className="flex items-center justify-between">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-[#183B32]">
-            ESTIMATED PROJECT COST
+          <span className="text-xs text-[#A9C3B8]">
+            Estimated cost
           </span>
 
           {costDelta !== null && costDelta !== 0 && (
             <motion.span
               initial={{ opacity: 0, scale: 0.9, y: 1 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              className={`text-[10px] font-mono font-bold px-1.5 py-0.2 rounded-full flex items-center gap-0.5 ${
+              className={`text-[11px] font-semibold px-2 py-0.5 rounded-full flex items-center gap-1 tabular-nums ${
                 costDelta > 0
-                  ? 'bg-[#C66B4E]/20 text-[#C66B4E]'
-                  : 'bg-[#183B32]/15 text-[#183B32]'
+                  ? 'bg-[#FAEEE8] text-[#A5543A]'
+                  : 'bg-[#E7F4EC] text-[#1D7349]'
               }`}
             >
-              {costDelta > 0 ? <TrendingUp className="w-2.5 h-2.5 text-[#C66B4E]" /> : <TrendingDown className="w-2.5 h-2.5 text-[#183B32]" />}
+              {costDelta > 0 ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />}
               <span>
                 {costDelta > 0 ? '+' : ''}
                 <AnimatedNumber value={costDelta} format={(v) => formatCurrency(Math.round(v))} duration={300} />
@@ -188,22 +162,57 @@ export const LivePreviewPanel: React.FC<LivePreviewPanelProps> = ({
           )}
         </div>
 
-        <div className="text-2xl sm:text-3xl font-extrabold text-[#183B32] font-heading tracking-tight tabular-nums leading-none">
+        <div className="text-2xl sm:text-3xl font-extrabold text-white font-heading tracking-tight tabular-nums leading-none">
           {isZeroState ? (
-            <span className="text-[#66716B]">₹0</span>
+            <span className="text-[#A9C3B8]">₹0</span>
           ) : (
             <AnimatedNumber value={totalCost} format={(v) => formatCurrency(Math.round(v))} duration={400} />
           )}
         </div>
 
-        <div className="flex items-center justify-between text-[11px] text-[#66716B] pt-0.5 font-mono">
+        <div className="flex items-center justify-between text-xs text-[#C9D8D1] pt-1 tabular-nums">
           <span>
-            {ratePerSqFt > 0 ? `@ ₹${ratePerSqFt.toLocaleString()} / sq.ft BUA` : 'Awaiting plot inputs'}
+            {ratePerSqFt > 0 ? `About ₹${ratePerSqFt.toLocaleString()} / sq.ft` : 'Choose plot size to start'}
           </span>
           {buaSqFt > 0 && (
-            <span className="font-bold text-[#183B32]">{buaSqFt.toLocaleString()} sq.ft BUA</span>
+            <span className="font-semibold text-white">{buaSqFt.toLocaleString()} sq.ft built area</span>
           )}
         </div>
+      </div>
+
+      {/* ── 3. 3D HOUSE PREVIEW ── */}
+      <div className="w-full h-44 sm:h-48 lg:h-52 rounded-xl overflow-hidden border border-[#E2E6E2] relative bg-[#183B32] shrink-0 group">
+        <Suspense
+          fallback={
+            <div className="w-full h-full flex items-center justify-center bg-[#183B32] text-white/75 text-xs font-medium">
+              Loading 3D preview...
+            </div>
+          }
+        >
+          <Architectural3DViewer
+            city={city === 'Other' ? 'Bangalore' : city}
+            plotLength={plotLength || 30}
+            plotWidth={plotWidth || 40}
+            floors={effectiveFloors}
+            parkingType={parkingType}
+            carCount={carCount}
+            bikeCount={bikeCount}
+            evCharging={evCharging}
+            liftRequired={liftRequired}
+            houseType={effectiveHouseType}
+            qualityTier={qualityTier}
+            rooms={rooms}
+            materialBrands={materialBrands}
+            flooringZones={flooringZones}
+            wallCladding={wallCladding}
+            doors={doors}
+            windows={windows}
+            electrical={electrical}
+            bathroomFittings={bathroomFittings}
+            painting={painting}
+            className="w-full h-full"
+          />
+        </Suspense>
       </div>
 
       {/* ── 4. SNAPSHOT KEY PARAMETERS (Prototype Clean Stats) ── */}
@@ -267,11 +276,11 @@ export const LivePreviewPanel: React.FC<LivePreviewPanelProps> = ({
       {/* ── 5. STEP-AWARE TAKEOFF STRIP ── */}
       <div className="space-y-2">
         {currentStep === 1 && (
-          <div className="p-2.5 bg-[#F8F8F6] rounded-xl border border-[#E5E7EB] text-xs">
-            <span className="text-[10px] uppercase font-bold text-[#66716B] block">Plot &amp; Footprint</span>
+          <div className="p-3 bg-[#F8F8F6] rounded-xl border border-[#E2E6E2] text-xs">
+            <span className="text-[11px] font-semibold text-[#5C6964] block">Allowed building area</span>
             <div className="flex justify-between items-center mt-1">
-              <span className="text-[#66716B]">Buildable Footprint:</span>
-              <b className="text-[#183B32] font-mono">
+              <span className="text-[#5C6964]">Ground floor space:</span>
+              <b className="text-[#183B32] tabular-nums">
                 {area.buildableFootprintSqFt ? `${area.buildableFootprintSqFt.toLocaleString()} sq.ft` : '—'}
               </b>
             </div>
@@ -347,30 +356,30 @@ export const LivePreviewPanel: React.FC<LivePreviewPanelProps> = ({
         )}
       </div>
 
-      {/* ── 6. LABOUR & WORK COSTS BREAKDOWN (When Cost > 0) ── */}
+      {/* ── 6. COST BREAKDOWN (Plain English) ── */}
       {totalCost > 0 && (
-        <div className="grid grid-cols-4 gap-1.5 pt-2 border-t border-[#E5E7EB] text-[10px]">
-          <div className="border-r border-[#E5E7EB] pr-1">
-            <span className="block font-bold text-[#66716B] uppercase text-[8.5px]">Structure</span>
-            <span className="font-bold text-[#183B32] font-mono tabular-nums block">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-3 border-t border-[#E2E6E2] text-[11px]">
+          <div>
+            <span className="block font-medium text-[#5C6964]">Structure</span>
+            <span className="font-bold text-[#183B32] tabular-nums block">
               <AnimatedNumber value={structureCost} format={(v) => formatCurrency(Math.round(v))} duration={350} />
             </span>
           </div>
-          <div className="border-r border-[#E5E7EB] pr-1">
-            <span className="block font-bold text-[#66716B] uppercase text-[8.5px]">Finishes</span>
-            <span className="font-bold text-[#183B32] font-mono tabular-nums block">
+          <div>
+            <span className="block font-medium text-[#5C6964]">Finishes</span>
+            <span className="font-bold text-[#183B32] tabular-nums block">
               <AnimatedNumber value={finishesCost} format={(v) => formatCurrency(Math.round(v))} duration={350} />
             </span>
           </div>
-          <div className="border-r border-[#E5E7EB] pr-1">
-            <span className="block font-bold text-[#66716B] uppercase text-[8.5px]">MEP</span>
-            <span className="font-bold text-[#183B32] font-mono tabular-nums block">
+          <div>
+            <span className="block font-medium text-[#5C6964]">Wiring &amp; Pipes</span>
+            <span className="font-bold text-[#183B32] tabular-nums block">
               <AnimatedNumber value={mepCost} format={(v) => formatCurrency(Math.round(v))} duration={350} />
             </span>
           </div>
           <div>
-            <span className="block font-bold text-[#687770] uppercase text-[8.5px]">GST/Misc</span>
-            <span className="font-bold text-[#183B32] font-mono tabular-nums block">
+            <span className="block font-medium text-[#5C6964]">GST &amp; Buffer</span>
+            <span className="font-bold text-[#183B32] tabular-nums block">
               <AnimatedNumber value={gstAndContingency} format={(v) => formatCurrency(Math.round(v))} duration={350} />
             </span>
           </div>

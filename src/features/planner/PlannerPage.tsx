@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { pageFadeVariant } from '../../animations/variants';
+import { AnimatedNumber } from '../../components/common/AnimatedNumber';
 import { useWizardStore } from '../../store/useWizardStore';
 import { useBudgetResult, useArea, useCalculationStore } from '../../store/useCalculationStore';
 import { formatCurrency } from '../../utils/cn';
@@ -37,12 +37,26 @@ import {
 import { analytics } from '../../utils/analytics';
 
 export const STAGE_CONFIG = [
-  { stage: 1, label: 'Plot & Dimensions', shortLabel: 'Plot', icon: Compass, color: 'text-[#183B32]', bg: 'bg-[#E8EFE9]' },
-  { stage: 2, label: 'Home & Spaces', shortLabel: 'Home', icon: Home, color: 'text-[#C66B4E]', bg: 'bg-[#FDF0EB]' },
-  { stage: 3, label: 'Structure & Quality', shortLabel: 'Structure', icon: Building2, color: 'text-[#C5A46D]', bg: 'bg-[#FAF4E8]' },
-  { stage: 4, label: 'Finishes & Materials', shortLabel: 'Finishes', icon: Layers, color: 'text-[#183B32]', bg: 'bg-[#E8EFE9]' },
-  { stage: 5, label: 'Your Estimate', shortLabel: 'Estimate', icon: Calculator, color: 'text-[#347A62]', bg: 'bg-[#DDF4E7]' },
+  { stage: 1, label: 'Plot Size', shortLabel: 'Plot', icon: Compass, color: 'text-[#183B32]', bg: 'bg-[#EEF4F1]' },
+  { stage: 2, label: 'Home & Rooms', shortLabel: 'Home', icon: Home, color: 'text-[#C66B4E]', bg: 'bg-[#FAEEE8]' },
+  { stage: 3, label: 'Quality & Materials', shortLabel: 'Materials', icon: Building2, color: 'text-[#183B32]', bg: 'bg-[#EEF4F1]' },
+  { stage: 4, label: 'Finishes & Fittings', shortLabel: 'Finishes', icon: Layers, color: 'text-[#183B32]', bg: 'bg-[#EEF4F1]' },
+  { stage: 5, label: 'Your Estimate', shortLabel: 'Estimate', icon: Calculator, color: 'text-[#1D7349]', bg: 'bg-[#E7F4EC]' },
 ];
+
+const stepSlideVariant = {
+  enter: (dir: number) => ({ opacity: 0, x: dir * 16 }),
+  center: {
+    opacity: 1,
+    x: 0,
+    transition: { duration: 0.24, ease: [0.16, 1, 0.3, 1] as const },
+  },
+  exit: (dir: number) => ({
+    opacity: 0,
+    x: dir * -12,
+    transition: { duration: 0.15, ease: [0.4, 0, 1, 1] as const },
+  }),
+};
 
 export const PlannerPage: React.FC = () => {
   const navigate = useNavigate();
@@ -76,6 +90,7 @@ export const PlannerPage: React.FC = () => {
 
   // Active stage (1 to 5). If currentStep is 0 or > 5, bound to 1..5
   const activeStage = currentStep >= 1 && currentStep <= 5 ? currentStep : (currentStep > 5 ? 5 : 1);
+  const [direction, setDirection] = useState<1 | -1>(1);
   const [mobileTab, setMobileTab] = useState<'form' | 'preview'>('form');
   const [showUnlockModal, setShowUnlockModal] = useState<boolean>(false);
 
@@ -115,6 +130,7 @@ export const PlannerPage: React.FC = () => {
   // Sync stage to store on change
   const handleSetStage = (stage: number) => {
     const bounded = Math.max(1, Math.min(5, stage));
+    setDirection(bounded >= activeStage ? 1 : -1);
     setStep(bounded);
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev);
@@ -144,14 +160,14 @@ export const PlannerPage: React.FC = () => {
   };
 
   return (
-    <div className="w-full h-full flex flex-col bg-[#F8F8F6] text-[#18211E] overflow-hidden select-none">
+    <div className="w-full h-full flex flex-col bg-[#F8F8F6] text-[#18211E] overflow-hidden">
       <SEO
         title={`Hutty Home Planner — ${STAGE_CONFIG[activeStage - 1]?.label || 'Estimate Home Construction Cost'}`}
         description="Plan your home, estimate construction cost, check municipal setbacks, and explore materials with Hutty."
       />
 
       {/* ── TOP SLIM BRAND & PROGRESS HEADER ── */}
-      <header className="shrink-0 bg-white/95 backdrop-blur-md border-b border-[#E5E7EB] px-4 sm:px-6 py-2.5 z-30 shadow-2xs">
+      <header className="shrink-0 bg-white border-b border-[#E2E6E2] px-4 sm:px-6 py-2.5 z-30">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
           
           {/* Logo & Home Link */}
@@ -164,10 +180,10 @@ export const PlannerPage: React.FC = () => {
             >
               <HuttyLogo variant="full" width={96} />
             </button>
-            <div className="hidden md:flex items-center gap-1.5 pl-3 border-l border-[#E5E7EB] text-xs font-semibold text-[#66716B]">
-              <span>Residential Construction Planner</span>
+            <div className="hidden md:flex items-center gap-1.5 pl-3 border-l border-[#E2E6E2] text-xs font-medium text-[#5C6964]">
+              <span>Home Cost Planner</span>
               <span>&bull;</span>
-              <span className="text-[#183B32]">Bangalore</span>
+              <span className="text-[#183B32] font-semibold">Bangalore &amp; Mysore</span>
             </div>
           </div>
 
@@ -181,31 +197,32 @@ export const PlannerPage: React.FC = () => {
                   handleSetStage(1);
                 }
               }}
-              className="hidden sm:inline-flex items-center gap-1 text-xs font-bold text-[#66716B] hover:text-[#183B32] px-2.5 py-1.5 rounded-lg hover:bg-[#F8F8F6] transition-all cursor-pointer min-h-[36px]"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#5C6964] hover:text-[#183B32] px-2.5 py-1.5 rounded-lg hover:bg-[#F1F3F0] transition-colors cursor-pointer min-h-[36px]"
               title="Reset all inputs"
+              aria-label="Start over"
             >
               <RotateCcw className="w-3.5 h-3.5" />
-              <span>Start Over</span>
+              <span className="hidden sm:inline">Start over</span>
             </button>
 
             <button
               type="button"
               onClick={() => navigate('/consult')}
-              className="hidden lg:inline-flex items-center gap-1.5 text-xs font-bold text-[#183B32] bg-[#E8EFE9] border border-[#B7CDBB]/80 hover:bg-[#D5E5DC] px-3 py-1.5 rounded-xl transition-all cursor-pointer min-h-[36px]"
+              className="hidden lg:inline-flex items-center gap-1.5 text-xs font-semibold text-[#183B32] bg-[#EEF4F1] border border-[#C9DDD5] hover:bg-[#DCE8E3] px-3 py-1.5 rounded-xl transition-colors cursor-pointer min-h-[36px]"
             >
               <User className="w-3.5 h-3.5 text-[#C66B4E]" />
-              <span>Consult an Expert (₹1,499)</span>
+              <span>Expert review (₹1,499)</span>
             </button>
 
             {/* Mobile View Toggle */}
             <button
               type="button"
               onClick={() => setMobileTab(mobileTab === 'form' ? 'preview' : 'form')}
-              className="lg:hidden min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-bold bg-[#E8EFE9] border border-[#B7CDBB]/80 text-[#183B32] flex items-center gap-1.5 cursor-pointer touch-manipulation"
-              aria-label={mobileTab === 'form' ? 'Switch to 3D View' : 'Switch to Planner'}
+              className="lg:hidden min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#EEF4F1] border border-[#C9DDD5] text-[#183B32] flex items-center gap-1.5 cursor-pointer touch-manipulation"
+              aria-label={mobileTab === 'form' ? 'Switch to 3D & Summary' : 'Switch to Steps'}
             >
               <Eye className="w-4 h-4 text-[#C66B4E]" />
-              <span>{mobileTab === 'form' ? '3D View' : 'Planner'}</span>
+              <span>{mobileTab === 'form' ? 'Summary & 3D' : 'Back to steps'}</span>
             </button>
           </div>
         </div>
@@ -215,14 +232,14 @@ export const PlannerPage: React.FC = () => {
           {/* Mobile Step Header (Compact & Clear for touch screens) */}
           <div className="sm:hidden flex items-center justify-between py-1 px-1">
             <div className="flex items-center gap-2">
-              <span className="w-6 h-6 rounded-lg bg-[#183B32] text-white flex items-center justify-center font-bold text-xs">
+              <span className="w-6 h-6 rounded-full bg-[#183B32] text-white flex items-center justify-center font-bold text-xs">
                 {activeStage}
               </span>
-              <span className="text-xs font-extrabold text-[#18211E]">
+              <span className="text-xs font-bold text-[#18211E]">
                 Step {activeStage} of 5 &bull; {STAGE_CONFIG[activeStage - 1]?.label}
               </span>
             </div>
-            <span className="text-[11px] font-mono font-bold text-[#183B32] bg-[#E8EFE9] px-2 py-0.5 rounded-md">
+            <span className="text-[11px] font-semibold text-[#183B32] bg-[#EEF4F1] px-2 py-0.5 rounded-md tabular-nums">
               {Math.round((activeStage / 5) * 100)}%
             </span>
           </div>
@@ -232,52 +249,60 @@ export const PlannerPage: React.FC = () => {
             {STAGE_CONFIG.map((cfg) => {
               const isCurrent = activeStage === cfg.stage;
               const isPast = activeStage > cfg.stage;
-              const Icon = cfg.icon;
 
               return (
                 <button
                   key={cfg.stage}
                   type="button"
                   onClick={() => handleSetStage(cfg.stage)}
-                  className={`py-1.5 px-3.5 rounded-full text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 shrink-0 whitespace-nowrap min-h-[38px] ${
+                  className={`relative py-1.5 px-3.5 rounded-full text-xs font-semibold transition-colors cursor-pointer flex items-center gap-2 shrink-0 whitespace-nowrap min-h-[36px] ${
                     isCurrent
-                      ? 'bg-[#183B32] text-white shadow-xs'
+                      ? 'text-white'
                       : isPast
-                      ? 'bg-[#E8EFE9] text-[#183B32] hover:bg-[#D5E5DC]'
-                      : 'text-[#66716B] hover:text-[#183B32] hover:bg-[#F8F8F6]'
+                      ? 'bg-[#EEF4F1] text-[#183B32] hover:bg-[#DCE8E3]'
+                      : 'text-[#5C6964] hover:text-[#18211E] hover:bg-[#F1F3F0]'
                   }`}
                   aria-label={`Jump to step ${cfg.stage}: ${cfg.label}`}
                 >
+                  {isCurrent && (
+                    <motion.span
+                      layoutId="plannerActiveStage"
+                      transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+                      className="absolute inset-0 bg-[#183B32] rounded-full shadow-2xs"
+                    />
+                  )}
                   <span
-                    className={`w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-mono font-bold ${
+                    className={`relative z-10 w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-bold transition-colors ${
                       isCurrent
                         ? 'bg-[#C66B4E] text-white'
                         : isPast
-                        ? 'bg-[#347A62] text-white'
-                        : 'bg-[#E5E7EB] text-[#66716B]'
+                        ? 'bg-[#1D7349] text-white'
+                        : 'bg-[#E2E6E2] text-[#5C6964]'
                     }`}
                   >
                     {isPast ? <Check className="w-2.5 h-2.5" /> : cfg.stage}
                   </span>
-                  <span>{cfg.label}</span>
+                  <span className="relative z-10">{cfg.label}</span>
                 </button>
               );
             })}
           </div>
 
           {/* Smooth Animated Progress Bar */}
-          <div className="w-full h-1.5 bg-[#E5E7EB] rounded-full mt-2 overflow-hidden relative">
-            <div
-              className="h-full bg-gradient-to-r from-[#183B32] via-[#245747] to-[#347A62] transition-all duration-300 ease-out"
-              style={{ width: `${(activeStage / 5) * 100}%` }}
+          <div className="w-full h-1 bg-[#E2E6E2] rounded-full mt-2 overflow-hidden relative">
+            <motion.div
+              className="h-full bg-[#183B32] rounded-full"
+              initial={false}
+              animate={{ width: `${(activeStage / 5) * 100}%` }}
+              transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
             />
           </div>
         </div>
       </header>
 
-      {/* ── MAIN WORKSPACE CONTAINER (Balanced Split Desktop / Stacked Mobile) ── */}
-      <div className="flex-1 w-full min-h-0 overflow-hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 h-full min-h-0 items-start">
+      {/* ── MAIN WORKSPACE CONTAINER (Balanced Split Desktop / Full-Width Mobile) ── */}
+      <div className="flex-1 w-full min-h-0 overflow-hidden max-w-7xl mx-auto px-2 sm:px-6 lg:px-8 py-2 sm:py-5">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 h-full min-h-0 items-start">
           
           {/* ═════════════════════════════════════════════════════════════════ */}
           {/* LEFT 7/12 (or 8/12 on Step 5): GUIDED STEP FORM CONTAINER          */}
@@ -285,51 +310,53 @@ export const PlannerPage: React.FC = () => {
           <div
             className={`w-full h-full min-h-0 ${
               activeStage === 5 ? 'lg:col-span-8' : 'lg:col-span-7 xl:col-span-8'
-            } flex flex-col bg-white rounded-3xl border-2 border-[#E5E7EB] shadow-xs overflow-hidden ${
+            } flex flex-col bg-white rounded-2xl border border-[#CDD4CF] shadow-2xs overflow-hidden ${
               mobileTab === 'preview' ? 'hidden lg:flex' : 'flex'
             }`}
           >
             {/* Scrollable Step Content Area */}
-            <div className="flex-1 min-h-0 overflow-y-auto p-5 sm:p-7 md:p-8 space-y-6 scrollbar-thin">
+            <div className="flex-1 min-h-0 overflow-y-auto p-3.5 sm:p-6 md:p-8 space-y-5 sm:space-y-6 scrollbar-thin">
               
-              {/* ── LIVE PRELIMINARY ESTIMATE BANNER (Early Feedback for Homeowners) ── */}
+              {/* ── MOBILE LIVE COST BAR (Desktop already sees LivePreviewPanel beside it) ── */}
               {totalCost > 0 && activeStage < 5 && (
-                <div className="bg-[#E8EFE9] border-2 border-[#B7CDBB]/70 rounded-2xl px-4 py-3 flex items-center justify-between gap-3 shadow-2xs">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#C66B4E] animate-pulse shrink-0" />
-                    <div className="min-w-0">
-                      <div className="flex items-baseline gap-2 flex-wrap">
-                        <span className="text-[11px] font-bold uppercase tracking-wider text-[#66716B]">
-                          Estimated Cost So Far:
-                        </span>
-                        <span className="text-base sm:text-lg font-black text-[#183B32] font-heading tabular-nums">
-                          ₹ {totalCost.toLocaleString('en-IN')}
-                        </span>
-                        <span className="text-xs text-[#66716B] hidden xs:inline">
-                          (~₹{ratePerSqFt.toLocaleString()}/sq.ft &bull; {buaSqFt.toLocaleString()} sq.ft built area)
-                        </span>
-                      </div>
+                <div className="lg:hidden bg-[#EEF4F1] border border-[#C9DDD5] rounded-xl px-3 sm:px-4 py-2.5 sm:py-3 flex items-center justify-between gap-2.5">
+                  <div className="min-w-0">
+                    <span className="text-[11px] font-medium text-[#5C6964] block">
+                      Estimated cost so far
+                    </span>
+                    <div className="flex items-baseline gap-1.5 flex-wrap">
+                      <span className="text-base sm:text-lg font-extrabold text-[#183B32] font-heading tabular-nums">
+                        <AnimatedNumber
+                          value={totalCost}
+                          format={(v) => `₹ ${Math.round(v).toLocaleString('en-IN')}`}
+                          duration={350}
+                        />
+                      </span>
+                      <span className="text-[11px] sm:text-xs text-[#5C6964]">
+                        &bull; {buaSqFt.toLocaleString()} sq.ft
+                      </span>
                     </div>
                   </div>
 
                   <button
                     type="button"
                     onClick={() => handleSetStage(5)}
-                    className="shrink-0 bg-white hover:bg-[#D5E5DC] text-[#183B32] border border-[#B7CDBB] text-xs font-bold px-3 py-1.5 rounded-xl transition-all cursor-pointer shadow-2xs flex items-center gap-1 active:scale-95 min-h-[36px]"
-                    title="Jump directly to your preliminary estimate"
+                    className="shrink-0 bg-white hover:bg-[#F8F8F6] text-[#183B32] border border-[#C9DDD5] text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors cursor-pointer flex items-center gap-1 min-h-[36px] whitespace-nowrap"
+                    title="Jump directly to your estimate"
                   >
-                    <span>Preview Estimate</span>
+                    <span>Estimate</span>
                     <ArrowRight className="w-3.5 h-3.5 text-[#C66B4E]" />
                   </button>
                 </div>
               )}
 
-              <AnimatePresence mode="wait">
+              <AnimatePresence mode="wait" custom={direction}>
                 <motion.div
                   key={activeStage}
-                  variants={pageFadeVariant}
-                  initial="initial"
-                  animate="animate"
+                  custom={direction}
+                  variants={stepSlideVariant}
+                  initial="enter"
+                  animate="center"
                   exit="exit"
                   className="w-full"
                 >
@@ -355,30 +382,31 @@ export const PlannerPage: React.FC = () => {
               </div>
             </div>
 
-            {/* Docked Sticky Bottom Navigation Bar (Steps 1-4) */}
+            {/* Docked Sticky Bottom Navigation Bar (Steps 1-4 — crisp 1-row on all phones) */}
             {activeStage <= 4 && (
-              <div className="shrink-0 p-3.5 sm:p-4 bg-white/95 backdrop-blur-md border-t border-[#E5E7EB] flex items-center justify-between gap-3 z-20">
+              <div className="shrink-0 p-2.5 sm:p-4 bg-white/95 backdrop-blur-md border-t border-[#E5E7EB] flex items-center justify-between gap-2 sm:gap-3 z-20">
                 <button
                   type="button"
                   data-testid="stage-prev-btn"
                   disabled={activeStage === 1}
                   onClick={handlePrev}
-                  className="min-h-[44px] px-4 py-2.5 rounded-xl border border-[#E5E7EB] text-[#18211E] bg-white hover:bg-[#F8F8F6] text-xs font-bold transition-all disabled:opacity-30 disabled:cursor-not-allowed flex items-center gap-1.5 cursor-pointer touch-manipulation"
+                  className="min-h-[44px] px-3 sm:px-4 py-2 rounded-xl border border-[#E5E7EB] text-[#18211E] bg-white hover:bg-[#F8F8F6] text-xs font-bold transition-all disabled:opacity-30 disabled:cursor-not-allowed flex items-center gap-1.5 cursor-pointer touch-manipulation whitespace-nowrap shrink-0"
                 >
-                  <ArrowLeft className="w-4 h-4" />
+                  <ArrowLeft className="w-4 h-4 shrink-0" />
                   <span>Back</span>
                 </button>
 
-                <div className="flex items-center gap-2">
-                  <span className="hidden md:inline text-[11px] text-[#66716B]">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="hidden md:inline text-[11px] text-[#66716B] whitespace-nowrap">
                     Selections save automatically as you plan.
                   </span>
                   <button
                     type="button"
                     onClick={() => handleSetStage(5)}
-                    className="min-h-[44px] inline-flex items-center text-xs font-semibold text-[#66716B] hover:text-[#183B32] underline underline-offset-4 cursor-pointer touch-manipulation"
+                    className="min-h-[44px] inline-flex items-center text-[11px] sm:text-xs font-semibold text-[#66716B] hover:text-[#183B32] underline underline-offset-4 cursor-pointer touch-manipulation whitespace-nowrap px-1"
                   >
-                    Skip to Estimate (Step 5) →
+                    <span className="sm:hidden">Skip to Estimate →</span>
+                    <span className="hidden sm:inline">Skip to Estimate (Step 5) →</span>
                   </button>
                 </div>
 
@@ -386,14 +414,14 @@ export const PlannerPage: React.FC = () => {
                   type="button"
                   data-testid="stage-next-btn"
                   onClick={handleNext}
-                  className="min-h-[44px] px-6 py-2.5 sm:py-3 rounded-xl bg-[#183B32] hover:bg-[#245747] text-white text-xs sm:text-sm font-bold transition-all cursor-pointer shadow-xs flex items-center gap-2 active:scale-95 touch-manipulation"
+                  className="min-h-[44px] px-4 sm:px-6 py-2.5 sm:py-3 rounded-xl bg-[#183B32] hover:bg-[#245747] text-white text-xs sm:text-sm font-bold transition-all cursor-pointer shadow-xs flex items-center gap-1.5 sm:gap-2 active:scale-95 touch-manipulation whitespace-nowrap shrink-0"
                 >
                   <span>
                     {activeStage === 4
-                      ? 'View Estimate (Step 5) →'
-                      : `Next: ${STAGE_CONFIG[activeStage]?.shortLabel || 'Continue'} →`}
+                      ? 'Estimate'
+                      : `Next: ${STAGE_CONFIG[activeStage]?.shortLabel || 'Continue'}`}
                   </span>
-                  <ArrowRight className="w-3.5 h-3.5 text-[#C66B4E]" />
+                  <ArrowRight className="w-3.5 h-3.5 text-[#C66B4E] shrink-0" />
                 </button>
               </div>
             )}

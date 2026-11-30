@@ -1,7 +1,9 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { Compass, Sliders, FileText, ArrowRight } from 'lucide-react';
 import { useWizardStore } from '../../../store/useWizardStore';
+import { containerStaggerVariant, itemFadeUpVariant } from '../../../animations/variants';
 
 export const ThreeEasyStepsSection: React.FC = () => {
   const navigate = useNavigate();
@@ -37,76 +39,76 @@ export const ThreeEasyStepsSection: React.FC = () => {
   ];
 
   return (
-    <section id="how-it-works" className="py-16 lg:py-24 bg-[#F8F8F6] border-b border-[#E5E7EB] scroll-mt-16 text-[#18211E]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+    <section id="how-it-works" className="py-9 sm:py-11 lg:py-14 bg-white border-b border-[#E2E6E2] scroll-mt-16 text-[#18211E]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         
-        {/* Section Header */}
-        <div className="max-w-3xl text-left space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E8EFE9] border border-[#B7CDBB]/70 text-xs font-semibold text-[#183B32]">
-            <span className="w-2 h-2 rounded-full bg-[#C66B4E]" />
-            <span className="font-bold">HOW HUTTY WORKS</span>
-            <span>&bull;</span>
-            <span>THREE SIMPLE STEPS</span>
+        {/* Compact Horizontal Section Header */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 text-left">
+          <div className="max-w-2xl space-y-1.5">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[#2B5E50] block">
+              How it works
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#18211E] font-heading tracking-tight leading-[1.15]">
+              From plot to price in three easy steps.
+            </h2>
+            <p className="text-sm text-[#5C6964] leading-relaxed">
+              No construction knowledge needed. Every step starts with sensible defaults so you only change what matters to you.
+            </p>
           </div>
 
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#18211E] font-heading tracking-tight leading-[1.14]">
-            How Hutty works.
-          </h2>
-
-          <p className="text-sm sm:text-base text-[#66716B] leading-relaxed">
-            Plan your home and understand your real numbers in three simple steps.
-          </p>
-        </div>
-
-        {/* 3 Step Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {steps.map((s) => {
-            const Icon = s.icon;
-            return (
-              <div
-                key={s.num}
-                className="bg-white rounded-2xl border-2 border-[#E5E7EB] hover:border-[#183B32] p-6 sm:p-7 flex flex-col justify-between space-y-5 shadow-2xs hover:shadow-sm transition-all duration-150 text-left"
-              >
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between">
-                    <span className="w-9 h-9 rounded-xl bg-[#183B32] text-white font-mono font-bold text-xs flex items-center justify-center shadow-xs">
-                      {s.num}
-                    </span>
-                    <div className="w-9 h-9 rounded-xl bg-[#E8EFE9] border border-[#B7CDBB]/70 text-[#183B32] flex items-center justify-center">
-                      <Icon className="w-4 h-4" />
-                    </div>
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <h3 className="text-lg font-bold text-[#18211E] font-heading tracking-tight">
-                      {s.title}
-                    </h3>
-                    <p className="text-[#66716B] text-xs sm:text-sm leading-relaxed">
-                      {s.desc}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="pt-4 border-t border-[#E5E7EB] flex items-center justify-between text-xs">
-                  <span className="text-[#66716B] font-medium">{s.tag}</span>
-                  <span className="text-[#C66B4E] font-mono font-bold">Step {s.num}</span>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-
-        {/* Quick Link to Calculator */}
-        <div className="pt-2 text-center">
           <button
             type="button"
             onClick={handleStartReport}
-            className="inline-flex items-center gap-2 bg-[#183B32] hover:bg-[#245747] text-white text-xs sm:text-sm font-bold px-6 py-3 rounded-xl transition-all shadow-xs cursor-pointer active:scale-95"
+            className="inline-flex items-center gap-2 bg-[#183B32] hover:bg-[#1F4A3F] text-white text-xs sm:text-sm font-semibold px-5 py-2.5 rounded-xl transition-colors shadow-xs cursor-pointer min-h-[44px] shrink-0 self-start md:self-auto"
           >
             <span>Start planning my home</span>
             <ArrowRight className="w-4 h-4 text-[#C66B4E]" />
           </button>
         </div>
+
+        {/* 3 Compact Step Cards Grid */}
+        <motion.div
+          variants={containerStaggerVariant}
+          initial="hidden"
+          whileInView="show"
+          viewport={{ once: true, amount: 0.2 }}
+          className="grid grid-cols-1 md:grid-cols-3 gap-4"
+        >
+          {steps.map((s) => {
+            const Icon = s.icon;
+            return (
+              <motion.div
+                key={s.num}
+                variants={itemFadeUpVariant}
+                className="bg-[#FAF9F6] rounded-xl border border-[#E2E6E2] hover:border-[#CDD4CF] hover:bg-white hover:-translate-y-0.5 p-4 sm:p-5 flex flex-col justify-between space-y-3 transition-all duration-150 text-left"
+              >
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="inline-flex items-center gap-2">
+                      <span className="w-7 h-7 rounded-full bg-[#183B32] text-white font-bold text-xs flex items-center justify-center">
+                        {s.num}
+                      </span>
+                      <span className="text-[11px] font-semibold text-[#A5543A]">Step {s.num}</span>
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#5C6964] bg-white px-2.5 py-0.5 rounded-full border border-[#E2E6E2]">
+                      <Icon className="w-3 h-3 text-[#183B32]" />
+                      <span>{s.tag}</span>
+                    </span>
+                  </div>
+
+                  <div className="space-y-1">
+                    <h3 className="text-base font-bold text-[#18211E] font-heading tracking-tight">
+                      {s.title}
+                    </h3>
+                    <p className="text-[#5C6964] text-xs leading-relaxed">
+                      {s.desc}
+                    </p>
+                  </div>
+                </div>
+              </motion.div>
+            );
+          })}
+        </motion.div>
 
       </div>
     </section>

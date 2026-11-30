@@ -6,42 +6,6 @@ import path from 'path';
 import fs from 'fs';
 import http from 'http';
 
-// Helper plugin to ensure generated hero house render is in src/assets and public/
-function heroAssetSyncPlugin() {
-  const sync = () => {
-    const srcPath = 'C:\\Users\\Avita\\.gemini\\antigravity-ide\\brain\\4c8fdd8b-8385-4493-9368-8705cb3a117a\\hero_house_render_1792063450751.jpg';
-    const assetsDir = path.resolve(__dirname, 'src/assets');
-    const destAssets = path.resolve(assetsDir, 'hero-house-render.jpg');
-    const destPublic = path.resolve(__dirname, 'public/hero-house-render.jpg');
-    try {
-      if (!fs.existsSync(assetsDir)) {
-        fs.mkdirSync(assetsDir, { recursive: true });
-      }
-      if (fs.existsSync(srcPath)) {
-        if (!fs.existsSync(destAssets)) {
-          fs.copyFileSync(srcPath, destAssets);
-          console.log('[heroAssetSyncPlugin] Copied to src/assets/hero-house-render.jpg');
-        }
-        if (!fs.existsSync(destPublic)) {
-          fs.copyFileSync(srcPath, destPublic);
-        }
-      }
-    } catch (err: any) {
-      console.warn('[heroAssetSyncPlugin] Sync error:', err.message);
-    }
-  };
-
-  return {
-    name: 'hero-asset-sync',
-    buildStart() {
-      sync();
-    },
-    configureServer() {
-      sync();
-    }
-  };
-}
-
 // Helper plugin to mock/handle API requests in dev mode when backend port 4000 is not running
 function viteDevApiPlugin() {
   const users: Record<string, any> = {
@@ -505,6 +469,24 @@ function viteDevApiPlugin() {
           });
         }
 
+        // Local dev analytics & offline rate/config stubs when separate Express server (port 4000) is offline
+        if (pathOnly.startsWith('/api/v1/admin/analytics')) {
+          return sendJson(res, 200, { ok: true });
+        }
+        if (pathOnly === '/api/v1/admin/rates/overrides' && method === 'GET') {
+          return sendJson(res, 200, { success: true, overrides: [], data: [] });
+        }
+        if (pathOnly === '/api/v1/admin/config' && method === 'GET') {
+          return sendJson(res, 200, { success: true, config: null, data: null });
+        }
+        if (pathOnly === '/api/v1/config/active' && method === 'GET') {
+          return sendJson(res, 503, {
+            success: false,
+            offline: true,
+            message: 'Backend offline — using approved static baseline',
+          });
+        }
+
         // Default pass-through to proxy for other routes
         next();
       });
@@ -514,7 +496,7 @@ function viteDevApiPlugin() {
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [react(), tailwindcss(), heroAssetSyncPlugin(), viteDevApiPlugin()],
+  plugins: [react(), tailwindcss(), viteDevApiPlugin()],
   envPrefix: ['VITE_', 'DEVELOPMENT_'],
   resolve: {
     alias: {
@@ -543,6 +525,7 @@ export default defineConfig({
           'vendor-animation': ['framer-motion', 'gsap'],
           'vendor-icons': ['lucide-react'],
           'vendor-charts': ['recharts'],
+          'vendor-3d': ['three'],
           'vendor-pdf': ['@react-pdf/renderer'],
         },
       },

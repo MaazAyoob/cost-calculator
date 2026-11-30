@@ -1,6 +1,6 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { Box } from 'lucide-react';
+import { Box, Layers, Sun, Moon, Move } from 'lucide-react';
 import {
   QualityTier,
   HouseType,
@@ -56,6 +56,10 @@ export const Architectural3DViewer: React.FC<Architectural3DViewerProps> = ({
   houseType,
   qualityTier = 'Premium',
   rooms,
+  wallCladding,
+  doors,
+  windows,
+  painting,
   className = '',
   hideInternalControls = false,
 }) => {
@@ -65,12 +69,20 @@ export const Architectural3DViewer: React.FC<Architectural3DViewerProps> = ({
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
   const buildingGroupRef = useRef<THREE.Group | null>(null);
   const floorGroupsRef = useRef<THREE.Group[]>([]);
+  const terraceGroupRef = useRef<THREE.Group | null>(null);
   const animationFrameId = useRef<number | null>(null);
 
+  const [isNightMode, setIsNightMode] = useState(false);
+  const [isExplodedView, setIsExplodedView] = useState(false);
+  const [hasInteracted, setHasInteracted] = useState(false);
+  const isExplodedRef = useRef(isExplodedView);
+
+  useEffect(() => {
+    isExplodedRef.current = isExplodedView;
+  }, [isExplodedView]);
+
   const isAutoRotating = false;
-  const isNightMode = false;
-  const isExplodedView = false;
-  const isPaintedMode = false;
+  const isPaintedMode = true;
   const zoomLevel = 1;
 
   const isDraggingRef = useRef(false);
@@ -182,23 +194,22 @@ export const Architectural3DViewer: React.FC<Architectural3DViewerProps> = ({
     const height = container.clientHeight || 360;
 
     const scene = new THREE.Scene();
-    // Soft overcast sky background – concrete looks best against a cool grey sky
-    scene.background = new THREE.Color(isNightMode ? 0x0E1E1A : 0xD8D8D2);
+    // Warm architectural sky backdrop
+    scene.background = new THREE.Color(isNightMode ? 0x0E1E1A : 0xEAEDE8);
     scene.fog = isNightMode
       ? new THREE.Fog(0x0E1E1A, 18, 50)
-      : new THREE.Fog(0xD8D8D2, 24, 60);
+      : new THREE.Fog(0xEAEDE8, 24, 60);
     sceneRef.current = scene;
 
     const floorH = 1.55;
-    const explodedGap = isExplodedView ? 1.05 : 0;
-    const totalBuildingH = numFloors * (floorH + explodedGap);
-    const centerY = totalBuildingH / 2 + 0.2;
-    const cameraDistZ = (11.8 + (numFloors - 1) * 1.3 + (isExplodedView ? 2.5 : 0) + Math.max(0, (plotAspect - 1) * 1.8)) / zoomLevel;
-    const cameraDistY = (centerY + 3.0 + (isExplodedView ? 1.5 : 0)) / zoomLevel;
+    const baseTotalH = numFloors * floorH;
+    const baseCenterY = baseTotalH / 2 + 0.2;
+    const baseCameraZ = (11.8 + (numFloors - 1) * 1.3 + Math.max(0, (plotAspect - 1) * 1.8)) / zoomLevel;
+    const baseCameraY = (baseCenterY + 3.0) / zoomLevel;
 
     const camera = new THREE.PerspectiveCamera(36, width / height, 0.1, 140);
-    camera.position.set(0, cameraDistY, cameraDistZ);
-    camera.lookAt(0, centerY, 0);
+    camera.position.set(0, baseCameraY, baseCameraZ);
+    camera.lookAt(0, baseCenterY, 0);
     cameraRef.current = camera;
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -252,77 +263,98 @@ export const Architectural3DViewer: React.FC<Architectural3DViewerProps> = ({
     scene.add(buildingGroup);
 
     // ── Procedural textures ───────────────────────────────────────────────────
-    // Wall concrete: medium grey with visible aggregate noise
-    const wallTex  = makeConcreteTexture(128, isNightMode ? 48 : 185, isNightMode ? 56 : 183, isNightMode ? 52 : 179, isNightMode ? 28 : 38);
-    // Slab concrete: slightly darker, more aggregate
-    const slabTex  = makeConcreteTexture(128, isNightMode ? 38 : 158, isNightMode ? 44 : 156, isNightMode ? 40 : 152, 32);
-    // Ground: sandy concrete
-    const groundTex = makeConcreteTexture(256, isNightMode ? 22 : 195, isNightMode ? 32 : 192, isNightMode ? 28 : 186, 24);
-    // Rough bump data (same noise, used as roughnessMap tint)
-    const bumpTex  = makeConcreteTexture(128, 128, 128, 128, 60);
-    // Brick texture for ground-floor plinth
+    const paintName = painting?.internalPaint || '';
+    const isLuxuryPaint = paintName.includes('Royale') || qualityTier === 'Luxury';
+    const isEconomyPaint = paintName.includes('Tractor') || qualityTier === 'Essential';
+    const wallR = isNightMode ? 58 : isLuxuryPaint ? 244 : isEconomyPaint ? 222 : 237;
+    const wallG = isNightMode ? 68 : isLuxuryPaint ? 239 : isEconomyPaint ? 216 : 232;
+    const wallB = isNightMode ? 64 : isLuxuryPaint ? 228 : isEconomyPaint ? 204 : 220;
+
+    const wallTex = makeConcreteTexture(128, wallR, wallG, wallB, isNightMode ? 18 : 22);
+    const slabTex = makeConcreteTexture(128, isNightMode ? 42 : 168, isNightMode ? 48 : 164, isNightMode ? 45 : 158, 24);
+    // Warm sage garden lawn ground + sandy border
+    const groundTex = makeConcreteTexture(256, isNightMode ? 22 : 186, isNightMode ? 42 : 206, isNightMode ? 32 : 186, 20);
+    const bumpTex = makeConcreteTexture(128, 128, 128, 128, 45);
     const brickTex = makeBrickTexture(256);
-    // Weathering streak texture for below window sills
     const streakTex = makeStreakTexture(64);
 
     // ── Materials ─────────────────────────────────────────────────────────────
-    // Exposed concrete facade – the star of the show
     const facadeMat = new THREE.MeshStandardMaterial({
       map: wallTex,
       roughnessMap: bumpTex,
-      roughness: isNightMode ? 0.82 : 0.78,
+      roughness: isNightMode ? 0.72 : 0.68,
       metalness: 0.0,
     });
 
-    // ── Paint wash mode: warm plaster finish ─────────────────────────────────
-    // Replaces raw concrete with a smooth painted plaster surface
-    const plasterTex = makeConcreteTexture(128, isNightMode ? 200 : 240, isNightMode ? 195 : 234, isNightMode ? 185 : 222, isNightMode ? 12 : 10);
+    // Painted plaster finish synced to painting selection
+    const plasterTex = makeConcreteTexture(128, isNightMode ? 178 : wallR, isNightMode ? 174 : wallG, isNightMode ? 166 : wallB, isNightMode ? 10 : 8);
     const paintedFacadeMat = new THREE.MeshStandardMaterial({
       map: plasterTex,
-      roughness: isNightMode ? 0.60 : 0.50, // smoother than bare concrete
+      roughness: isNightMode ? 0.56 : isLuxuryPaint ? 0.42 : 0.52,
       metalness: 0.0,
     });
 
-    // Active wall material switches on paint mode
     const activeFacadeMat = isPaintedMode ? paintedFacadeMat : facadeMat;
 
-    // Slightly darker concrete for structural columns / fins
-    const concreteDarkTex = makeConcreteTexture(128, isNightMode ? 36 : 148, isNightMode ? 40 : 146, isNightMode ? 38 : 142, 28);
+    // Accent architectural fin & structural column contrast
+    const hasFullCladding = wallCladding?.bathroomTileHeight === 'Full Height (Ceiling)' || qualityTier === 'Luxury';
+    const concreteDarkTex = makeConcreteTexture(
+      128,
+      isNightMode ? 36 : hasFullCladding ? 132 : 44,
+      isNightMode ? 42 : hasFullCladding ? 116 : 74,
+      isNightMode ? 40 : hasFullCladding ? 98 : 66,
+      20
+    );
     const accentMat = new THREE.MeshStandardMaterial({
-      map: isPaintedMode ? makeConcreteTexture(128, isNightMode ? 185 : 225, isNightMode ? 178 : 218, isNightMode ? 168 : 205, 8) : concreteDarkTex,
-      roughness: isPaintedMode ? 0.55 : 0.85,
-      metalness: 0.0,
+      map: concreteDarkTex,
+      roughness: isLuxuryPaint ? 0.58 : 0.75,
+      metalness: 0.04,
     });
 
-    // Flat concrete slab (slightly lighter, smoother surface)
+    // Flat concrete slab
     const slabMat = new THREE.MeshStandardMaterial({
       map: slabTex,
-      roughness: isNightMode ? 0.75 : 0.70,
+      roughness: isNightMode ? 0.72 : 0.65,
       metalness: 0.0,
     });
 
     // Ground-floor plinth – exposed brick (terracotta)
     const brickMat = new THREE.MeshStandardMaterial({
       map: brickTex,
-      roughness: 0.88,
+      roughness: 0.85,
       metalness: 0.0,
     });
 
-    // Weathering / rain-streak overlay plane material
     const streakMat = new THREE.MeshStandardMaterial({
       map: streakTex,
       transparent: true,
-      opacity: isPaintedMode ? 0.12 : 0.22, // less visible on painted surfaces
+      opacity: 0.08,
       roughness: 1.0,
       metalness: 0.0,
       depthWrite: false,
     });
 
-    // Wooden/steel door – keep dark charcoal
-    const doorMat = new THREE.MeshStandardMaterial({ color: 0x3A3F48, roughness: 0.6, metalness: 0.2 });
+    // Main door finish reflects doors.mainDoor (Teak / Hardwood)
+    const mainDoorName = doors?.mainDoor || 'Premium Teak';
+    const doorColor = mainDoorName.includes('Teak') ? 0x6E3B1E : 0x4A3A31;
+    const doorMat = new THREE.MeshStandardMaterial({ color: doorColor, roughness: 0.48, metalness: 0.12 });
 
-    // Window frame – dark anodised aluminium
-    const frameMat = new THREE.MeshStandardMaterial({ color: 0x2A2E35, roughness: 0.35, metalness: 0.65 });
+    // Window frame reflects windows selection (uPVC / Aluminium / Wood)
+    const winMaterial = windows?.primaryMaterial || 'uPVC';
+    const winSub = windows?.subGrade || '';
+    const frameColor =
+      winMaterial === 'Wood'
+        ? 0x7A4928
+        : winMaterial === 'Aluminium'
+          ? 0x2D333B
+          : winSub.includes('Luxury')
+            ? 0xEAE6DD
+            : 0xD6D3CB;
+    const frameMat = new THREE.MeshStandardMaterial({
+      color: frameColor,
+      roughness: winMaterial === 'Aluminium' ? 0.35 : 0.45,
+      metalness: winMaterial === 'Aluminium' ? 0.6 : 0.1,
+    });
 
     // Glass panels
     const glassMat = new THREE.MeshPhysicalMaterial({
@@ -368,8 +400,8 @@ export const Architectural3DViewer: React.FC<Architectural3DViewerProps> = ({
     ground.receiveShadow = true;
     buildingGroup.add(ground);
 
-    // Paved Pathway – smooth poured concrete
-    const paveTex = makeConcreteTexture(128, isNightMode ? 30 : 168, isNightMode ? 36 : 165, isNightMode ? 33 : 160, 20);
+    // Paved Driveway / Court – warm sandstone finish
+    const paveTex = makeConcreteTexture(128, isNightMode ? 40 : 218, isNightMode ? 46 : 210, isNightMode ? 42 : 196, 14);
     const paveMat = new THREE.MeshStandardMaterial({ map: paveTex, roughness: 0.65, metalness: 0.0 });
     const paveW = 4.2 * Math.max(0.85, plotAspect);
     const paveD = groundD - 0.6;
@@ -378,6 +410,26 @@ export const Architectural3DViewer: React.FC<Architectural3DViewerProps> = ({
     pave.position.set(1.4, -0.065, 0);
     pave.receiveShadow = true;
     buildingGroup.add(pave);
+
+    // Optional Stylized Car Silhouette(s) when car parking selected
+    const visibleCars = Math.min(2, Math.max(0, carCount || 0));
+    for (let c = 0; c < visibleCars; c++) {
+      const carGroup = new THREE.Group();
+      const carBodyMat = new THREE.MeshStandardMaterial({
+        color: c === 0 ? 0x183B32 : 0xC66B4E,
+        roughness: 0.3,
+        metalness: 0.45,
+      });
+      const carBody = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.34, 1.85), carBodyMat);
+      carBody.position.y = 0.22;
+      carBody.castShadow = true;
+      carGroup.add(carBody);
+      const carCabin = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.25, 0.95), glassMat);
+      carCabin.position.set(0, 0.48, -0.1);
+      carGroup.add(carCabin);
+      carGroup.position.set(isStilt ? -1.1 + c * 1.4 : 2.1, isStilt ? 0.12 : 0.02, bDepth / 2 + (isStilt ? -1.0 : 1.1) - c * 2.0);
+      buildingGroup.add(carGroup);
+    }
 
     // Municipal Plot Boundary Line
     const boundaryGeo = new THREE.BufferGeometry();
@@ -417,8 +469,8 @@ export const Architectural3DViewer: React.FC<Architectural3DViewerProps> = ({
     // ── Floor by Floor Construction ───────────────────────────────────────────
     for (let f = 0; f < numFloors; f++) {
       const floorGroup = new THREE.Group();
-      const yBase = f * (floorH + explodedGap);
-      floorGroup.position.y = yBase;
+      const initGap = isExplodedRef.current ? 1.05 : 0;
+      floorGroup.position.y = f * (floorH + initGap);
 
       // Concrete Slab – exposed soffit visible in exploded view
       const slabGeo = new THREE.BoxGeometry(bWidth + 0.35, 0.12, bDepth + 0.35);
@@ -545,8 +597,9 @@ export const Architectural3DViewer: React.FC<Architectural3DViewerProps> = ({
 
     // ── Terrace Level Roof ────────────────────────────────────────────────────
     const terraceGroup = new THREE.Group();
-    const terraceY = numFloors * (floorH + explodedGap);
-    terraceGroup.position.y = terraceY;
+    const initGap = isExplodedRef.current ? 1.05 : 0;
+    terraceGroup.position.y = numFloors * (floorH + initGap);
+    terraceGroupRef.current = terraceGroup;
 
     const roof = new THREE.Mesh(new THREE.BoxGeometry(bWidth + 0.4, 0.14, bDepth + 0.4), slabMat);
     roof.position.set(0, 0.07, 0);
@@ -579,17 +632,45 @@ export const Architectural3DViewer: React.FC<Architectural3DViewerProps> = ({
 
     buildingGroup.add(terraceGroup);
 
-    camera.lookAt(0, centerY, 0);
+    camera.lookAt(0, baseCenterY, 0);
+    // Subtle architectural entrance yaw settle when scene builds
+    const targetInitialYaw = rotationRef.current.y;
     buildingGroup.rotation.x = rotationRef.current.x;
-    buildingGroup.rotation.y = rotationRef.current.y;
+    buildingGroup.rotation.y = targetInitialYaw - 0.12;
+    let currentYaw = buildingGroup.rotation.y;
+    let currentLookY = baseCenterY;
 
     const animate = () => {
       animationFrameId.current = requestAnimationFrame(animate);
+      const gapTarget = isExplodedRef.current ? 1.05 : 0;
+      const lerpFactor = 0.14;
+
+      // Smooth floor & terrace explosion interpolation
+      floorGroupsRef.current.forEach((fg, idx) => {
+        const targetY = idx * (floorH + gapTarget);
+        fg.position.y += (targetY - fg.position.y) * lerpFactor;
+      });
+      if (terraceGroupRef.current) {
+        const targetTerraceY = numFloors * (floorH + gapTarget);
+        terraceGroupRef.current.position.y += (targetTerraceY - terraceGroupRef.current.position.y) * lerpFactor;
+      }
+
+      // Smooth camera zoom & lookAt tracking during explode transition
+      const totalH = numFloors * (floorH + gapTarget);
+      const targetCenterY = totalH / 2 + 0.2;
+      const targetCamZ = (11.8 + (numFloors - 1) * 1.3 + (isExplodedRef.current ? 2.6 : 0) + Math.max(0, (plotAspect - 1) * 1.8)) / zoomLevel;
+      const targetCamY = (targetCenterY + 3.0 + (isExplodedRef.current ? 1.4 : 0)) / zoomLevel;
+      camera.position.z += (targetCamZ - camera.position.z) * lerpFactor;
+      camera.position.y += (targetCamY - camera.position.y) * lerpFactor;
+      currentLookY += (targetCenterY - currentLookY) * lerpFactor;
+      camera.lookAt(0, currentLookY, 0);
+
       if (buildingGroupRef.current) {
         if (isAutoRotating && !isDraggingRef.current) {
           rotationRef.current.y += 0.005;
         }
-        buildingGroupRef.current.rotation.y = rotationRef.current.y;
+        currentYaw += (rotationRef.current.y - currentYaw) * 0.2;
+        buildingGroupRef.current.rotation.y = currentYaw;
         buildingGroupRef.current.rotation.x = rotationRef.current.x;
       }
       renderer.render(scene, camera);
@@ -622,20 +703,26 @@ export const Architectural3DViewer: React.FC<Architectural3DViewerProps> = ({
     numFloors,
     isStilt,
     carCount,
+    evCharging,
     hasLift,
     balconyCount,
     plotLength,
     plotWidth,
     qualityTier,
+    wallCladding?.bathroomTileHeight,
+    doors?.mainDoor,
+    windows?.primaryMaterial,
+    windows?.subGrade,
+    painting?.internalPaint,
     city,
     isAutoRotating,
     isNightMode,
-    isExplodedView,
     isPaintedMode,
     zoomLevel,
   ]);
 
   const handleMouseDown = (e: React.MouseEvent) => {
+    setHasInteracted(true);
     isDraggingRef.current = true;
     previousMousePositionRef.current = { x: e.clientX, y: e.clientY };
   };
@@ -655,6 +742,7 @@ export const Architectural3DViewer: React.FC<Architectural3DViewerProps> = ({
 
   const handleTouchStart = (e: React.TouchEvent) => {
     if (e.touches.length === 1) {
+      setHasInteracted(true);
       isDraggingRef.current = true;
       previousMousePositionRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
     }
@@ -701,6 +789,45 @@ export const Architectural3DViewer: React.FC<Architectural3DViewerProps> = ({
           {floors === 1 ? 'Ground' : `G+${(floors || 2) - 1}`}
         </span>
       </div>
+
+      {/* Subtle Bottom Controls & Drag Hint */}
+      {!hideInternalControls && (
+        <div className="absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2 pointer-events-none">
+          <div className="flex items-center gap-1.5 pointer-events-auto">
+            <button
+              type="button"
+              onClick={() => setIsExplodedView((v) => !v)}
+              className={`px-2 py-1 rounded-lg text-[10px] font-semibold flex items-center gap-1 backdrop-blur-md border transition-colors cursor-pointer ${
+                isExplodedView
+                  ? 'bg-[#C66B4E] text-white border-[#C66B4E]'
+                  : 'bg-[#183B32]/85 text-white/90 border-white/15 hover:bg-[#183B32]'
+              }`}
+            >
+              <Layers className="w-3 h-3" />
+              <span>{isExplodedView ? 'Stacked' : 'Explode'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsNightMode((v) => !v)}
+              className={`px-2 py-1 rounded-lg text-[10px] font-semibold flex items-center gap-1 backdrop-blur-md border transition-colors cursor-pointer ${
+                isNightMode
+                  ? 'bg-[#C5A46D] text-[#18211E] border-[#C5A46D]'
+                  : 'bg-[#183B32]/85 text-white/90 border-white/15 hover:bg-[#183B32]'
+              }`}
+            >
+              {isNightMode ? <Sun className="w-3 h-3" /> : <Moon className="w-3 h-3" />}
+              <span>{isNightMode ? 'Day' : 'Dusk'}</span>
+            </button>
+          </div>
+
+          {!hasInteracted && (
+            <span className="inline-flex items-center gap-1 bg-black/50 backdrop-blur-xs text-white/90 px-2 py-0.5 rounded-md text-[10px] font-medium">
+              <Move className="w-2.5 h-2.5" />
+              <span>Drag to rotate</span>
+            </span>
+          )}
+        </div>
+      )}
     </div>
   );
 };

@@ -1,27 +1,33 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://costcalculator.app/</loc>
-    <lastmod>2026-07-26</lastmod>
+    <loc>https://hutty.in/</loc>
+    <lastmod>2026-12-01</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://costcalculator.app/planner</loc>
-    <lastmod>2026-07-26</lastmod>
+    <loc>https://hutty.in/calculator</loc>
+    <lastmod>2026-12-01</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://costcalculator.app/dashboard</loc>
-    <lastmod>2026-07-26</lastmod>
-    <changefreq>daily</changefreq>
+    <loc>https://hutty.in/how-it-works</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://costcalculator.app/report</loc>
-    <lastmod>2026-07-26</lastmod>
+    <loc>https://hutty.in/pricing</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://hutty.in/consult</loc>
+    <lastmod>2026-12-01</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.8</priority>
   </url>
 </urlset>

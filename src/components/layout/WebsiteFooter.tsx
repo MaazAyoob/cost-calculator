@@ -1,15 +1,11 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 import { useWizardStore } from '../../store/useWizardStore';
 import { HuttyLogo } from '../brand/HuttyLogo';
-import { QuoteReviewModal } from '../modals/QuoteReviewModal';
-import { BuildTrackingModal } from '../modals/BuildTrackingModal';
 
 export const WebsiteFooter: React.FC = () => {
   const navigate = useNavigate();
-  const [showQuoteModal, setShowQuoteModal] = useState(false);
-  const [showTrackModal, setShowTrackModal] = useState(false);
 
   const handleStartEstimate = () => {
     useWizardStore.getState().startNewProject();
@@ -18,22 +14,22 @@ export const WebsiteFooter: React.FC = () => {
 
   return (
     <>
-      <footer className="bg-[#183B32] text-white border-t border-[#245747] select-none">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-          <div className="grid grid-cols-1 md:grid-cols-5 gap-10 lg:gap-12">
+      <footer className="bg-[#183B32] text-white border-t border-[#245747]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-6 sm:gap-8 lg:gap-12">
             
             {/* Brand Col */}
-            <div className="md:col-span-2 space-y-4">
-              <div
+            <div className="col-span-2 md:col-span-2 space-y-3 sm:space-y-4">
+              <button
+                type="button"
                 onClick={() => navigate('/')}
-                className="cursor-pointer inline-block"
-                role="link"
+                className="cursor-pointer inline-block text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white rounded-xl"
                 aria-label="Hutty — Home"
               >
                 <div className="inline-block bg-white rounded-xl px-3 py-2 border border-[#E5E7EB]">
                   <HuttyLogo variant="full" width={140} />
                 </div>
-              </div>
+              </button>
               <p className="text-sm text-[#B7CDBB] max-w-sm font-normal leading-relaxed">
                 Build your home with clarity. Architectural planning, materials needed, and itemized construction cost intelligence before you build.
               </p>
@@ -187,16 +183,6 @@ export const WebsiteFooter: React.FC = () => {
           </div>
         </div>
       </footer>
-
-      {/* Modals */}
-      <QuoteReviewModal
-        isOpen={showQuoteModal}
-        onClose={() => setShowQuoteModal(false)}
-      />
-      <BuildTrackingModal
-        isOpen={showTrackModal}
-        onClose={() => setShowTrackModal(false)}
-      />
     </>
   );
 };

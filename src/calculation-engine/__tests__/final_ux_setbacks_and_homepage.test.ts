@@ -331,7 +331,6 @@ describe('Hutty 3.2 — Final UX Improvement: Central Setback Rules Engine', () 
       expect(content).toContain('Start planning your home today.');
       expect(content).toContain('Enter your plot details and get a clear idea of your home construction cost.');
       expect(content).toContain('Start planning my home');
-      expect(content).toContain('Download sample report');
     });
 
     it('verifies Step 1 Plot setback display has compact summary and collapsible details', () => {

@@ -5,6 +5,7 @@ import { EngineInput } from '../types';
 import { DetailedReportPdfDocument } from '../../features/report/DetailedReportPdfDocument';
 import { pdf } from '@react-pdf/renderer';
 import fs from 'fs';
+import os from 'os';
 import path from 'path';
 
 async function streamToBuffer(stream: any): Promise<Buffer> {
@@ -18,7 +19,7 @@ async function streamToBuffer(stream: any): Promise<Buffer> {
 }
 
 describe('HUTTY 3.2 — PHASE 04.1: GENERATE PRODUCTION PDF SAMPLES', () => {
-  const scratchDir = 'C:/Users/Avita/.gemini/antigravity/brain/b7c6ab9b-a7fa-48d0-806c-0fccc27c98b4/scratch';
+  const scratchDir = path.join(os.tmpdir(), 'hutty-phase04-1-samples');
 
   // ── Project A: Small House (20x30 plot, 1 floor, Standard quality) ──
   const projectA: EngineInput = {

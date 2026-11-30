@@ -3,7 +3,6 @@ import { Outlet, useLocation } from 'react-router-dom';
 import { WebsiteHeader } from './WebsiteHeader';
 import { WebsiteFooter } from './WebsiteFooter';
 import { ToastContainer } from '../ui/Toast';
-import { rateService } from '../../calculation-engine/data/rateService';
 
 import { motion } from 'framer-motion';
 
@@ -11,16 +10,18 @@ export const AppLayout: React.FC = () => {
   const location = useLocation();
 
   useEffect(() => {
-    // Sync active rate overrides and configuration from backend on initial mount
-    rateService.syncWithServer();
-
-    // Re-sync whenever the window regains focus (e.g. after changing price in an Admin tab)
-    const handleFocus = () => {
-      rateService.syncWithServer();
+    const syncRates = () => {
+      import('../../calculation-engine/data/rateService')
+        .then(({ rateService }) => rateService.syncWithServer())
+        .catch(() => {});
     };
 
-    window.addEventListener('focus', handleFocus);
-    return () => window.removeEventListener('focus', handleFocus);
+    // Sync active rate overrides and configuration from backend after initial mount
+    syncRates();
+
+    // Re-sync whenever the window regains focus (e.g. after changing price in an Admin tab)
+    window.addEventListener('focus', syncRates);
+    return () => window.removeEventListener('focus', syncRates);
   }, []);
 
   const isCalculatorRoute = location.pathname === '/calculator' || location.pathname === '/planner' || location.pathname === '/plan';
@@ -28,7 +29,7 @@ export const AppLayout: React.FC = () => {
   // Calculator wizard manages its own minimalist top bar & sticky bottom bar
   if (isCalculatorRoute) {
     return (
-      <div className="h-screen max-h-screen overflow-hidden bg-[#F8F8F6] flex flex-col font-sans antialiased text-[#18211E]">
+      <div className="h-[100dvh] max-h-[100dvh] overflow-hidden bg-[#F8F8F6] flex flex-col font-sans antialiased text-[#18211E]">
         <main className="flex-1 min-h-0 w-full min-w-0 flex flex-col overflow-hidden">
           <Outlet />
         </main>

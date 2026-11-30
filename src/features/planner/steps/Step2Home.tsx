@@ -108,22 +108,21 @@ export const Step2Home: React.FC = () => {
   return (
     <div className="space-y-6 text-left">
       {/* Step Header */}
-      <div className="space-y-1.5 border-b border-[#E5E7EB] pb-4">
-        <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#FDF0EB] border border-[#E8C5B8] text-[11px] font-bold text-[#C66B4E]">
-          <Home className="w-3.5 h-3.5 text-[#C66B4E]" />
-          <span>STEP 02 OF 05 &bull; HOME &amp; ROOMS</span>
-        </div>
+      <div className="space-y-1.5 border-b border-[#E2E6E2] pb-4">
+        <span className="text-xs font-semibold text-[#2B5E50] block">
+          Step 2 of 5 &bull; Floors &amp; rooms
+        </span>
         <h2 className="text-2xl sm:text-3xl font-extrabold font-heading text-[#18211E] tracking-tight">
           Choose your home layout.
         </h2>
-        <p className="text-xs sm:text-sm text-[#66716B] leading-relaxed">
-          Select your number of floors, type of home, and rooms. You can also add parking and extra spaces.
+        <p className="text-xs sm:text-sm text-[#5C6964] leading-relaxed">
+          Pick how many floors, home style, and rooms you want. You can also include parking or extra spaces.
         </p>
       </div>
 
       {/* 1. Number of Floors */}
       <div className="space-y-2.5">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <label className="text-xs font-bold text-[#18211E] uppercase font-mono tracking-wider flex items-center gap-1.5">
             <Layers className="w-3.5 h-3.5 text-[#C66B4E]" />
             <span>1. Number of Floors</span>
@@ -141,19 +140,39 @@ export const Step2Home: React.FC = () => {
                 key={f.count}
                 type="button"
                 onClick={() => handleSelectFloors(f.count)}
-                className={`p-3 rounded-xl border-2 text-center transition-all cursor-pointer select-none ${
+                className={`p-3 rounded-xl border-2 text-center transition-all cursor-pointer select-none active:scale-[0.985] ${
                   isSelected
                     ? 'border-[#183B32] bg-[#183B32] text-white shadow-xs'
                     : 'border-[#E5E7EB] bg-white hover:bg-[#F8F8F6] text-[#18211E]'
                 }`}
               >
-                <div className="flex items-center justify-center gap-1.5">
-                  <span className={`text-xs sm:text-sm font-bold font-mono ${isSelected ? 'text-white' : 'text-[#18211E]'}`}>
-                    {f.label}
-                  </span>
-                  {f.popular && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#C66B4E]" />
-                  )}
+                <div className="flex flex-col items-center">
+                  {/* Minimal Architectural Elevation Stack Silhouette */}
+                  <div className="h-8 flex flex-col justify-end items-center gap-0.5 mb-2" aria-hidden="true">
+                    <span
+                      className={`w-7 h-0.5 rounded-full ${
+                        isSelected ? 'bg-[#C66B4E]' : 'bg-[#C66B4E]/75'
+                      }`}
+                    />
+                    {Array.from({ length: f.count }).map((_, idx) => (
+                      <span
+                        key={idx}
+                        className={`w-8 h-1 rounded-xs border ${
+                          isSelected
+                            ? 'bg-white/25 border-white/50'
+                            : 'bg-[#E8EFE9] border-[#B7CDBB]'
+                        }`}
+                      />
+                    ))}
+                  </div>
+                  <div className="flex items-center justify-center gap-1.5">
+                    <span className={`text-xs sm:text-sm font-bold font-mono ${isSelected ? 'text-white' : 'text-[#18211E]'}`}>
+                      {f.label}
+                    </span>
+                    {f.popular && (
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#C66B4E]" />
+                    )}
+                  </div>
                 </div>
                 <span className={`block text-[10px] mt-0.5 ${isSelected ? 'text-white/80' : 'text-[#66716B]'}`}>
                   {f.desc}
@@ -179,12 +198,47 @@ export const Step2Home: React.FC = () => {
                 key={ht.id}
                 type="button"
                 onClick={() => handleSelectHouseType(ht.id)}
-                className={`p-3.5 rounded-xl border-2 text-left transition-all cursor-pointer select-none ${
+                className={`p-3.5 rounded-xl border-2 text-left transition-all cursor-pointer select-none active:scale-[0.985] ${
                   isSelected
                     ? 'border-[#183B32] bg-[#E8EFE9] shadow-2xs'
                     : 'border-[#E5E7EB] bg-white hover:bg-[#F8F8F6]'
                 }`}
               >
+                {/* Compact Architectural Silhouette Header */}
+                <div className="mb-2.5 h-11 rounded-lg bg-[#FAF7F0] border border-[#E6EAE7] flex items-center justify-center overflow-hidden px-3">
+                  {ht.id === 'Duplex' && (
+                    <svg viewBox="0 0 120 40" className="h-9 w-auto" fill="none" aria-hidden="true">
+                      <rect x="26" y="18" width="68" height="18" rx="1.5" fill="#183B32" fillOpacity="0.12" stroke="#183B32" strokeWidth="1.5" />
+                      <rect x="36" y="7" width="48" height="11" rx="1" fill="#245747" fillOpacity="0.2" stroke="#183B32" strokeWidth="1.5" />
+                      <line x1="22" y1="36" x2="98" y2="36" stroke="#C66B4E" strokeWidth="2" />
+                      <rect x="55" y="24" width="10" height="12" fill="#C66B4E" />
+                      <rect x="42" y="10" width="10" height="5" fill="#FFFFFF" stroke="#183B32" strokeWidth="1" />
+                    </svg>
+                  )}
+                  {ht.id === 'Triplex' && (
+                    <svg viewBox="0 0 120 40" className="h-9 w-auto" fill="none" aria-hidden="true">
+                      <rect x="18" y="23" width="84" height="13" rx="1.5" fill="#183B32" fillOpacity="0.12" stroke="#183B32" strokeWidth="1.5" />
+                      <rect x="28" y="13" width="64" height="10" rx="1" fill="#245747" fillOpacity="0.18" stroke="#183B32" strokeWidth="1.5" />
+                      <rect x="40" y="4" width="38" height="9" rx="1" fill="#183B32" fillOpacity="0.24" stroke="#183B32" strokeWidth="1.5" />
+                      <line x1="14" y1="36" x2="106" y2="36" stroke="#C66B4E" strokeWidth="2" />
+                      <line x1="78" y1="8" x2="90" y2="8" stroke="#C66B4E" strokeWidth="1.8" />
+                    </svg>
+                  )}
+                  {ht.id === 'Rental Units' && (
+                    <svg viewBox="0 0 120 40" className="h-9 w-auto" fill="none" aria-hidden="true">
+                      <rect x="30" y="4" width="60" height="32" rx="1.5" fill="#183B32" fillOpacity="0.12" stroke="#183B32" strokeWidth="1.5" />
+                      <line x1="30" y1="15" x2="90" y2="15" stroke="#183B32" strokeWidth="1" strokeDasharray="3 2" />
+                      <line x1="30" y1="25" x2="90" y2="25" stroke="#183B32" strokeWidth="1" strokeDasharray="3 2" />
+                      <rect x="38" y="7" width="8" height="5" fill="#FFFFFF" stroke="#183B32" strokeWidth="1" />
+                      <rect x="56" y="7" width="8" height="5" fill="#C66B4E" fillOpacity="0.85" />
+                      <rect x="38" y="17" width="8" height="5" fill="#FFFFFF" stroke="#183B32" strokeWidth="1" />
+                      <rect x="56" y="17" width="8" height="5" fill="#FFFFFF" stroke="#183B32" strokeWidth="1" />
+                      <rect x="74" y="27" width="7" height="9" fill="#C66B4E" />
+                      <line x1="22" y1="36" x2="98" y2="36" stroke="#C66B4E" strokeWidth="2" />
+                    </svg>
+                  )}
+                </div>
+
                 <div className="flex items-center justify-between mb-1">
                   <div className="flex items-center gap-2">
                     <Icon className={`w-4 h-4 ${isSelected ? 'text-[#183B32]' : 'text-[#66716B]'}`} />

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { motion } from 'framer-motion';
 import { SetbackEvaluationResult } from '../../calculation-engine/data/setbackRules';
 
 export interface PlotSetbackDiagramProps {
@@ -51,17 +52,19 @@ export const PlotSetbackDiagram: React.FC<PlotSetbackDiagramProps> = ({
     return null;
   }
 
-  // Diagram dimensions & coordinate space with generous margins
-  const SVG_WIDTH = 460;
-  const SVG_HEIGHT = compact ? 290 : 340;
-  const PADDING_X = 75;
-  const PADDING_Y = compact ? 42 : 52;
-  const PLOT_BOX_WIDTH = SVG_WIDTH - PADDING_X * 2;
-  const PLOT_BOX_HEIGHT = SVG_HEIGHT - PADDING_Y * 2 - 25; // Leave 25px for bottom road
+  // Diagram dimensions & coordinate space with generous horizontal & vertical zones
+  const SVG_WIDTH = 580;
+  const SVG_HEIGHT = compact ? 320 : 355;
+  const PADDING_LEFT = 180;  // Reserves x=44 for Plot Depth spine + x=54..168 for Left Setback label
+  const PADDING_RIGHT = 154; // Reserves x=plotX+rectW+14..575 for Right Setback label
+  const PADDING_TOP = compact ? 54 : 58;    // Reserves space for Plot Width + Rear Setback above plot
+  const PADDING_BOTTOM = compact ? 62 : 66; // Reserves space for Front Setback + Road bar below plot
+  const PLOT_BOX_WIDTH = SVG_WIDTH - PADDING_LEFT - PADDING_RIGHT; // 246
+  const PLOT_BOX_HEIGHT = SVG_HEIGHT - PADDING_TOP - PADDING_BOTTOM;
 
-  // Compute scale to preserve plot aspect ratio without exceeding the box
+  // Compute scale to preserve plot aspect ratio without crowding inner or outer labels
   const aspect = plotWidth / (plotLength || 1);
-  const clampedAspect = Math.max(0.42, Math.min(2.35, aspect));
+  const clampedAspect = Math.max(0.58, Math.min(2.0, aspect));
 
   let rectW = PLOT_BOX_WIDTH;
   let rectH = rectW / clampedAspect;
@@ -71,8 +74,8 @@ export const PlotSetbackDiagram: React.FC<PlotSetbackDiagramProps> = ({
     rectW = rectH * clampedAspect;
   }
 
-  const plotX = PADDING_X + (PLOT_BOX_WIDTH - rectW) / 2;
-  const plotY = PADDING_Y + (PLOT_BOX_HEIGHT - rectH) / 2;
+  const plotX = PADDING_LEFT + (PLOT_BOX_WIDTH - rectW) / 2;
+  const plotY = PADDING_TOP + (PLOT_BOX_HEIGHT - rectH) / 2;
 
   // Scale setbacks to the SVG coordinate box
   const scaleX = rectW / (plotWidth || 1);
@@ -99,13 +102,15 @@ export const PlotSetbackDiagram: React.FC<PlotSetbackDiagramProps> = ({
   const buildableW = Math.max(0, rectW - (leftSbPx + rightSbPx));
   const buildableH = Math.max(0, rectH - (frontSbPx + rearSbPx));
   const groundCoveragePct = plotAreaSqFt > 0 ? Math.round((buildableFootprintSqFt / plotAreaSqFt) * 100) : 75;
+  const isNarrowBuildable = buildableW < 130;
+  const depthSpineX = 44;
 
   return (
-    <div className={`w-full bg-white rounded-2xl border-2 border-[#183B32]/20 ${compact ? 'p-3 sm:p-3.5' : 'p-4 sm:p-5'} flex flex-col items-center select-none shadow-2xs ${className}`}>
+    <div className={`w-full bg-white rounded-2xl border-2 border-[#183B32]/20 ${compact ? 'p-2.5 sm:p-4' : 'p-3 sm:p-5'} flex flex-col items-center shadow-2xs overflow-hidden ${className}`}>
       {/* Diagram Subtitle / Legend Bar */}
       <div className={`w-full flex flex-wrap items-center justify-between gap-2 ${compact ? 'pb-2 mb-1.5' : 'pb-3 mb-2'} border-b border-[#E5E7EB] text-xs`}>
         <div className="flex items-center gap-2">
-          <span className="w-2.5 h-2.5 rounded-full bg-[#183B32]" />
+          <span className="w-2.5 h-2.5 rounded-full bg-[#183B32] shrink-0" />
           <span className="font-bold text-[#183B32]">Top View: Plot &amp; Required Open Spaces</span>
         </div>
 
@@ -124,7 +129,7 @@ export const PlotSetbackDiagram: React.FC<PlotSetbackDiagramProps> = ({
 
       {/* Interactive side selector for one-side setback rules */}
       {sideCondition === 'one_side' && (
-        <div className={`w-full ${compact ? 'mb-2 py-1 px-2.5' : 'mb-3 py-1.5 px-3'} flex items-center justify-between bg-[#FAF4E8] rounded-xl border border-[#EADBBD] text-xs`}>
+        <div className={`w-full ${compact ? 'mb-2 py-1.5 px-2.5' : 'mb-3 py-1.5 px-3'} flex flex-wrap items-center justify-between gap-2 bg-[#FAF4E8] rounded-xl border border-[#EADBBD] text-xs`}>
           <span className="text-[11px] text-[#183B32] font-medium">
             Required clearance — either side:
           </span>
@@ -132,7 +137,7 @@ export const PlotSetbackDiagram: React.FC<PlotSetbackDiagramProps> = ({
             <button
               type="button"
               onClick={() => handleSideClick('left')}
-              className={`px-2.5 py-0.5 rounded-md text-[10px] font-bold cursor-pointer transition-all ${
+              className={`px-2.5 py-1 sm:py-0.5 rounded-md text-[10px] font-bold cursor-pointer transition-all whitespace-nowrap ${
                 activeSideChoice === 'left'
                   ? 'bg-[#183B32] text-white shadow-2xs'
                   : 'bg-white text-[#183B32] hover:bg-[#F8F8F6] border border-[#CBD5CB]'
@@ -143,7 +148,7 @@ export const PlotSetbackDiagram: React.FC<PlotSetbackDiagramProps> = ({
             <button
               type="button"
               onClick={() => handleSideClick('right')}
-              className={`px-2.5 py-0.5 rounded-md text-[10px] font-bold cursor-pointer transition-all ${
+              className={`px-2.5 py-1 sm:py-0.5 rounded-md text-[10px] font-bold cursor-pointer transition-all whitespace-nowrap ${
                 activeSideChoice === 'right'
                   ? 'bg-[#183B32] text-white shadow-2xs'
                   : 'bg-white text-[#183B32] hover:bg-[#F8F8F6] border border-[#CBD5CB]'
@@ -155,8 +160,8 @@ export const PlotSetbackDiagram: React.FC<PlotSetbackDiagramProps> = ({
         </div>
       )}
 
-      {/* SVG Diagram Canvas */}
-      <div className={`w-full ${compact ? 'max-w-md' : 'max-w-lg'} mx-auto ${compact ? 'aspect-[460/290]' : 'aspect-[460/340]'} relative`}>
+      {/* SVG Diagram Canvas (Uses full card width cleanly on phones and desktops) */}
+      <div className={`w-full ${compact ? 'max-w-none sm:max-w-xl aspect-[580/320]' : 'max-w-none sm:max-w-2xl aspect-[580/355]'} mx-auto relative`}>
         <svg
           viewBox={`0 0 ${SVG_WIDTH} ${SVG_HEIGHT}`}
           className="w-full h-full overflow-visible font-sans"
@@ -168,13 +173,13 @@ export const PlotSetbackDiagram: React.FC<PlotSetbackDiagramProps> = ({
             </pattern>
           </defs>
 
-          {/* 1. Road Bar at Bottom (Front of plot) */}
+          {/* 1. Road Bar at Bottom (Front of plot — well clear of Front Setback label) */}
           <g>
             <rect
-              x={plotX - 35}
-              y={plotY + rectH + 16}
-              width={rectW + 70}
-              height="22"
+              x={plotX - 42}
+              y={plotY + rectH + 25}
+              width={rectW + 84}
+              height="24"
               rx="3"
               fill="#263238"
               stroke="#1E292E"
@@ -182,17 +187,17 @@ export const PlotSetbackDiagram: React.FC<PlotSetbackDiagramProps> = ({
             />
             {/* Road center dashed line */}
             <line
-              x1={plotX - 30}
-              y1={plotY + rectH + 27}
-              x2={plotX + rectW + 30}
-              y2={plotY + rectH + 27}
+              x1={plotX - 35}
+              y1={plotY + rectH + 37}
+              x2={plotX + rectW + 35}
+              y2={plotY + rectH + 37}
               stroke="#EA580C"
               strokeWidth="1.2"
               strokeDasharray="6 4"
             />
             <text
               x={plotX + rectW / 2}
-              y={plotY + rectH + 31}
+              y={plotY + rectH + 40}
               textAnchor="middle"
               className="text-[8.5px] font-mono font-bold fill-white uppercase tracking-wider"
             >
@@ -224,162 +229,232 @@ export const PlotSetbackDiagram: React.FC<PlotSetbackDiagramProps> = ({
           {/* 3. Inner Buildable Area */}
           {buildableW > 0 && buildableH > 0 && (
             <g>
-              <rect
-                x={buildableX}
-                y={buildableY}
-                width={buildableW}
-                height={buildableH}
+              <motion.rect
+                initial={false}
+                animate={{ x: buildableX, y: buildableY, width: buildableW, height: buildableH }}
+                transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
                 rx="2"
                 fill="#FFFFFF"
                 stroke="#1B3D34"
                 strokeWidth="2"
               />
-              <rect
-                x={buildableX + 2}
-                y={buildableY + 2}
-                width={Math.max(0, buildableW - 4)}
-                height={Math.max(0, buildableH - 4)}
+              <motion.rect
+                initial={false}
+                animate={{
+                  x: buildableX + 2,
+                  y: buildableY + 2,
+                  width: Math.max(0, buildableW - 4),
+                  height: Math.max(0, buildableH - 4),
+                }}
+                transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
                 fill="#EAF2EE"
               />
 
-              {/* Buildable dimensions & label inside */}
-              <text
-                x={buildableX + buildableW / 2}
-                y={buildableY + buildableH / 2 - 12}
+              {/* Buildable dimensions & label inside (smoothly tracks left/right shift) */}
+              <motion.text
+                initial={false}
+                animate={{ x: buildableX + buildableW / 2, y: buildableY + buildableH / 2 - 15 }}
+                transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
                 textAnchor="middle"
-                className="text-[10.5px] font-extrabold fill-[#183B32] font-heading"
+                style={{ fontSize: isNarrowBuildable ? 8.2 : 9.8 }}
+                className="font-extrabold fill-[#183B32] font-heading"
               >
                 BUILDABLE AREA
-              </text>
-              <text
-                x={buildableX + buildableW / 2}
-                y={buildableY + buildableH / 2 + 2}
+              </motion.text>
+              <motion.text
+                initial={false}
+                animate={{ x: buildableX + buildableW / 2, y: buildableY + buildableH / 2 - 1 }}
+                transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
                 textAnchor="middle"
-                className="text-[10px] font-mono font-bold fill-[#C2410C]"
+                style={{ fontSize: isNarrowBuildable ? 7.8 : 9.2 }}
+                className="font-mono font-bold fill-[#C2410C]"
               >
                 {buildableWidthFt.toFixed(2)} ft × {buildableDepthFt.toFixed(2)} ft
-              </text>
-              <text
-                x={buildableX + buildableW / 2}
-                y={buildableY + buildableH / 2 + 15}
+              </motion.text>
+              <motion.text
+                initial={false}
+                animate={{ x: buildableX + buildableW / 2, y: buildableY + buildableH / 2 + 12 }}
+                transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
                 textAnchor="middle"
-                className="text-[9px] font-mono font-bold fill-[#183B32]"
+                style={{ fontSize: isNarrowBuildable ? 7.8 : 9 }}
+                className="font-mono font-bold fill-[#183B32]"
               >
-                ~{buildableFootprintSqFt.toLocaleString()} sq.ft ({groundCoveragePct}% Coverage)
-              </text>
+                ~{buildableFootprintSqFt.toLocaleString()} sq.ft
+              </motion.text>
+              <motion.text
+                initial={false}
+                animate={{ x: buildableX + buildableW / 2, y: buildableY + buildableH / 2 + 23 }}
+                transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+                textAnchor="middle"
+                style={{ fontSize: isNarrowBuildable ? 6.8 : 7.8 }}
+                className="font-mono fill-[#4A5550]"
+              >
+                ({groundCoveragePct}% Coverage)
+              </motion.text>
             </g>
           )}
 
-          {/* 4. Architectural Dimension Lines & Spines (Placed OUTSIDE to prevent crowding) */}
-          {/* Top: REAR SETBACK & PLOT WIDTH */}
+          {/* 4. Architectural Dimension Lines & Exterior Callouts (All placed outside strips — zero overlaps) */}
+          {/* Top Row 1: PLOT WIDTH */}
+          <text
+            x={plotX + rectW / 2}
+            y={plotY - 36}
+            textAnchor="middle"
+            className="text-[9.5px] font-mono font-bold fill-[#183B32]"
+          >
+            PLOT WIDTH: {plotWidth}&apos; 0&quot;
+          </text>
           <line
             x1={plotX}
-            y1={plotY - 6}
+            y1={plotY - 27}
             x2={plotX + rectW}
-            y2={plotY - 6}
+            y2={plotY - 27}
             stroke="#1B3D34"
-            strokeWidth="0.8"
+            strokeWidth="0.9"
           />
-          <line x1={plotX} y1={plotY - 9} x2={plotX} y2={plotY - 3} stroke="#1B3D34" strokeWidth="0.8" />
-          <line x1={plotX + rectW} y1={plotY - 9} x2={plotX + rectW} y2={plotY - 3} stroke="#1B3D34" strokeWidth="0.8" />
+          <line x1={plotX} y1={plotY - 30} x2={plotX} y2={plotY - 24} stroke="#1B3D34" strokeWidth="0.9" />
+          <line x1={plotX + rectW} y1={plotY - 30} x2={plotX + rectW} y2={plotY - 24} stroke="#1B3D34" strokeWidth="0.9" />
+
+          {/* Top Row 2: Rear Setback Callout cleanly above outer plot edge */}
+          <line x1={plotX + rectW / 2} y1={plotY - 5} x2={plotX + rectW / 2} y2={plotY} stroke="#C66B4E" strokeWidth="0.9" />
           <text
             x={plotX + rectW / 2}
             y={plotY - 9}
             textAnchor="middle"
-            className="text-[9.5px] font-mono font-bold fill-[#183B32]"
-          >
-            PLOT WIDTH: {plotWidth}' 0"
-          </text>
-
-          {/* Rear Setback Callout above boundary */}
-          <text
-            x={plotX + rectW / 2}
-            y={plotY + 12}
-            textAnchor="middle"
             className="text-[8.5px] font-mono font-bold fill-[#92400E]"
           >
-            REAR: {rear.isZero ? '0 FT (ZERO SETBACK)' : `${rear.feet.toFixed(2)} FT (${rear.displayMeters})`}
+            REAR: {rear.isZero ? '0 FT (ZERO SETBACK)' : `${rear.feet.toFixed(2)} ft (${rear.displayMeters})`}
           </text>
 
-          {/* Far Left: PLOT DEPTH DIMENSION */}
+          {/* Far Left Spine: PLOT DEPTH (horizontal two-line text to keep wide separation from Left Setback) */}
           <line
-            x1={plotX - 10}
+            x1={depthSpineX}
             y1={plotY}
-            x2={plotX - 10}
+            x2={depthSpineX}
             y2={plotY + rectH}
             stroke="#1B3D34"
-            strokeWidth="0.8"
+            strokeWidth="0.9"
           />
-          <line x1={plotX - 13} y1={plotY} x2={plotX - 7} y2={plotY} stroke="#1B3D34" strokeWidth="0.8" />
-          <line x1={plotX - 13} y1={plotY + rectH} x2={plotX - 7} y2={plotY + rectH} stroke="#1B3D34" strokeWidth="0.8" />
+          <line x1={depthSpineX - 3} y1={plotY} x2={depthSpineX + 3} y2={plotY} stroke="#1B3D34" strokeWidth="0.9" />
+          <line x1={depthSpineX - 3} y1={plotY + rectH} x2={depthSpineX + 3} y2={plotY + rectH} stroke="#1B3D34" strokeWidth="0.9" />
           <text
-            x={plotX - 14}
-            y={plotY + rectH / 2}
-            textAnchor="middle"
-            transform={`rotate(-90 ${plotX - 14} ${plotY + rectH / 2})`}
-            className="text-[9.5px] font-mono font-bold fill-[#183B32]"
+            x={depthSpineX - 6}
+            y={plotY + rectH / 2 - 2}
+            textAnchor="end"
+            className="text-[8.8px] font-mono font-bold fill-[#183B32]"
           >
-            PLOT DEPTH: {plotLength}' 0"
+            {plotLength}&apos; 0&quot;
+          </text>
+          <text
+            x={depthSpineX - 6}
+            y={plotY + rectH / 2 + 8}
+            textAnchor="end"
+            className="text-[7px] font-mono font-bold fill-[#5C6964] uppercase"
+          >
+            DEPTH
           </text>
 
-          {/* Bottom: FRONT SETBACK CLEARANCE LABEL */}
+          {/* Bottom: FRONT SETBACK CLEARANCE LABEL (clear gap from plot & road) */}
+          <line x1={plotX + rectW / 2} y1={plotY + rectH} x2={plotX + rectW / 2} y2={plotY + rectH + 5} stroke="#C66B4E" strokeWidth="0.9" />
           <text
             x={plotX + rectW / 2}
-            y={plotY + rectH + 11}
+            y={plotY + rectH + 15}
             textAnchor="middle"
-            className="text-[9px] font-mono font-bold fill-[#C2410C]"
+            className="text-[8.8px] font-mono font-bold fill-[#C2410C]"
           >
             Front Setback: {front.feet.toFixed(2)} ft ({front.displayMeters})
           </text>
 
-          {/* Left Side Label */}
+          {/* Left Side Label (Horizontal 2-line callout with leader tick — zero vertical text collision) */}
+          <line x1={plotX - 10} y1={plotY + rectH / 2} x2={plotX} y2={plotY + rectH / 2} stroke="#C66B4E" strokeWidth="0.9" />
           {sideCondition === 'one_side' ? (
-            <text
-              x={plotX - 26}
-              y={plotY + rectH / 2}
-              textAnchor="middle"
-              transform={`rotate(-90 ${plotX - 26} ${plotY + rectH / 2})`}
-              className="text-[8.5px] font-mono font-bold fill-[#183B32]"
-            >
-              {activeSideChoice === 'left'
-                ? `Required clearance: ${singleSideVal.toFixed(2)} ft (${singleSideMeters.toFixed(2)}m)`
-                : 'Can build to boundary (0 ft)'}
-            </text>
+            <>
+              <text
+                x={plotX - 14}
+                y={plotY + rectH / 2 - 2}
+                textAnchor="end"
+                className="text-[8.5px] font-mono font-bold fill-[#183B32]"
+              >
+                {activeSideChoice === 'left'
+                  ? `LEFT: ${singleSideVal.toFixed(2)} ft`
+                  : 'LEFT: 0 ft'}
+              </text>
+              <text
+                x={plotX - 14}
+                y={plotY + rectH / 2 + 9}
+                textAnchor="end"
+                className="text-[7.5px] font-mono fill-[#5C6964]"
+              >
+                {activeSideChoice === 'left'
+                  ? `(${singleSideMeters.toFixed(2)}m open)`
+                  : 'Can build to boundary (0 ft)'}
+              </text>
+            </>
           ) : (
-            <text
-              x={plotX - 26}
-              y={plotY + rectH / 2}
-              textAnchor="middle"
-              transform={`rotate(-90 ${plotX - 26} ${plotY + rectH / 2})`}
-              className="text-[8.5px] font-mono font-bold fill-[#183B32]"
-            >
-              LEFT: {left.feet.toFixed(2)} ft ({left.displayMeters})
-            </text>
+            <>
+              <text
+                x={plotX - 14}
+                y={plotY + rectH / 2 - 2}
+                textAnchor="end"
+                className="text-[8.5px] font-mono font-bold fill-[#183B32]"
+              >
+                LEFT: {left.feet.toFixed(2)} ft
+              </text>
+              <text
+                x={plotX - 14}
+                y={plotY + rectH / 2 + 9}
+                textAnchor="end"
+                className="text-[7.5px] font-mono fill-[#5C6964]"
+              >
+                ({left.displayMeters} open)
+              </text>
+            </>
           )}
 
-          {/* Right Side Label */}
+          {/* Right Side Label (Horizontal 2-line callout with leader tick) */}
+          <line x1={plotX + rectW} y1={plotY + rectH / 2} x2={plotX + rectW + 10} y2={plotY + rectH / 2} stroke="#C66B4E" strokeWidth="0.9" />
           {sideCondition === 'one_side' ? (
-            <text
-              x={plotX + rectW + 16}
-              y={plotY + rectH / 2}
-              textAnchor="middle"
-              transform={`rotate(90 ${plotX + rectW + 16} ${plotY + rectH / 2})`}
-              className="text-[8.5px] font-mono font-bold fill-[#183B32]"
-            >
-              {activeSideChoice === 'right'
-                ? `Required clearance: ${singleSideVal.toFixed(2)} ft (${singleSideMeters.toFixed(2)}m)`
-                : 'Can build to boundary (0 ft)'}
-            </text>
+            <>
+              <text
+                x={plotX + rectW + 14}
+                y={plotY + rectH / 2 - 2}
+                textAnchor="start"
+                className="text-[8.5px] font-mono font-bold fill-[#183B32]"
+              >
+                {activeSideChoice === 'right'
+                  ? `RIGHT: ${singleSideVal.toFixed(2)} ft`
+                  : 'RIGHT: 0 ft'}
+              </text>
+              <text
+                x={plotX + rectW + 14}
+                y={plotY + rectH / 2 + 9}
+                textAnchor="start"
+                className="text-[7.5px] font-mono fill-[#5C6964]"
+              >
+                {activeSideChoice === 'right'
+                  ? `(${singleSideMeters.toFixed(2)}m open)`
+                  : 'Can build to boundary (0 ft)'}
+              </text>
+            </>
           ) : (
-            <text
-              x={plotX + rectW + 16}
-              y={plotY + rectH / 2}
-              textAnchor="middle"
-              transform={`rotate(90 ${plotX + rectW + 16} ${plotY + rectH / 2})`}
-              className="text-[8.5px] font-mono font-bold fill-[#183B32]"
-            >
-              RIGHT: {right.isZero ? '0 ft' : `${right.feet.toFixed(2)} ft (${right.displayMeters})`}
-            </text>
+            <>
+              <text
+                x={plotX + rectW + 14}
+                y={plotY + rectH / 2 - 2}
+                textAnchor="start"
+                className="text-[8.5px] font-mono font-bold fill-[#183B32]"
+              >
+                RIGHT: {right.isZero ? '0 ft' : `${right.feet.toFixed(2)} ft`}
+              </text>
+              <text
+                x={plotX + rectW + 14}
+                y={plotY + rectH / 2 + 9}
+                textAnchor="start"
+                className="text-[7.5px] font-mono fill-[#5C6964]"
+              >
+                {right.isZero ? '(To boundary)' : `(${right.displayMeters} open)`}
+              </text>
+            </>
           )}
         </svg>
       </div>

@@ -58,7 +58,7 @@ export const PricingPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8F8F6] text-[#183B32] select-none py-10 sm:py-16">
+    <div className="min-h-screen bg-[#F8F8F6] text-[#183B32] py-10 sm:py-16">
       <SEO
         title="Plans & Pricing | Hutty Residential Construction"
         description="Transparent pricing for residential construction planning: Free on-screen estimate and ₹199 Complete Construction Planning & Estimation Report. Expert consultation available at ₹1,499."

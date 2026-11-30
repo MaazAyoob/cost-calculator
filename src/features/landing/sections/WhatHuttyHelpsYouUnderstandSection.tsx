@@ -42,59 +42,49 @@ const KEY_BENEFITS: KeyBenefit[] = [
 
 export const WhatHuttyHelpsYouUnderstandSection: React.FC = () => {
   return (
-    <section className="py-14 lg:py-20 bg-[#F8F8F6] border-b border-[#E5E7EB] text-[#18211E]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+    <section className="py-10 lg:py-12 bg-[#F3F5F2] border-b border-[#E2E6E2] text-[#18211E]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         
-        {/* Section Header */}
-        <div className="max-w-3xl text-left space-y-2.5">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#E8EFE9] border border-[#B7CDBB]/70 text-xs font-semibold text-[#183B32]">
-            <span className="w-2 h-2 rounded-full bg-[#C66B4E]" />
-            <span className="font-bold">HOMEOWNER INTELLIGENCE</span>
-            <span>&bull;</span>
-            <span>KEY BENEFITS</span>
+        {/* Compact Header */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-2 text-left">
+          <div className="max-w-2xl space-y-1.5">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[#2B5E50] block">
+              Why plan with Hutty
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#18211E] tracking-tight font-heading leading-[1.15]">
+              What Hutty helps you understand.
+            </h2>
           </div>
-
-          <h2 className="text-3xl sm:text-4xl lg:text-[2.65rem] font-extrabold text-[#18211E] tracking-tight font-heading leading-[1.15]">
-            What Hutty helps you understand.
-          </h2>
-
-          <p className="text-sm sm:text-base text-[#66716B] leading-relaxed">
-            Essential clarity before construction begins, explained in plain English without confusing contractor jargon.
+          <p className="text-xs sm:text-sm text-[#5C6964] max-w-md leading-relaxed">
+            Clear answers before construction begins, written in plain language without confusing contractor terms.
           </p>
         </div>
 
-        {/* 4 Compact Cards Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-left">
+        {/* 4 Compact Outcome Cards */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 text-left">
           {KEY_BENEFITS.map((item) => {
             const Icon = item.icon;
             return (
               <div
                 key={item.num}
-                className="bg-white rounded-2xl border-2 border-[#E5E7EB] hover:border-[#183B32] p-5 flex flex-col justify-between space-y-4 shadow-2xs hover:shadow-xs transition-all duration-150"
+                className="bg-white rounded-xl border border-[#E2E6E2] hover:border-[#CDD4CF] p-4 space-y-2.5 shadow-2xs transition-colors duration-150"
               >
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <div className="w-9 h-9 rounded-xl bg-[#E8EFE9] text-[#183B32] flex items-center justify-center border border-[#B7CDBB]/60">
-                      <Icon className="w-4 h-4 text-[#183B32]" />
-                    </div>
-                    <span className="text-[10px] font-mono font-bold text-[#C66B4E] bg-[#FDF0EB] px-2 py-0.5 rounded-full border border-[#E8C5B8]">
-                      {item.badge}
-                    </span>
+                <div className="flex items-center justify-between">
+                  <div className="w-8 h-8 rounded-lg bg-[#EEF4F1] text-[#183B32] flex items-center justify-center">
+                    <Icon className="w-4 h-4 text-[#183B32]" />
                   </div>
-
-                  <div>
-                    <h3 className="text-base font-bold text-[#18211E] font-heading tracking-tight">
-                      {item.title}
-                    </h3>
-                    <p className="text-xs text-[#66716B] leading-relaxed mt-1.5">
-                      {item.desc}
-                    </p>
-                  </div>
+                  <span className="text-[11px] font-medium text-[#A5543A] bg-[#FAEEE8] px-2 py-0.5 rounded-full">
+                    {item.badge}
+                  </span>
                 </div>
 
-                <div className="pt-3 border-t border-[#E5E7EB]/70 flex items-center justify-between text-[11px] text-[#66716B] font-mono">
-                  <span>Part {item.num}</span>
-                  <span className="text-[#347A62] font-semibold">Homeowner Ready</span>
+                <div>
+                  <h3 className="text-sm sm:text-base font-bold text-[#18211E] font-heading tracking-tight">
+                    {item.title}
+                  </h3>
+                  <p className="text-xs text-[#5C6964] leading-relaxed mt-1">
+                    {item.desc}
+                  </p>
                 </div>
               </div>
             );

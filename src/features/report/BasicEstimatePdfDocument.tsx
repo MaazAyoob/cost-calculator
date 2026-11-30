@@ -1,21 +1,24 @@
 import React from 'react';
 import { Document, Page, Text, View, StyleSheet } from '@react-pdf/renderer';
 import { CalculationResult } from '../../calculation-engine/types';
+import { ensurePdfFontsRegistered } from './pdfFonts';
+
+const PDF_FONT = ensurePdfFontsRegistered();
 
 // ─────────────────────────────────────────────
 // HUTTY BASIC ESTIMATE PDF — DESIGN SYSTEM
-// Strict brand tokens: #1B3D34, #F28C28, #F8F8F6, #4B5563, #FFFFFF
+// Brand tokens: #183B32, #C66B4E, #F8F8F6, #5C6964, #FFFFFF
 // ─────────────────────────────────────────────
 const C = {
-  green: '#1B3D34',
-  greenLt: '#2A5C4E',
-  amber: '#F28C28',
-  grey: '#4B5563',
-  greyLt: '#6B7280',
-  border: '#D1D5DB',
-  bgAlt: '#F9FAFB',
+  green: '#183B32',
+  greenLt: '#2B5E50',
+  amber: '#C66B4E',
+  grey: '#34413C',
+  greyLt: '#5C6964',
+  border: '#D5DDD7',
+  bgAlt: '#F8F8F6',
   bgPage: '#FFFFFF',
-  bgAccent: '#F0F5F3',
+  bgAccent: '#EEF4F1',
 };
 
 const styles = StyleSheet.create({
@@ -23,11 +26,11 @@ const styles = StyleSheet.create({
     paddingTop: 32,
     paddingBottom: 40,
     paddingHorizontal: 36,
-    fontFamily: 'Helvetica',
+    fontFamily: PDF_FONT,
     fontSize: 8,
     color: C.green,
     backgroundColor: C.bgPage,
-    lineHeight: 1.3,
+    lineHeight: 1.35,
   },
   // Top Header
   header: {
@@ -41,7 +44,8 @@ const styles = StyleSheet.create({
   },
   logo: {
     fontSize: 22,
-    fontFamily: 'Helvetica-Bold',
+    fontFamily: PDF_FONT,
+    fontWeight: 'bold',
     color: C.green,
     letterSpacing: 2,
   },
@@ -57,7 +61,8 @@ const styles = StyleSheet.create({
   },
   docBadge: {
     fontSize: 7,
-    fontFamily: 'Helvetica-Bold',
+    fontFamily: PDF_FONT,
+    fontWeight: 'bold',
     color: '#FFFFFF',
     backgroundColor: C.green,
     paddingVertical: 2.5,
@@ -74,7 +79,8 @@ const styles = StyleSheet.create({
     marginTop: 1.5,
   },
   metaBold: {
-    fontFamily: 'Helvetica-Bold',
+    fontFamily: PDF_FONT,
+    fontWeight: 'bold',
     color: C.green,
   },
 
@@ -82,14 +88,15 @@ const styles = StyleSheet.create({
   heroCard: {
     backgroundColor: C.bgAccent,
     borderWidth: 1,
-    borderColor: '#C6DDD7',
+    borderColor: '#C9DDD5',
     borderRadius: 6,
     padding: 16,
     marginBottom: 16,
   },
   heroTitle: {
     fontSize: 7,
-    fontFamily: 'Helvetica-Bold',
+    fontFamily: PDF_FONT,
+    fontWeight: 'bold',
     color: C.amber,
     textTransform: 'uppercase',
     letterSpacing: 1,
@@ -102,12 +109,14 @@ const styles = StyleSheet.create({
   },
   heroAmount: {
     fontSize: 24,
-    fontFamily: 'Helvetica-Bold',
+    fontFamily: PDF_FONT,
+    fontWeight: 'bold',
     color: C.green,
   },
   heroRate: {
     fontSize: 10,
-    fontFamily: 'Helvetica-Bold',
+    fontFamily: PDF_FONT,
+    fontWeight: 'bold',
     color: C.greenLt,
     textAlign: 'right',
   },
@@ -141,7 +150,8 @@ const styles = StyleSheet.create({
   },
   gridValue: {
     fontSize: 9,
-    fontFamily: 'Helvetica-Bold',
+    fontFamily: PDF_FONT,
+    fontWeight: 'bold',
     color: C.green,
   },
   gridNote: {
@@ -153,7 +163,8 @@ const styles = StyleSheet.create({
   // Section Header
   sectionHeader: {
     fontSize: 9,
-    fontFamily: 'Helvetica-Bold',
+    fontFamily: PDF_FONT,
+    fontWeight: 'bold',
     color: C.green,
     textTransform: 'uppercase',
     letterSpacing: 0.8,
@@ -179,6 +190,7 @@ const styles = StyleSheet.create({
     borderBottomColor: C.green,
     paddingVertical: 4,
     paddingHorizontal: 8,
+    gap: 6,
   },
   tableRow: {
     flexDirection: 'row',
@@ -186,6 +198,7 @@ const styles = StyleSheet.create({
     borderBottomColor: C.border,
     paddingVertical: 5,
     paddingHorizontal: 8,
+    gap: 6,
   },
   tableRowAlt: {
     backgroundColor: '#FCFDFD',
@@ -197,10 +210,12 @@ const styles = StyleSheet.create({
     borderTopColor: C.green,
     paddingVertical: 6,
     paddingHorizontal: 8,
+    gap: 6,
   },
   th: {
     fontSize: 7,
-    fontFamily: 'Helvetica-Bold',
+    fontFamily: PDF_FONT,
+    fontWeight: 'bold',
     color: C.green,
     textTransform: 'uppercase',
     letterSpacing: 0.4,
@@ -211,7 +226,8 @@ const styles = StyleSheet.create({
   },
   tdBold: {
     fontSize: 7.5,
-    fontFamily: 'Helvetica-Bold',
+    fontFamily: PDF_FONT,
+    fontWeight: 'bold',
     color: C.green,
   },
   tdRight: {
@@ -229,7 +245,8 @@ const styles = StyleSheet.create({
   },
   scopeTitle: {
     fontSize: 7,
-    fontFamily: 'Helvetica-Bold',
+    fontFamily: PDF_FONT,
+    fontWeight: 'bold',
     color: C.green,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
@@ -252,7 +269,8 @@ const styles = StyleSheet.create({
   },
   disclaimerTitle: {
     fontSize: 7,
-    fontFamily: 'Helvetica-Bold',
+    fontFamily: PDF_FONT,
+    fontWeight: 'bold',
     color: '#92400E',
     textTransform: 'uppercase',
     letterSpacing: 0.5,
@@ -260,7 +278,8 @@ const styles = StyleSheet.create({
   },
   disclaimerVerbatim: {
     fontSize: 7,
-    fontFamily: 'Helvetica-Bold',
+    fontFamily: PDF_FONT,
+    fontWeight: 'bold',
     color: '#78350F',
     lineHeight: 1.35,
     marginBottom: 2,

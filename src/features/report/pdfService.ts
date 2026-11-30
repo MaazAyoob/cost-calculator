@@ -1,8 +1,5 @@
 import React from 'react';
-import { pdf } from '@react-pdf/renderer';
 import { CalculationResult } from '../../calculation-engine/types';
-import { DetailedReportPdfDocument } from './DetailedReportPdfDocument';
-import { BasicEstimatePdfDocument } from './BasicEstimatePdfDocument';
 import { runQAGate } from '../../calculation-engine/modules/qaGate';
 
 export interface GeneratePdfOptions {
@@ -21,9 +18,7 @@ export interface GeneratedPdfResult {
 
 /**
  * Basic Estimate PDF Generation Engine (Summary Product).
- * Generates a concise, executive 1-page summary of project dimensions, estimated cost,
- * high-level breakdown (materials, labour, fixtures), and statutory estimate disclaimer.
- * Excludes itemized BOQ, material takeoff schedules, and contractor audits.
+ * Dynamically imports @react-pdf/renderer so the PDF runtime loads only on demand.
  */
 export async function generateBasicEstimatePdfBlob(options: GeneratePdfOptions): Promise<GeneratedPdfResult> {
   const {
@@ -32,6 +27,11 @@ export async function generateBasicEstimatePdfBlob(options: GeneratePdfOptions):
     preparedFor = 'Valued Homeowner',
     specificationTier = 'Premium',
   } = options;
+
+  const [{ pdf }, { BasicEstimatePdfDocument }] = await Promise.all([
+    import('@react-pdf/renderer'),
+    import('./BasicEstimatePdfDocument'),
+  ]);
 
   const docElement = React.createElement(BasicEstimatePdfDocument, {
     data,
@@ -100,6 +100,11 @@ export async function generateDetailedReportPdfBlob(options: GeneratePdfOptions)
     console.error(errorMsg, qaResult);
     throw new Error(errorMsg);
   }
+
+  const [{ pdf }, { DetailedReportPdfDocument }] = await Promise.all([
+    import('@react-pdf/renderer'),
+    import('./DetailedReportPdfDocument'),
+  ]);
 
   const docElement = React.createElement(DetailedReportPdfDocument, {
     data,

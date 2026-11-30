@@ -1,11 +1,13 @@
-# http://www.robotstxt.org/
+# https://www.robotstxt.org/
 
 User-agent: *
 Allow: /
-Allow: /planner
-Allow: /dashboard
-Allow: /report
+Allow: /calculator
+Allow: /how-it-works
+Allow: /pricing
+Allow: /consult
 Disallow: /admin
 Disallow: /api/
+Disallow: /account
 
-Sitemap: https://costcalculator.app/sitemap.xml
+Sitemap: https://hutty.in/sitemap.xml

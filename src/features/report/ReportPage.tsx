@@ -310,7 +310,7 @@ export const ReportPage: React.FC = () => {
 
         {/* ── UNLOCKED NOTIFICATION BANNER ── */}
         {isUnlocked && (
-          <div className="p-4 bg-[rgba(27,61,52,0.08)] border border-[#1B3D34]/20 rounded-2xl flex items-center justify-between gap-4 print:hidden">
+          <div className="p-4 bg-[rgba(27,61,52,0.08)] border border-[#1B3D34]/20 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 print:hidden">
             <div className="flex items-center gap-3">
               <div className="w-8 h-8 rounded-full bg-[#1B3D34] text-white flex items-center justify-center shrink-0">
                 <ShieldCheck className="w-4 h-4" />
@@ -800,22 +800,83 @@ export const ReportPage: React.FC = () => {
                 </div>
               </section>
 
-              {/* 5. Milestone Payment Schedule */}
+              {/* 5. Construction Timeline & Milestone Schedule */}
+              {Array.isArray(timeline?.stages) && timeline.stages.length > 0 && (
+                <section className="space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E7EB] pb-2">
+                    <h2 className="text-xs font-bold uppercase tracking-wider text-[#1B3D34] font-heading">
+                      5. Construction Timeline Gantt ({timeline.totalMonths} Months)
+                    </h2>
+                    <div className="flex items-center gap-3 text-[10px] font-mono text-[#707873]">
+                      <span className="inline-flex items-center gap-1">
+                        <span className="w-2.5 h-2.5 rounded-xs bg-[#C66B4E]" />
+                        Critical Path
+                      </span>
+                      <span className="inline-flex items-center gap-1">
+                        <span className="w-2.5 h-2.5 rounded-xs bg-[#1B3D34]" />
+                        Execution Stage
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="p-4 bg-[#F8F8F6] rounded-2xl border border-[#E5E7EB] space-y-2.5">
+                    {timeline.stages.map((st, idx) => {
+                      const totalM = Math.max(1, timeline.totalMonths || 12);
+                      const leftPct = Math.min(96, (st.startMonth / totalM) * 100);
+                      const widthPct = Math.max(4, Math.min(100 - leftPct, (st.durationMonths / totalM) * 100));
+                      return (
+                        <div key={st.stageNumber} className="grid grid-cols-12 items-center gap-2 text-[11px]">
+                          <div className="col-span-5 sm:col-span-4 truncate font-medium text-[#172722]">
+                            <span className="font-mono text-[#707873] mr-1.5">{st.stageNumber}.</span>
+                            {st.title}
+                          </div>
+                          <div className="col-span-5 sm:col-span-6 h-3.5 bg-white rounded-full border border-[#E5E7EB] relative overflow-hidden">
+                            <motion.div
+                              initial={{ scaleX: 0 }}
+                              whileInView={{ scaleX: 1 }}
+                              viewport={{ once: true, amount: 0.1 }}
+                              transition={{
+                                duration: 0.35,
+                                delay: Math.min(0.28, idx * 0.025),
+                                ease: [0.16, 1, 0.3, 1],
+                              }}
+                              style={{ left: `${leftPct}%`, width: `${widthPct}%`, transformOrigin: 'left' }}
+                              className={`absolute top-0 bottom-0 rounded-full ${
+                                st.isCriticalPath ? 'bg-[#C66B4E]' : 'bg-[#1B3D34]'
+                              }`}
+                            />
+                          </div>
+                          <div className="col-span-2 text-right font-mono text-[10px] text-[#707873] whitespace-nowrap">
+                            M{st.startMonth}–{st.endMonth}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </section>
+              )}
+
+              {/* 6. Milestone Payment Schedule */}
               {Array.isArray(paymentPlan) && paymentPlan.length > 0 && (
                 <section className="space-y-3">
                   <h2 className="text-xs font-bold uppercase tracking-wider text-[#1B3D34] border-b border-[#E5E7EB] pb-1.5 font-heading">
-                    5. Payment Plan (Milestone Schedule)
+                    6. Payment Plan (Milestone Schedule)
                   </h2>
                   <div className="space-y-2">
                     {paymentPlan.map((stage) => (
-                      <div key={stage.stage} className="p-3 bg-[#F8F8F6] rounded-xl border border-[#E5E7EB] flex items-center justify-between text-xs">
-                        <div>
-                          <span className="font-bold text-[#1B3D34] block">Stage {stage.stage}: {stage.title}</span>
-                          <span className="text-[10px] text-[#707873]">{stage.description}</span>
+                      <div key={stage.stage} className="p-3 bg-[#F8F8F6] rounded-xl border border-[#E5E7EB] flex items-center justify-between gap-3 text-xs">
+                        <div className="flex items-start gap-2.5 min-w-0">
+                          <span className="w-6 h-6 rounded-full bg-[#1B3D34] text-white font-mono text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+                            {stage.stage}
+                          </span>
+                          <div className="min-w-0">
+                            <span className="font-bold text-[#1B3D34] block">{stage.title}</span>
+                            <span className="text-[10px] text-[#707873] block">{stage.description}</span>
+                          </div>
                         </div>
-                        <div className="text-right">
+                        <div className="text-right shrink-0">
                           <span className="font-bold text-[#1B3D34] font-mono block">{formatCurrency(stage.amount)}</span>
-                          <span className="text-[10px] text-[#707873]">{stage.percentage}%</span>
+                          <span className="text-[10px] text-[#C66B4E] font-bold">{stage.percentage}%</span>
                         </div>
                       </div>
                     ))}

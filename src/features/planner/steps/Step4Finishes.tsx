@@ -93,16 +93,15 @@ export const Step4Finishes: React.FC = () => {
   return (
     <div className="space-y-6 text-left">
       {/* Step Header */}
-      <div className="space-y-1.5 border-b border-[#E5E7EB] pb-4">
-        <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#E8EFE9] border border-[#B7CDBB] text-[11px] font-bold text-[#183B32]">
-          <Layers className="w-3.5 h-3.5 text-[#C66B4E]" />
-          <span>STEP 04 OF 05 &bull; FINISHES &amp; FITTINGS</span>
-        </div>
+      <div className="space-y-1.5 border-b border-[#E2E6E2] pb-4">
+        <span className="text-[11px] font-semibold tracking-wider text-[#2B5E50] block">
+          Step 4 of 5 &bull; FINISHES &amp; FITTINGS
+        </span>
         <h2 className="text-2xl sm:text-3xl font-extrabold font-heading text-[#18211E] tracking-tight">
           Select your home finishes.
         </h2>
-        <p className="text-xs sm:text-sm text-[#66716B] leading-relaxed">
-          Choose your preferences for floor tiles, doors, windows, paint, and bathroom fittings.
+        <p className="text-xs sm:text-sm text-[#5C6964] leading-relaxed">
+          Choose your style for floor tiles, doors, windows, paint, and bathroom fittings.
         </p>
       </div>
 
@@ -120,6 +119,9 @@ export const Step4Finishes: React.FC = () => {
               sub: 'Hutty Standard / Premium',
               desc: 'High-gloss vitrified tiles in all living spaces, anti-skid in bathrooms & heavy parking tiles.',
               active: currentFlooring.includes('Vitrified'),
+              swatchStyle: {
+                background: 'linear-gradient(135deg, #FAF8F3 0%, #ECE8DF 55%, #FFFFFF 100%)',
+              },
             },
             {
               id: 'granite',
@@ -127,6 +129,9 @@ export const Step4Finishes: React.FC = () => {
               sub: 'Natural Stone Accent',
               desc: 'Polished Sadarahalli or Black granite for stairs and lobby, premium vitrified tiles in rooms.',
               active: currentFlooring.includes('Granite'),
+              swatchStyle: {
+                background: 'radial-gradient(circle at 25% 25%, #6B7280 0%, #374151 45%, #1F2937 100%)',
+              },
             },
             {
               id: 'marble',
@@ -134,22 +139,34 @@ export const Step4Finishes: React.FC = () => {
               sub: 'Luxury Residence',
               desc: 'Imported natural Italian marble in formal living areas, laminated wooden tiles in bedrooms.',
               active: currentFlooring.includes('Marble'),
+              swatchStyle: {
+                background: 'linear-gradient(125deg, #FFFFFF 0%, #E5E7EB 30%, #F7F3EA 52%, #9C7A54 54%, #F7F3EA 100%)',
+              },
             },
           ].map((item) => (
             <button
               key={item.id}
               type="button"
               onClick={() => handleSelectFlooring(item.id as any)}
-              className={`p-3.5 rounded-2xl border-2 text-left transition-all cursor-pointer flex flex-col justify-between space-y-2 select-none ${
+              className={`p-3.5 rounded-2xl border-2 text-left transition-all cursor-pointer flex flex-col justify-between space-y-2.5 select-none active:scale-[0.985] ${
                 item.active ? 'border-[#183B32] bg-[#E8EFE9] shadow-2xs' : 'border-[#E5E7EB] bg-white hover:bg-[#F8F8F6]'
               }`}
             >
               <div>
-                <div className="flex items-center justify-between mb-0.5">
-                  <span className="text-xs sm:text-sm font-bold text-[#18211E] font-heading">{item.label}</span>
-                  {item.active && <Check className="w-4 h-4 text-[#C66B4E]" />}
+                <div className="flex items-start gap-2.5 mb-1.5">
+                  <span
+                    aria-hidden="true"
+                    style={item.swatchStyle}
+                    className="w-8 h-8 rounded-lg border border-black/15 shrink-0 shadow-2xs"
+                  />
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center justify-between gap-1">
+                      <span className="text-xs sm:text-sm font-bold text-[#18211E] font-heading leading-tight">{item.label}</span>
+                      {item.active && <Check className="w-4 h-4 text-[#C66B4E] shrink-0" />}
+                    </div>
+                    <span className="text-[10px] font-mono font-bold text-[#C66B4E] block mt-0.5">{item.sub}</span>
+                  </div>
                 </div>
-                <span className="text-[10px] font-mono font-bold text-[#C66B4E] block">{item.sub}</span>
               </div>
               <p className="text-[11px] text-[#66716B] leading-relaxed">{item.desc}</p>
             </button>
@@ -171,6 +188,9 @@ export const Step4Finishes: React.FC = () => {
               sub: 'Recommended Standard',
               desc: 'Polished teak main entrance door, quality flush internal doors, and 3-track sliding uPVC windows with insect mesh.',
               active: !currentWindows.includes('Luxury') && !currentWindows.includes('Aluminium'),
+              swatchStyle: {
+                background: 'linear-gradient(90deg, #8B4E24 0%, #8B4E24 50%, #F1EFEA 50%, #F1EFEA 100%)',
+              },
             },
             {
               id: 'luxury',
@@ -178,6 +198,9 @@ export const Step4Finishes: React.FC = () => {
               sub: 'Architectural Luxury',
               desc: 'Carved solid Burma teak entrance, veneered internal doors, and acoustic insulated Fenesta uPVC windows.',
               active: currentWindows.includes('Luxury'),
+              swatchStyle: {
+                background: 'linear-gradient(90deg, #6E3B1E 0%, #6E3B1E 50%, #E7E0D3 50%, #E7E0D3 100%)',
+              },
             },
             {
               id: 'economy',
@@ -185,22 +208,34 @@ export const Step4Finishes: React.FC = () => {
               sub: 'Value Choice',
               desc: 'Hardwood main frame with commercial flush doors and powder-coated aluminium sliding windows.',
               active: currentWindows.includes('Aluminium'),
+              swatchStyle: {
+                background: 'linear-gradient(90deg, #5C4332 0%, #5C4332 50%, #374151 50%, #374151 100%)',
+              },
             },
           ].map((item) => (
             <button
               key={item.id}
               type="button"
               onClick={() => handleSelectOpenings(item.id as any)}
-              className={`p-3.5 rounded-2xl border-2 text-left transition-all cursor-pointer flex flex-col justify-between space-y-2 select-none ${
+              className={`p-3.5 rounded-2xl border-2 text-left transition-all cursor-pointer flex flex-col justify-between space-y-2.5 select-none active:scale-[0.985] ${
                 item.active ? 'border-[#183B32] bg-[#E8EFE9] shadow-2xs' : 'border-[#E5E7EB] bg-white hover:bg-[#F8F8F6]'
               }`}
             >
               <div>
-                <div className="flex items-center justify-between mb-0.5">
-                  <span className="text-xs sm:text-sm font-bold text-[#18211E] font-heading">{item.label}</span>
-                  {item.active && <Check className="w-4 h-4 text-[#C66B4E]" />}
+                <div className="flex items-start gap-2.5 mb-1.5">
+                  <span
+                    aria-hidden="true"
+                    style={item.swatchStyle}
+                    className="w-8 h-8 rounded-lg border border-black/15 shrink-0 shadow-2xs"
+                  />
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center justify-between gap-1">
+                      <span className="text-xs sm:text-sm font-bold text-[#18211E] font-heading leading-tight">{item.label}</span>
+                      {item.active && <Check className="w-4 h-4 text-[#C66B4E] shrink-0" />}
+                    </div>
+                    <span className="text-[10px] font-mono font-bold text-[#C66B4E] block mt-0.5">{item.sub}</span>
+                  </div>
                 </div>
-                <span className="text-[10px] font-mono font-bold text-[#C66B4E] block">{item.sub}</span>
               </div>
               <p className="text-[11px] text-[#66716B] leading-relaxed">{item.desc}</p>
             </button>
@@ -222,6 +257,7 @@ export const Step4Finishes: React.FC = () => {
               sub: 'Putty + Primer + 2 Coats',
               desc: 'Washable interior wall emulsion with smooth matte finish, paired with weather-proof Apex exterior protection.',
               active: currentPaint === 'Premium Emulsion',
+              palette: ['#F7F3EA', '#E9DDC9', '#C66B4E'],
             },
             {
               id: 'royale',
@@ -229,22 +265,34 @@ export const Step4Finishes: React.FC = () => {
               sub: 'Teflon Coating + High Sheen',
               desc: 'Luxury stain-resistant Teflon surface emulsion for silky smooth interiors and Ultima weatherproof exterior coating.',
               active: currentPaint.includes('Royale'),
+              palette: ['#FAF8F4', '#E5D5B4', '#183B32'],
             },
           ].map((item) => (
             <button
               key={item.id}
               type="button"
               onClick={() => handleSelectPaint(item.id as any)}
-              className={`p-3.5 rounded-2xl border-2 text-left transition-all cursor-pointer flex flex-col justify-between space-y-1.5 select-none ${
+              className={`p-3.5 rounded-2xl border-2 text-left transition-all cursor-pointer flex flex-col justify-between space-y-2 select-none active:scale-[0.985] ${
                 item.active ? 'border-[#183B32] bg-[#E8EFE9] shadow-2xs' : 'border-[#E5E7EB] bg-white hover:bg-[#F8F8F6]'
               }`}
             >
-              <div className="flex items-center justify-between">
-                <div>
-                  <span className="text-xs sm:text-sm font-bold text-[#18211E] font-heading block">{item.label}</span>
-                  <span className="text-[10px] font-mono text-[#C66B4E] font-bold block">{item.sub}</span>
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  <div className="flex -space-x-1.5 shrink-0" aria-hidden="true">
+                    {item.palette.map((hex) => (
+                      <span
+                        key={hex}
+                        style={{ backgroundColor: hex }}
+                        className="w-5 h-5 rounded-full border border-white shadow-2xs"
+                      />
+                    ))}
+                  </div>
+                  <div>
+                    <span className="text-xs sm:text-sm font-bold text-[#18211E] font-heading block">{item.label}</span>
+                    <span className="text-[10px] font-mono text-[#C66B4E] font-bold block">{item.sub}</span>
+                  </div>
                 </div>
-                {item.active && <Check className="w-4 h-4 text-[#C66B4E]" />}
+                {item.active && <Check className="w-4 h-4 text-[#C66B4E] shrink-0" />}
               </div>
               <p className="text-[11px] text-[#66716B] leading-relaxed">{item.desc}</p>
             </button>
@@ -266,6 +314,9 @@ export const Step4Finishes: React.FC = () => {
               sub: 'Mid-range / Premium Fixtures',
               desc: 'Jaquar wall-hung sanitaryware, Astral CPVC plumbing pipes, Finolex fire-retardant wiring, and Anchor modular switches.',
               active: currentSanitary.includes('Jaquar') || currentSanitary.includes('Kohler'),
+              swatchStyle: {
+                background: 'linear-gradient(135deg, #F3F4F6 0%, #9CA3AF 50%, #E5E7EB 100%)',
+              },
             },
             {
               id: 'luxury',
@@ -273,22 +324,32 @@ export const Step4Finishes: React.FC = () => {
               sub: 'Luxury Imported Fixtures',
               desc: 'Toto or Grohe concealed thermostatic diverters, wall-hung WC, Polycab FRLS wiring, and Schneider designer modular faceplates.',
               active: currentSanitary.includes('Toto') || currentSanitary.includes('Duravit'),
+              swatchStyle: {
+                background: 'linear-gradient(135deg, #E5D5B4 0%, #C5A46D 55%, #183B32 100%)',
+              },
             },
           ].map((item) => (
             <button
               key={item.id}
               type="button"
               onClick={() => handleSelectMep(item.id as any)}
-              className={`p-3.5 rounded-2xl border-2 text-left transition-all cursor-pointer flex flex-col justify-between space-y-1.5 select-none ${
+              className={`p-3.5 rounded-2xl border-2 text-left transition-all cursor-pointer flex flex-col justify-between space-y-2 select-none active:scale-[0.985] ${
                 item.active ? 'border-[#183B32] bg-[#E8EFE9] shadow-2xs' : 'border-[#E5E7EB] bg-white hover:bg-[#F8F8F6]'
               }`}
             >
-              <div className="flex items-center justify-between">
-                <div>
-                  <span className="text-xs sm:text-sm font-bold text-[#18211E] font-heading block">{item.label}</span>
-                  <span className="text-[10px] font-mono text-[#C66B4E] font-bold block">{item.sub}</span>
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  <span
+                    aria-hidden="true"
+                    style={item.swatchStyle}
+                    className="w-7 h-7 rounded-lg border border-black/15 shrink-0 shadow-2xs"
+                  />
+                  <div>
+                    <span className="text-xs sm:text-sm font-bold text-[#18211E] font-heading block">{item.label}</span>
+                    <span className="text-[10px] font-mono text-[#C66B4E] font-bold block">{item.sub}</span>
+                  </div>
                 </div>
-                {item.active && <Check className="w-4 h-4 text-[#C66B4E]" />}
+                {item.active && <Check className="w-4 h-4 text-[#C66B4E] shrink-0" />}
               </div>
               <p className="text-[11px] text-[#66716B] leading-relaxed">{item.desc}</p>
             </button>

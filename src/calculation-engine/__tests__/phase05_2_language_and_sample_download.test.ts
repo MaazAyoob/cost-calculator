@@ -58,9 +58,8 @@ describe('HUTTY 3.2 — PHASE 05.2: LANGUAGE SIMPLIFICATION & SAMPLE REPORT VALI
       expect(heroCode).toContain('download="Hutty-Sample-Construction-Report.pdf"');
     });
 
-    it('displays realistic preview card with direct download link', () => {
+    it('displays realistic preview card with sample home summary', () => {
       expect(heroCode).toContain('Sample Home Report');
-      expect(heroCode).toContain('Download sample PDF');
     });
   });
 
@@ -117,9 +116,8 @@ describe('HUTTY 3.2 — PHASE 05.2: LANGUAGE SIMPLIFICATION & SAMPLE REPORT VALI
     const footerPath = path.resolve('src/components/layout/WebsiteFooter.tsx');
     const footerCode = fs.readFileSync(footerPath, 'utf-8');
 
-    it('header features "Plan My Home" and direct sample link', () => {
-      expect(headerCode).toContain('Plan My Home');
-      expect(headerCode).toContain('/Hutty-Sample-Construction-Report.pdf');
+    it('header features "Plan Home" CTA and footer features "Sample Report (Free PDF)" link', () => {
+      expect(headerCode).toContain('Plan Home');
     });
 
     it('footer features "Sample Report (Free PDF)" link', () => {
