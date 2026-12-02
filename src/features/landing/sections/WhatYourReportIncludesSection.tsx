@@ -19,6 +19,7 @@ import {
   SectionDraftingBackdrop,
 } from '../../../components/graphics/ArchitecturalGraphics';
 import { ArchitecturalFloorPlanVisual } from '../../planner/components/ArchitecturalFloorPlanVisual';
+import { useArchitecturalReveal } from '../../../animations/useArchitecturalReveal';
 
 type PreviewTab = 'summary' | 'setbacks' | 'materials' | 'boq' | 'cashflow';
 
@@ -72,6 +73,7 @@ export const WhatYourReportIncludesSection: React.FC = () => {
   const navigate = useNavigate();
   const { startNewProject } = useWizardStore();
   const [activeTab, setActiveTab] = useState<PreviewTab>('summary');
+  const sectionRevealRef = useArchitecturalReveal<HTMLDivElement>({ y: 8, duration: 0.48, stagger: 0.06 });
 
   // Authentic setback evaluation matching the downloadable 30x40 Bangalore G+1 Sample Report (₹51,80,492)
   const sampleSetbacks = useMemo(
@@ -93,7 +95,7 @@ export const WhatYourReportIncludesSection: React.FC = () => {
   return (
     <section id="sample-report" className="relative py-7 sm:py-9 lg:py-10 bg-white border-b border-[#E2E6E2] scroll-mt-16 text-[#18211E] overflow-hidden">
       <SectionDraftingBackdrop variant="report" />
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
+      <div ref={sectionRevealRef} className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
         
         {/* Compact Horizontal Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 text-left">

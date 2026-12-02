@@ -6,10 +6,12 @@ import {
   HowItWorksStepVisual,
   SectionDraftingBackdrop,
 } from '../../../components/graphics/ArchitecturalGraphics';
+import { useArchitecturalReveal } from '../../../animations/useArchitecturalReveal';
 
 export const ThreeEasyStepsSection: React.FC = () => {
   const navigate = useNavigate();
   const { startNewProject } = useWizardStore();
+  const sectionRevealRef = useArchitecturalReveal<HTMLDivElement>({ y: 8, duration: 0.48, stagger: 0.06 });
 
   const handleStartReport = () => {
     startNewProject();
@@ -53,7 +55,7 @@ export const ThreeEasyStepsSection: React.FC = () => {
   return (
     <section id="how-it-works" className="relative py-7 sm:py-9 lg:py-10 bg-white border-b border-[#E2E6E2] scroll-mt-16 text-[#18211E] overflow-hidden">
       <SectionDraftingBackdrop variant="steps" />
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
+      <div ref={sectionRevealRef} className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
         
         {/* Compact Horizontal Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 text-left">

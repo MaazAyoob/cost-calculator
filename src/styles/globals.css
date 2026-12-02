@@ -825,6 +825,135 @@ input[type="range"].hutty-slider::-moz-range-thumb:active {
 }
 
 /* ============================================================
+   HUTTY 3.2 — SUBTLE ARCHITECTURAL BACKGROUND MOTION
+   Pure CSS transform & opacity keyframes for GPU compositing.
+   Strictly disabled under prefers-reduced-motion: reduce.
+   ============================================================ */
+@keyframes arch-outline-float {
+  0%, 100% {
+    transform: translate3d(0px, 0px, 0);
+  }
+  50% {
+    transform: translate3d(3px, -5px, 0);
+  }
+}
+
+@keyframes arch-outline-float-alt {
+  0%, 100% {
+    transform: translate3d(0px, 0px, 0);
+  }
+  50% {
+    transform: translate3d(-4px, -4px, 0);
+  }
+}
+
+@keyframes arch-compass-rotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes arch-grid-breathe {
+  0%, 100% {
+    opacity: 0.36;
+  }
+  50% {
+    opacity: 0.52;
+  }
+}
+
+@keyframes arch-ambient-breathe {
+  0%, 100% {
+    transform: scale3d(1, 1, 1);
+    opacity: 0.86;
+  }
+  50% {
+    transform: scale3d(1.03, 1.03, 1);
+    opacity: 1;
+  }
+}
+
+@keyframes arch-line-flow {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -48;
+  }
+}
+
+@keyframes arch-ring-breathe {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.015);
+    opacity: 1;
+  }
+}
+
+@keyframes arch-window-glow {
+  0%, 100% {
+    fill-opacity: 0.35;
+  }
+  50% {
+    fill-opacity: 0.62;
+  }
+}
+
+.arch-anim-float {
+  animation: arch-outline-float 16s ease-in-out infinite;
+  will-change: transform;
+}
+
+.arch-anim-float-alt {
+  animation: arch-outline-float-alt 19s ease-in-out infinite;
+  will-change: transform;
+}
+
+.arch-anim-compass {
+  animation: arch-compass-rotate 32s linear infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+  will-change: transform;
+}
+
+.arch-anim-compass-slow {
+  animation: arch-compass-rotate 38s linear infinite reverse;
+  transform-box: fill-box;
+  transform-origin: center;
+  will-change: transform;
+}
+
+.arch-anim-grid {
+  animation: arch-grid-breathe 14s ease-in-out infinite;
+  will-change: opacity;
+}
+
+.arch-anim-breathe {
+  animation: arch-ambient-breathe 15s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.arch-anim-ring {
+  animation: arch-ring-breathe 16s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.arch-anim-line-flow {
+  animation: arch-line-flow 22s linear infinite;
+}
+
+.arch-anim-window-glow {
+  animation: arch-window-glow 10s ease-in-out infinite;
+}
+
+/* ============================================================
    ACCESSIBILITY: PREFERS REDUCED MOTION
    ============================================================ */
 @media (prefers-reduced-motion: reduce) {
@@ -833,6 +962,18 @@ input[type="range"].hutty-slider::-moz-range-thumb:active {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+  .arch-anim-float,
+  .arch-anim-float-alt,
+  .arch-anim-compass,
+  .arch-anim-compass-slow,
+  .arch-anim-grid,
+  .arch-anim-breathe,
+  .arch-anim-ring,
+  .arch-anim-line-flow,
+  .arch-anim-window-glow {
+    animation: none !important;
+    transform: none !important;
   }
 }
 

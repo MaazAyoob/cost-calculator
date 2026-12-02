@@ -3,10 +3,12 @@ import { ArrowRight, Check, X, Sparkles, ShieldCheck } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useWizardStore } from '../../../store/useWizardStore';
 import { SectionDraftingBackdrop } from '../../../components/graphics/ArchitecturalGraphics';
+import { useArchitecturalReveal } from '../../../animations/useArchitecturalReveal';
 
 export const SignaturePricingSection: React.FC = () => {
   const navigate = useNavigate();
   const { startNewProject } = useWizardStore();
+  const sectionRevealRef = useArchitecturalReveal<HTMLDivElement>({ y: 8, duration: 0.48, stagger: 0.06 });
 
   const handleStartPlanning = () => {
     startNewProject();
@@ -21,7 +23,7 @@ export const SignaturePricingSection: React.FC = () => {
   return (
     <section id="pricing" className="relative py-7 sm:py-9 lg:py-10 bg-[#F3F5F2] border-b border-[#E2E6E2] scroll-mt-16 text-[#18211E] overflow-hidden">
       <SectionDraftingBackdrop variant="pricing" />
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
+      <div ref={sectionRevealRef} className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
         
         {/* Compact Centered Header */}
         <div className="max-w-2xl mx-auto space-y-1 text-center">

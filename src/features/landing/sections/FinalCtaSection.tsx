@@ -3,17 +3,19 @@ import { useNavigate } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { useWizardStore } from '../../../store/useWizardStore';
 import { SkylineWatermarkBackdrop } from '../../../components/graphics/ArchitecturalGraphics';
+import { useArchitecturalReveal } from '../../../animations/useArchitecturalReveal';
 
 export const FinalCtaSection: React.FC = () => {
   const navigate = useNavigate();
+  const revealRef = useArchitecturalReveal<HTMLDivElement>({ y: 8, duration: 0.48, stagger: 0.06 });
 
   return (
     <section className="py-9 lg:py-11 bg-[#183B32] text-white relative overflow-hidden border-t border-[#245747]">
       {/* Subtle Skyline & Architectural Watermark */}
-      <div className="absolute inset-0 pointer-events-none arch-grid-dark opacity-15" />
+      <div className="arch-anim-grid absolute inset-0 pointer-events-none arch-grid-dark opacity-15" />
       <SkylineWatermarkBackdrop />
 
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-4 relative z-10">
+      <div ref={revealRef} className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-4 relative z-10">
         
         {/* Calm Roof Icon & Label */}
         <div className="inline-flex flex-col items-center gap-1.5">
