@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { AnimatedNumber } from '../../components/common/AnimatedNumber';
@@ -10,6 +10,7 @@ import { HuttyLogo } from '../../components/brand/HuttyLogo';
 import { SEO } from '../../components/common/SEO';
 import { useCustomerAuthStore } from '../../store/useCustomerAuthStore';
 import { SectionDraftingBackdrop } from '../../components/graphics/ArchitecturalGraphics';
+import { validatePlotDimensions } from './plotValidation';
 
 // Five-Step Guided Home Planner Components
 import { Step1Plot } from './steps/Step1Plot';
@@ -79,10 +80,50 @@ export const PlannerPage: React.FC = () => {
   const [direction, setDirection] = useState<1 | -1>(1);
   const [mobileTab, setMobileTab] = useState<'form' | 'preview'>('form');
   const [showUnlockModal, setShowUnlockModal] = useState<boolean>(false);
+  const [step1ValidationError, setStep1ValidationError] = useState<string | null>(null);
+
+  const stepScrollRef = useRef<HTMLDivElement | null>(null);
+  const previewScrollRef = useRef<HTMLDivElement | null>(null);
+
+  const plotValidation = validatePlotDimensions(store.plotWidth, store.plotLength);
+  const canLeaveStep1 = plotValidation.isValid;
 
   const totalCost = budget.totalProjectCost || 0;
   const buaSqFt = area.totalBUASqFt || 0;
   const ratePerSqFt = totalCost > 0 && buaSqFt > 0 ? Math.round(totalCost / buaSqFt) : 0;
+
+  // Reset scroll positions for both calculator step panel & right summary panel on step change
+  useLayoutEffect(() => {
+    const resetScrollContainers = () => {
+      if (stepScrollRef.current) {
+        stepScrollRef.current.scrollTop = 0;
+      }
+      if (previewScrollRef.current) {
+        previewScrollRef.current.scrollTop = 0;
+      }
+      if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+        window.scrollTo(0, 0);
+      }
+    };
+
+    resetScrollContainers();
+    const frameId =
+      typeof requestAnimationFrame === 'function'
+        ? requestAnimationFrame(resetScrollContainers)
+        : 0;
+    return () => {
+      if (frameId && typeof cancelAnimationFrame === 'function') {
+        cancelAnimationFrame(frameId);
+      }
+    };
+  }, [activeStage]);
+
+  // Clear Step 1 error automatically as soon as valid dimensions exist
+  useEffect(() => {
+    if (canLeaveStep1 && step1ValidationError) {
+      setStep1ValidationError(null);
+    }
+  }, [canLeaveStep1, step1ValidationError]);
 
   // Track initial stage entry on mount
   useEffect(() => {
@@ -113,9 +154,18 @@ export const PlannerPage: React.FC = () => {
     }
   }, [activeStage, totalCost, buaSqFt, ratePerSqFt, selectedPackage]);
 
-  // Sync stage to store on change
+  // Sync stage to store on change (enforces mandatory plot validation on Step 1)
   const handleSetStage = (stage: number) => {
     const bounded = Math.max(1, Math.min(5, stage));
+    if (activeStage === 1 && bounded > 1 && !canLeaveStep1) {
+      setStep1ValidationError(
+        plotValidation.summaryError ||
+          'Both plot width and plot length are required before continuing.'
+      );
+      return;
+    }
+
+    setStep1ValidationError(null);
     setDirection(bounded >= activeStage ? 1 : -1);
     setStep(bounded);
     setSearchParams((prev) => {
@@ -123,7 +173,6 @@ export const PlannerPage: React.FC = () => {
       next.set('stage', bounded.toString());
       return next;
     }, { replace: true });
-    window.scrollTo({ top: 0, behavior: 'smooth' });
 
     analytics.recordStepEnter(
       STAGE_CONFIG[bounded - 1]?.label || 'Plot',
@@ -302,7 +351,11 @@ export const PlannerPage: React.FC = () => {
             }`}
           >
             {/* Scrollable Step Content Area */}
-            <div className="flex-1 min-h-0 overflow-y-auto p-3.5 sm:p-6 md:p-8 space-y-5 sm:space-y-6 scrollbar-thin">
+            <div
+              ref={stepScrollRef}
+              data-testid="planner-step-scroll-container"
+              className="flex-1 min-h-0 overflow-y-auto p-3.5 sm:p-6 md:p-8 space-y-5 sm:space-y-6 scrollbar-thin"
+            >
               
               {/* ── MOBILE LIVE COST BAR (Desktop already sees LivePreviewPanel beside it) ── */}
               {totalCost > 0 && activeStage < 5 && (
@@ -344,7 +397,12 @@ export const PlannerPage: React.FC = () => {
                 transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
                 className="w-full"
               >
-                {activeStage === 1 && <Step1Plot />}
+                {activeStage === 1 && (
+                  <Step1Plot
+                    validationError={step1ValidationError}
+                    onClearValidationError={() => setStep1ValidationError(null)}
+                  />
+                )}
                 {activeStage === 2 && <Step2Home />}
                 {activeStage === 3 && <Step3Structure />}
                 {activeStage === 4 && <Step4Finishes />}
@@ -367,45 +425,69 @@ export const PlannerPage: React.FC = () => {
 
             {/* Docked Sticky Bottom Navigation Bar (Steps 1-4 — crisp 1-row on all phones) */}
             {activeStage <= 4 && (
-              <div className="shrink-0 p-2.5 sm:p-4 bg-white/95 backdrop-blur-md border-t border-[#E5E7EB] flex items-center justify-between gap-2 sm:gap-3 z-20">
-                <button
-                  type="button"
-                  data-testid="stage-prev-btn"
-                  disabled={activeStage === 1}
-                  onClick={handlePrev}
-                  className="min-h-[44px] px-3 sm:px-4 py-2 rounded-xl border border-[#E5E7EB] text-[#18211E] bg-white hover:bg-[#F8F8F6] text-xs font-bold transition-all disabled:opacity-30 disabled:cursor-not-allowed flex items-center gap-1.5 cursor-pointer touch-manipulation whitespace-nowrap shrink-0"
-                >
-                  <ArrowLeft className="w-4 h-4 shrink-0" />
-                  <span>Back</span>
-                </button>
-
-                <div className="flex items-center gap-2 min-w-0">
-                  <span className="hidden md:inline text-[11px] text-[#66716B] whitespace-nowrap">
-                    Selections save automatically as you plan.
-                  </span>
+              <div className="shrink-0 bg-white/95 backdrop-blur-md border-t border-[#E5E7EB] z-20">
+                {activeStage === 1 && step1ValidationError && (
+                  <div
+                    role="alert"
+                    data-testid="step1-nav-validation-error"
+                    className="px-3 sm:px-4 py-2 bg-amber-50 border-b border-amber-200 text-xs font-semibold text-amber-900 flex items-center justify-between gap-2"
+                  >
+                    <span>{step1ValidationError}</span>
+                    <button
+                      type="button"
+                      onClick={() => setStep1ValidationError(null)}
+                      className="text-[11px] font-bold text-amber-800 hover:underline shrink-0 cursor-pointer"
+                    >
+                      Dismiss
+                    </button>
+                  </div>
+                )}
+                <div className="p-2.5 sm:p-4 flex items-center justify-between gap-2 sm:gap-3">
                   <button
                     type="button"
-                    onClick={() => handleSetStage(5)}
-                    className="min-h-[44px] inline-flex items-center text-[11px] sm:text-xs font-semibold text-[#66716B] hover:text-[#183B32] underline underline-offset-4 cursor-pointer touch-manipulation whitespace-nowrap px-1"
+                    data-testid="stage-prev-btn"
+                    disabled={activeStage === 1}
+                    onClick={handlePrev}
+                    className="min-h-[44px] px-3 sm:px-4 py-2 rounded-xl border border-[#E5E7EB] text-[#18211E] bg-white hover:bg-[#F8F8F6] text-xs font-bold transition-all disabled:opacity-30 disabled:cursor-not-allowed flex items-center gap-1.5 cursor-pointer touch-manipulation whitespace-nowrap shrink-0"
                   >
-                    <span className="sm:hidden">Skip to Estimate →</span>
-                    <span className="hidden sm:inline">Skip to Estimate (Step 5) →</span>
+                    <ArrowLeft className="w-4 h-4 shrink-0" />
+                    <span>Back</span>
+                  </button>
+
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="hidden md:inline text-[11px] text-[#66716B] whitespace-nowrap">
+                      Selections save automatically as you plan.
+                    </span>
+                    <button
+                      type="button"
+                      data-testid="skip-to-estimate-btn"
+                      onClick={() => handleSetStage(5)}
+                      className="min-h-[44px] inline-flex items-center text-[11px] sm:text-xs font-semibold text-[#66716B] hover:text-[#183B32] underline underline-offset-4 cursor-pointer touch-manipulation whitespace-nowrap px-1"
+                    >
+                      <span className="sm:hidden">Skip to Estimate →</span>
+                      <span className="hidden sm:inline">Skip to Estimate (Step 5) →</span>
+                    </button>
+                  </div>
+
+                  <button
+                    type="button"
+                    data-testid="stage-next-btn"
+                    aria-disabled={activeStage === 1 && !canLeaveStep1}
+                    onClick={handleNext}
+                    className={`min-h-[44px] px-4 sm:px-6 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer shadow-xs flex items-center gap-1.5 sm:gap-2 active:scale-95 touch-manipulation whitespace-nowrap shrink-0 ${
+                      activeStage === 1 && !canLeaveStep1
+                        ? 'bg-[#183B32]/55 text-white/95 hover:bg-[#183B32]/75'
+                        : 'bg-[#183B32] hover:bg-[#245747] text-white'
+                    }`}
+                  >
+                    <span>
+                      {activeStage === 4
+                        ? 'Estimate'
+                        : `Next: ${STAGE_CONFIG[activeStage]?.shortLabel || 'Continue'}`}
+                    </span>
+                    <ArrowRight className="w-3.5 h-3.5 text-[#C66B4E] shrink-0" />
                   </button>
                 </div>
-
-                <button
-                  type="button"
-                  data-testid="stage-next-btn"
-                  onClick={handleNext}
-                  className="min-h-[44px] px-4 sm:px-6 py-2.5 sm:py-3 rounded-xl bg-[#183B32] hover:bg-[#245747] text-white text-xs sm:text-sm font-bold transition-all cursor-pointer shadow-xs flex items-center gap-1.5 sm:gap-2 active:scale-95 touch-manipulation whitespace-nowrap shrink-0"
-                >
-                  <span>
-                    {activeStage === 4
-                      ? 'Estimate'
-                      : `Next: ${STAGE_CONFIG[activeStage]?.shortLabel || 'Continue'}`}
-                  </span>
-                  <ArrowRight className="w-3.5 h-3.5 text-[#C66B4E] shrink-0" />
-                </button>
               </div>
             )}
           </div>
@@ -414,6 +496,8 @@ export const PlannerPage: React.FC = () => {
           {/* RIGHT 5/12 (or 4/12 on Step 5): HOME SNAPSHOT & 3D MASSING PREVIEW */}
           {/* ═════════════════════════════════════════════════════════════════ */}
           <div
+            ref={previewScrollRef}
+            data-testid="planner-preview-scroll-container"
             className={`w-full h-full min-h-0 ${
               activeStage === 5 ? 'lg:col-span-4' : 'lg:col-span-5 xl:col-span-4'
             } overflow-y-auto pb-16 lg:pb-0 scrollbar-thin ${

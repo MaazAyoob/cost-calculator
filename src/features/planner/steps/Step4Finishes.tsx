@@ -102,7 +102,7 @@ export const Step4Finishes: React.FC = () => {
           Select your home finishes.
         </h2>
         <p className="text-xs sm:text-sm text-[#5C6964] leading-relaxed">
-          Choose your style for floor tiles, doors, windows, paint, and bathroom fittings.
+          Pick floors, doors, windows, paint, and bathroom fittings.
         </p>
       </div>
 
@@ -110,14 +110,14 @@ export const Step4Finishes: React.FC = () => {
       <div className="space-y-2.5">
         <label className="text-xs font-bold text-[#18211E] uppercase font-mono tracking-wider flex items-center gap-1.5">
           <Layers className="w-3.5 h-3.5 text-[#C66B4E]" />
-          <span>1. Flooring &amp; Tiles</span>
+          <span>1. Floor Tiles &amp; Stone</span>
         </label>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
           {[
             {
               id: 'vitrified',
-              label: 'Vitrified Tiles (800×800mm)',
-              sub: 'Hutty Standard / Premium',
+              label: 'Large Vitrified Tiles',
+              sub: 'Popular Choice',
               desc: 'Shiny easy-clean tiles in every room & slip-safe bathroom floors.',
               active: currentFlooring.includes('Vitrified'),
               graphicKind: 'floor_vitrified' as const,
@@ -169,7 +169,7 @@ export const Step4Finishes: React.FC = () => {
       <div className="space-y-2.5">
         <label className="text-xs font-bold text-[#18211E] uppercase font-mono tracking-wider flex items-center gap-1.5">
           <DoorClosed className="w-3.5 h-3.5 text-[#C66B4E]" />
-          <span>2. Doors &amp; Windows (Joinery)</span>
+          <span>2. Doors &amp; Windows</span>
         </label>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
           {[
@@ -228,14 +228,14 @@ export const Step4Finishes: React.FC = () => {
       <div className="space-y-2.5">
         <label className="text-xs font-bold text-[#18211E] uppercase font-mono tracking-wider flex items-center gap-1.5">
           <Paintbrush className="w-3.5 h-3.5 text-[#C66B4E]" />
-          <span>3. Painting &amp; Surface Finishes</span>
+          <span>3. Wall Paint</span>
         </label>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           {[
             {
               id: 'premium',
               label: 'Asian Paints Premium Emulsion',
-              sub: 'Putty + Primer + 2 Coats',
+              sub: 'Smooth & Rain-Safe',
               desc: 'Smooth washable inside paint & rain-safe outside coat.',
               active: currentPaint === 'Premium Emulsion',
               graphicKind: 'paint_premium' as const,
@@ -243,7 +243,7 @@ export const Step4Finishes: React.FC = () => {
             {
               id: 'royale',
               label: 'Asian Paints Royale Luxury',
-              sub: 'Teflon Coating + High Sheen',
+              sub: 'Stain-Proof Luxury',
               desc: 'Stain-proof silky walls & extra-tough outside shield.',
               active: currentPaint.includes('Royale'),
               graphicKind: 'paint_royale' as const,

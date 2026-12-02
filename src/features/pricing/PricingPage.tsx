@@ -78,7 +78,7 @@ export const PricingPage: React.FC = () => {
           </h1>
 
           <p className="body-lg text-[#66716B] leading-relaxed max-w-2xl mx-auto">
-            Plan your home and explore cost ranges for free. Unlock the complete contractor-grade construction planning report for ₹199. Independent expert consultation is available separately.
+            See your home cost and area on screen for free. Pay ₹199 once to download the full 13-page PDF plan.
           </p>
 
           {purchases.length > 0 && (
@@ -115,7 +115,7 @@ export const PricingPage: React.FC = () => {
                   Free Construction Estimate
                 </h2>
                 <p className="text-xs sm:text-sm text-[#66716B] leading-relaxed">
-                  Configure your plot and house requirements with our 5-step guided planner. Instant on-screen cost ranges and area analysis.
+                  Pick your plot size and rooms in our 5-step planner to see estimated costs and house space right away.
                 </p>
               </div>
 
@@ -124,25 +124,21 @@ export const PricingPage: React.FC = () => {
                   <span className="text-4xl font-black text-[#183B32] font-heading">₹0</span>
                   <span className="text-xs text-[#66716B]">/ forever</span>
                 </div>
-                <span className="text-[10px] font-mono text-[#66716B] block mt-0.5">No credit card or login required</span>
+                <span className="text-[10px] font-mono text-[#66716B] block mt-0.5">No credit card or login needed</span>
               </div>
 
               <div className="space-y-2.5 text-xs sm:text-sm text-[#183B32]">
                 <div className="flex items-start gap-2">
                   <Check className="w-4 h-4 text-[#183B32] shrink-0 mt-0.5" />
-                  <span>5-step guided architectural configuration</span>
+                  <span>5-step easy house planner</span>
                 </div>
                 <div className="flex items-start gap-2">
                   <Check className="w-4 h-4 text-[#183B32] shrink-0 mt-0.5" />
-                  <span>Total built-up area (BUA) and setback calculation</span>
+                  <span>Building size &amp; open space check</span>
                 </div>
                 <div className="flex items-start gap-2">
                   <Check className="w-4 h-4 text-[#183B32] shrink-0 mt-0.5" />
-                  <span>Preliminary construction cost range &amp; trade breakdown</span>
-                </div>
-                <div className="flex items-start gap-2">
-                  <Check className="w-4 h-4 text-[#183B32] shrink-0 mt-0.5" />
-                  <span>Instant on-screen project summary</span>
+                  <span>Instant estimated cost range</span>
                 </div>
               </div>
             </div>
@@ -179,7 +175,7 @@ export const PricingPage: React.FC = () => {
                   Complete Construction Report
                 </h2>
                 <p className="text-xs sm:text-sm text-[#66716B] leading-relaxed">
-                  The complete contractor-grade residential dossier with physical takeoffs, trade schedules, and audit frameworks.
+                  Download the full 13-page home plan PDF with exact materials, work list, and payment stages.
                 </p>
               </div>
 
@@ -188,7 +184,7 @@ export const PricingPage: React.FC = () => {
                   <span className="text-4xl font-black text-[#183B32] font-heading">₹199</span>
                   <span className="text-xs text-[#66716B]">/ project</span>
                 </div>
-                <span className="text-[10px] font-mono text-[#66716B] block mt-0.5">One-time payment • All inclusive • Instant PDF download</span>
+                <span className="text-[10px] font-mono text-[#66716B] block mt-0.5">One-time payment • Instant PDF download</span>
               </div>
 
               <div className="space-y-2.5 text-xs sm:text-sm text-[#183B32]">
@@ -198,23 +194,19 @@ export const PricingPage: React.FC = () => {
                 </div>
                 <div className="flex items-start gap-2">
                   <Check className="w-4 h-4 text-[#183B32] shrink-0 mt-0.5" />
-                  <span><strong>Itemized Works BOQ:</strong> Structural, masonry, plaster, flooring &amp; paint</span>
+                  <span><strong>Work &amp; Cost List:</strong> Every stage with local rates</span>
                 </div>
                 <div className="flex items-start gap-2">
                   <Check className="w-4 h-4 text-[#183B32] shrink-0 mt-0.5" />
-                  <span><strong>Physical Material Takeoff:</strong> Fe 550D steel kg, 53G cement, sand &amp; blocks</span>
+                  <span><strong>Materials Needed:</strong> Steel, cement bags, sand &amp; blocks</span>
                 </div>
                 <div className="flex items-start gap-2">
                   <Check className="w-4 h-4 text-[#183B32] shrink-0 mt-0.5" />
-                  <span><strong>Milestone Payment Schedule:</strong> 6-stage construction payment roadmap</span>
+                  <span><strong>Safe Payment Guide:</strong> Pay builders in clear stages</span>
                 </div>
                 <div className="flex items-start gap-2">
                   <Check className="w-4 h-4 text-[#183B32] shrink-0 mt-0.5" />
-                  <span><strong>Contractor Quote Audit:</strong> Benchmark rates &amp; missing scope redlines</span>
-                </div>
-                <div className="flex items-start gap-2">
-                  <Check className="w-4 h-4 text-[#183B32] shrink-0 mt-0.5" />
-                  <span><strong>Downloadable PDF Dossier:</strong> Comprehensive multi-page architectural report</span>
+                  <span><strong>Full 13-Page PDF:</strong> Ready to share &amp; print</span>
                 </div>
               </div>
             </div>
@@ -258,7 +250,7 @@ export const PricingPage: React.FC = () => {
             </h3>
             
             <p className="text-xs sm:text-sm text-white/70 leading-relaxed">
-              Book a private 1-on-1 advisory session with an independent construction specialist. Review your floor plan, clarify municipal setback rules, and examine contractor estimates with complete objectivity.
+              Book a private 1-on-1 call with an architect or civil engineer to review your plot, rules, and builder quotes.
             </p>
 
             <div className="pt-2 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-t border-white/10 pt-4">
@@ -294,20 +286,20 @@ export const PricingPage: React.FC = () => {
           <div className="space-y-3">
             {[
               {
-                q: 'How does the ₹199 Complete Construction Report differ from the Free calculator?',
-                a: 'The Free calculator provides preliminary cost brackets and built-up area geometry on-screen. The ₹199 Complete Construction Planning & Estimation Report unlocks the complete downloadable PDF dossier including itemized works BOQ, exact physical material quantities (steel kg, cement bags, sand CFT), contractor quotation audit benchmarks, and milestone payment schedules.',
+                q: 'What extra does the ₹199 PDF Report include?',
+                a: 'The free calculator shows your estimated cost and house area on screen. The ₹199 report gives you a full 13-page PDF with exact material counts, step-by-step work prices, and a safe builder payment schedule.',
               },
               {
-                q: 'Do the underlying construction quantities change if I pick a different pricing tier?',
-                a: 'Never. Hutty uses a single canonical calculation engine. The physical quantities of concrete, steel, blocks, and labour are purely calculated based on your architectural inputs and structural engineering rules. Your payment unlocks the complete dossier and PDF export; it does not alter the physical math.',
+                q: 'Do material quantities stay accurate?',
+                a: 'Yes. Steel, cement, sand, and block counts are calculated strictly from your house size and rooms.',
               },
               {
                 q: 'Can I download a PDF with the Free calculator?',
-                a: 'No. The Free calculator is designed for on-screen exploration and preliminary estimation. Downloading the formal, contractor-grade PDF report requires the one-time ₹199 purchase.',
+                a: 'The Free calculator lets you plan and check estimates on screen. Downloading the 13-page PDF requires a one-time ₹199 payment.',
               },
               {
-                q: 'Is the ₹1,499 Consultation included with the report?',
-                a: 'No. The ₹1,499 Expert Consultation is an independent advisory service with licensed architects and estimation specialists, booked separately.',
+                q: 'Is the ₹1,499 Expert Consultation included?',
+                a: 'No. The ₹1,499 1-on-1 video call with an architect or engineer is an optional separate service.',
               },
             ].map((faq, idx) => (
               <div key={idx} className="bg-white p-5 rounded-2xl border border-[#E5E7EB] space-y-1.5 shadow-2xs">

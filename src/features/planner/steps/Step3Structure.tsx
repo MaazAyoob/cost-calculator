@@ -189,7 +189,7 @@ export const Step3Structure: React.FC = () => {
           Choose your construction quality.
         </h2>
         <p className="text-xs sm:text-sm text-[#5C6964] leading-relaxed">
-          Pick your overall finish level and preferred brands for steel, cement, and wall blocks.
+          Pick your build level and preferred brands for steel, cement, and blocks.
         </p>
       </div>
 
@@ -197,7 +197,7 @@ export const Step3Structure: React.FC = () => {
       <div className="space-y-2.5">
         <label className="text-xs font-bold text-[#18211E] uppercase font-mono tracking-wider flex items-center gap-1.5">
           <Sparkles className="w-3.5 h-3.5 text-[#C66B4E]" />
-          <span>1. Construction Quality Tier</span>
+          <span>1. Home Quality Level</span>
         </label>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -244,10 +244,10 @@ export const Step3Structure: React.FC = () => {
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-[#18211E] flex items-center gap-1.5">
               <Hammer className="w-3.5 h-3.5 text-[#C66B4E]" />
-              <span>Steel Rebar (IS 1786)</span>
+              <span>Strong Steel Bars</span>
             </span>
             <span className="text-[10px] font-mono font-bold text-[#183B32] bg-[#E8EFE9] px-2 py-0.5 rounded">
-              {(quantities.steelTonnes || 0) > 0 ? `${quantities.steelTonnes.toFixed(2)} Tonnes` : 'IS 1786 Rated'}
+              {(quantities.steelTonnes || 0) > 0 ? `${quantities.steelTonnes.toFixed(2)} Tonnes` : 'Safety Tested'}
             </span>
           </div>
 
@@ -282,10 +282,10 @@ export const Step3Structure: React.FC = () => {
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-[#18211E] flex items-center gap-1.5">
               <Layers className="w-3.5 h-3.5 text-[#C66B4E]" />
-              <span>Cement (IS 269)</span>
+              <span>Cement Brand</span>
             </span>
             <span className="text-[10px] font-mono font-bold text-[#183B32] bg-[#E8EFE9] px-2 py-0.5 rounded">
-              {(quantities.cementBags || 0) > 0 ? `${quantities.cementBags.toLocaleString()} Bags` : 'IS 269 Rated'}
+              {(quantities.cementBags || 0) > 0 ? `${quantities.cementBags.toLocaleString()} Bags` : 'Top Grade'}
             </span>
           </div>
 
@@ -322,10 +322,10 @@ export const Step3Structure: React.FC = () => {
         <div className="flex items-center justify-between">
           <span className="text-xs font-bold text-[#18211E] flex items-center gap-1.5">
             <Boxes className="w-3.5 h-3.5 text-[#C66B4E]" />
-            <span>Wall Masonry Blocks / Bricks</span>
+            <span>Wall Blocks &amp; Bricks</span>
           </span>
           <span className="text-[10px] font-mono font-bold text-[#183B32] bg-[#E8EFE9] px-2 py-0.5 rounded">
-            IS 2185 Certified
+            Strong Walls
           </span>
         </div>
 
@@ -377,7 +377,7 @@ export const Step3Structure: React.FC = () => {
       <div className="p-3 bg-[#E8EFE9] rounded-xl border border-[#B7CDBB] flex items-center gap-2.5 text-xs text-[#183B32]">
         <ShieldCheck className="w-4 h-4 text-[#347A62] shrink-0" />
         <span>
-          Physical steel and cement quantities are governed strictly by Indian civil engineering standards (IS 456 &amp; IS 1786). Brand selections adjust commercial unit rates.
+          Material amounts stay safe and accurate — picking a brand only updates the price.
         </span>
       </div>
 

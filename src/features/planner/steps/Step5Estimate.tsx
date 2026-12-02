@@ -216,7 +216,9 @@ export const Step5Estimate: React.FC<Step5EstimateProps> = ({
             Your Home Construction Estimate
           </h2>
           <p className="text-xs sm:text-sm text-[#5C6964]">
-            Based on your {plotWidth || 30} &times; {plotLength || 40} ft plot, {effectiveFloors} floors, and selected materials in {city || 'Bangalore'}.
+            {plotWidth > 0 && plotLength > 0
+              ? `Based on your ${plotWidth} × ${plotLength} ft plot, ${effectiveFloors} floors, and selected materials in ${city || 'Bangalore'}.`
+              : `Enter your plot dimensions in Step 1 to calculate the full estimate for your home in ${city || 'Bangalore'}.`}
           </p>
         </div>
 
@@ -306,7 +308,7 @@ export const Step5Estimate: React.FC<Step5EstimateProps> = ({
               How do you plan to build?
             </h3>
             <p className="text-xs text-[#66716B] mt-0.5">
-              Compare direct self-management with hiring a turnkey contractor (adds contractor margin &amp; optional 18% GST).
+              Compare managing the build yourself vs. hiring a full-service builder (+10% fee).
             </p>
           </div>
 
@@ -395,7 +397,7 @@ export const Step5Estimate: React.FC<Step5EstimateProps> = ({
             </h3>
 
             <p className="text-xs sm:text-sm text-[#4B5563] max-w-xl">
-              Get your complete 13-page planning guide with an itemized list of work &amp; costs (BOQ), materials needed, open space rules, and milestone payment plan.
+              Download your 13-page home plan with exact work steps, materials needed, open space rules, and safe payment stages.
             </p>
           </div>
 
@@ -417,19 +419,19 @@ export const Step5Estimate: React.FC<Step5EstimateProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-[#C5A46D]/20">
           <div className="flex items-start gap-2 text-xs text-[#183B32]">
             <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-            <span><strong>Itemized List of Work (BOQ)</strong> with measurements &amp; Bangalore market rates</span>
+            <span><strong>Itemized List of Work (BOQ):</strong> Clear tasks &amp; local rates</span>
           </div>
           <div className="flex items-start gap-2 text-xs text-[#183B32]">
             <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-            <span><strong>Materials Needed:</strong> Exact steel tonnes, cement bags, sand &amp; blocks</span>
+            <span><strong>Materials Needed:</strong> Steel, cement bags, sand &amp; blocks</span>
           </div>
           <div className="flex items-start gap-2 text-xs text-[#183B32]">
             <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-            <span><strong>Open Space Rules (Setbacks):</strong> BBMP/BDA rules &amp; allowable building area</span>
+            <span><strong>Open Space Rules (Setbacks):</strong> Plot space you can build on</span>
           </div>
           <div className="flex items-start gap-2 text-xs text-[#183B32]">
             <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-            <span><strong>Clear Cost Breakdown:</strong> Materials, labour, fittings &amp; tax details</span>
+            <span><strong>Clear Cost Breakdown:</strong> Materials, workers, fittings &amp; tax</span>
           </div>
         </div>
 
@@ -503,9 +505,9 @@ export const Step5Estimate: React.FC<Step5EstimateProps> = ({
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-bold text-[#183B32] flex items-center gap-1.5">
             <Layers className="w-4 h-4 text-[#C66B4E]" />
-            <span>Where Your Budget Goes &bull; Core Cost Heads</span>
+            <span>Where Your Money Goes</span>
           </h3>
-          <span className="text-xs font-mono text-[#66716B]">100% Accounted</span>
+          <span className="text-xs font-mono text-[#66716B]">Full Cost Split</span>
         </div>
 
         {/* Visual Progress Bar */}
@@ -527,47 +529,47 @@ export const Step5Estimate: React.FC<Step5EstimateProps> = ({
           <div className="p-3.5 bg-[#F8F8F6] rounded-2xl border border-[#E5E7EB]">
             <div className="flex items-center gap-2 mb-1">
               <div className="w-2.5 h-2.5 rounded-full bg-[#183B32]" />
-              <strong className="text-[#183B32]">Materials Needed ({matPct}%)</strong>
+              <strong className="text-[#183B32]">Materials ({matPct}%)</strong>
             </div>
             <span className="text-base font-black font-mono text-[#183B32] block">
               {formatCurrency(materialCost)}
             </span>
-            <span className="text-[11px] text-[#66716B]">Cement, steel, sand, aggregate &amp; masonry blocks</span>
+            <span className="text-[11px] text-[#66716B]">Cement, steel, sand &amp; blocks</span>
           </div>
 
           <div className="p-3.5 bg-[#F8F8F6] rounded-2xl border border-[#E5E7EB]">
             <div className="flex items-center gap-2 mb-1">
               <div className="w-2.5 h-2.5 rounded-full bg-[#C66B4E]" />
-              <strong className="text-[#183B32]">Labour &amp; Work Costs ({labPct}%)</strong>
+              <strong className="text-[#183B32]">Workers &amp; Labour ({labPct}%)</strong>
             </div>
             <span className="text-base font-black font-mono text-[#183B32] block">
               {formatCurrency(labourCost)}
             </span>
-            <span className="text-[11px] text-[#66716B]">Masons, bar-benders, shuttering, carpenters &amp; helpers</span>
+            <span className="text-[11px] text-[#66716B]">Builders, masons &amp; helpers</span>
           </div>
 
           <div className="p-3.5 bg-[#F8F8F6] rounded-2xl border border-[#E5E7EB]">
             <div className="flex items-center gap-2 mb-1">
               <div className="w-2.5 h-2.5 rounded-full bg-[#52605B]" />
-              <strong className="text-[#183B32]">Fittings &amp; Services ({fixPct}%)</strong>
+              <strong className="text-[#183B32]">Fittings &amp; Paint ({fixPct}%)</strong>
             </div>
             <span className="text-base font-black font-mono text-[#183B32] block">
               {formatCurrency(fittingsCost)}
             </span>
-            <span className="text-[11px] text-[#66716B]">Plumbing, wiring, doors, windows &amp; paint</span>
+            <span className="text-[11px] text-[#66716B]">Doors, pipes, wires &amp; paint</span>
           </div>
 
           {commercialCost > 0 && (
             <div className="p-3.5 bg-[#FAF4E8]/70 rounded-2xl border border-[#C5A46D]/40">
               <div className="flex items-center gap-2 mb-1">
                 <div className="w-2.5 h-2.5 rounded-full bg-[#C5A46D]" />
-                <strong className="text-[#183B32]">Margin &amp; GST ({commPct}%)</strong>
+                <strong className="text-[#183B32]">Builder Fee &amp; Tax ({commPct}%)</strong>
               </div>
               <span className="text-base font-black font-mono text-[#183B32] block">
                 {formatCurrency(commercialCost)}
               </span>
               <span className="text-[11px] text-[#66716B]">
-                Turnkey contractor margin{applyContractorGST ? ' & 18% GST' : ''}
+                Contractor fee{applyContractorGST ? ' & 18% GST' : ''}
               </span>
             </div>
           )}
@@ -576,31 +578,31 @@ export const Step5Estimate: React.FC<Step5EstimateProps> = ({
         {/* Trade Category Breakdown Grid */}
         <div className="pt-3 border-t border-[#E5E7EB] space-y-2">
           <span className="text-xs font-bold text-[#183B32] block">
-            Approximate Construction Stage Allocations:
+            Stage-by-Stage Estimate:
           </span>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
             <div className="p-2.5 rounded-xl border border-[#E5E7EB] bg-[#FDFDFD]">
-              <span className="text-[10px] text-[#66716B] block">Foundation &amp; RCC Structure</span>
+              <span className="text-[10px] text-[#66716B] block">Base, Pillars &amp; Roof</span>
               <strong className="text-[#183B32] font-mono">{formatCurrency(catFoundation)}</strong>
             </div>
             <div className="p-2.5 rounded-xl border border-[#E5E7EB] bg-[#FDFDFD]">
-              <span className="text-[10px] text-[#66716B] block">Masonry &amp; Plastering</span>
+              <span className="text-[10px] text-[#66716B] block">Walls &amp; Plaster</span>
               <strong className="text-[#183B32] font-mono">{formatCurrency(catMasonry)}</strong>
             </div>
             <div className="p-2.5 rounded-xl border border-[#E5E7EB] bg-[#FDFDFD]">
-              <span className="text-[10px] text-[#66716B] block">Flooring &amp; Wall Cladding</span>
+              <span className="text-[10px] text-[#66716B] block">Floor Tiles &amp; Stone</span>
               <strong className="text-[#183B32] font-mono">{formatCurrency(catFinishes)}</strong>
             </div>
             <div className="p-2.5 rounded-xl border border-[#E5E7EB] bg-[#FDFDFD]">
-              <span className="text-[10px] text-[#66716B] block">Doors, Windows &amp; Joinery</span>
+              <span className="text-[10px] text-[#66716B] block">Doors &amp; Windows</span>
               <strong className="text-[#183B32] font-mono">{formatCurrency(catDoorsWindows)}</strong>
             </div>
             <div className="p-2.5 rounded-xl border border-[#E5E7EB] bg-[#FDFDFD]">
-              <span className="text-[10px] text-[#66716B] block">Electrical &amp; Plumbing Lines</span>
+              <span className="text-[10px] text-[#66716B] block">Wires &amp; Water Pipes</span>
               <strong className="text-[#183B32] font-mono">{formatCurrency(catServices)}</strong>
             </div>
             <div className="p-2.5 rounded-xl border border-[#E5E7EB] bg-[#FDFDFD]">
-              <span className="text-[10px] text-[#66716B] block">Painting &amp; Finishing</span>
+              <span className="text-[10px] text-[#66716B] block">Wall Painting</span>
               <strong className="text-[#183B32] font-mono">{formatCurrency(catPainting)}</strong>
             </div>
           </div>
@@ -612,42 +614,42 @@ export const Step5Estimate: React.FC<Step5EstimateProps> = ({
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-bold text-[#183B32] flex items-center gap-1.5">
             <Package className="w-4 h-4 text-[#C66B4E]" />
-            <span>Materials Needed &bull; Quantities for Your House</span>
+            <span>Materials Needed for Your Home</span>
           </h3>
-          <span className="text-[11px] text-[#66716B]">Derived from IS 456 Structural Physics</span>
+          <span className="text-[11px] text-[#66716B]">Approximate counts</span>
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div className="p-3.5 bg-[#E8EFE9] rounded-2xl border border-[#B7CDBB]">
-            <span className="text-[10px] uppercase font-bold text-[#183B32]/70 block">Steel Needed</span>
+            <span className="text-[10px] uppercase font-bold text-[#183B32]/70 block">Steel Bars</span>
             <span className="text-lg sm:text-xl font-black font-mono text-[#183B32] block mt-0.5">
               {quantities.steelTonnes || Number(((buaSqFt * 3.2) / 1000).toFixed(2))} Tonnes
             </span>
-            <span className="text-[10px] text-[#66716B] block">Fe550D TMT Rebar</span>
+            <span className="text-[10px] text-[#66716B] block">Strong steel bars</span>
           </div>
 
           <div className="p-3.5 bg-[#E8EFE9] rounded-2xl border border-[#B7CDBB]">
-            <span className="text-[10px] uppercase font-bold text-[#183B32]/70 block">Cement Needed</span>
+            <span className="text-[10px] uppercase font-bold text-[#183B32]/70 block">Cement</span>
             <span className="text-lg sm:text-xl font-black font-mono text-[#183B32] block mt-0.5">
               {(quantities.cementBags || Math.round(buaSqFt * 0.4)).toLocaleString()} Bags
             </span>
-            <span className="text-[10px] text-[#66716B] block">50kg Portland Bags</span>
+            <span className="text-[10px] text-[#66716B] block">50kg bags</span>
           </div>
 
           <div className="p-3.5 bg-[#F8F8F6] rounded-2xl border border-[#E5E7EB]">
-            <span className="text-[10px] uppercase font-bold text-[#66716B] block">M-Sand / Plastering</span>
+            <span className="text-[10px] uppercase font-bold text-[#66716B] block">Building Sand</span>
             <span className="text-lg sm:text-xl font-black font-mono text-[#183B32] block mt-0.5">
-              {(quantities.sandCuFt || Math.round(buaSqFt * 1.8)).toLocaleString()} CFT
+              {(quantities.sandCuFt || Math.round(buaSqFt * 1.8)).toLocaleString()} Cu.ft
             </span>
-            <span className="text-[10px] text-[#66716B] block">Manufactured Sand</span>
+            <span className="text-[10px] text-[#66716B] block">Concrete &amp; plaster sand</span>
           </div>
 
           <div className="p-3.5 bg-[#F8F8F6] rounded-2xl border border-[#E5E7EB]">
-            <span className="text-[10px] uppercase font-bold text-[#66716B] block">Masonry Blocks</span>
+            <span className="text-[10px] uppercase font-bold text-[#66716B] block">Wall Blocks</span>
             <span className="text-lg sm:text-xl font-black font-mono text-[#183B32] block mt-0.5">
               {(quantities.finalBlocksRequired || quantities.masonryUnitsCount || Math.round(buaSqFt * 4.2)).toLocaleString()} Pcs
             </span>
-            <span className="text-[10px] text-[#66716B] block">Solid 6" &amp; 4" Units</span>
+            <span className="text-[10px] text-[#66716B] block">Outer &amp; inner walls</span>
           </div>
         </div>
       </div>
@@ -657,28 +659,28 @@ export const Step5Estimate: React.FC<Step5EstimateProps> = ({
         <div className="p-4 bg-white rounded-2xl border border-[#E5E7EB] space-y-2">
           <span className="text-xs font-bold text-[#183B32] flex items-center gap-1.5">
             <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-            What Is Included in this Estimate:
+            Included in this cost:
           </span>
           <ul className="space-y-1.5 text-xs text-[#4B5563]">
-            <li className="flex items-start gap-1.5">&bull; Complete RCC structural foundation, columns &amp; roof slabs</li>
-            <li className="flex items-start gap-1.5">&bull; Solid masonry blocks walling with 2 coats internal &amp; external plastering</li>
-            <li className="flex items-start gap-1.5">&bull; Vitrified tile flooring in living/bedrooms &amp; anti-skid in wet areas</li>
-            <li className="flex items-start gap-1.5">&bull; Complete concealed CPVC water plumbing &amp; sanitary fittings</li>
-            <li className="flex items-start gap-1.5">&bull; Fire-retardant wiring, switchboards &amp; MCB distribution boxes</li>
+            <li className="flex items-start gap-1.5">&bull; Foundation, pillars &amp; roof slabs</li>
+            <li className="flex items-start gap-1.5">&bull; Brick/block walls &amp; smooth plaster</li>
+            <li className="flex items-start gap-1.5">&bull; Floor tiles &amp; slip-safe bath tiles</li>
+            <li className="flex items-start gap-1.5">&bull; Water pipes &amp; bathroom fittings</li>
+            <li className="flex items-start gap-1.5">&bull; House wiring, switches &amp; MCB box</li>
           </ul>
         </div>
 
         <div className="p-4 bg-white rounded-2xl border border-[#E5E7EB] space-y-2">
           <span className="text-xs font-bold text-[#183B32] flex items-center gap-1.5">
             <XCircle className="w-4 h-4 text-amber-600" />
-            What Is Excluded (Quoted Separately):
+            Not included (counted separately):
           </span>
           <ul className="space-y-1.5 text-xs text-[#4B5563]">
-            <li className="flex items-start gap-1.5">&bull; Compound boundary wall and steel main entrance gate</li>
-            <li className="flex items-start gap-1.5">&bull; Deep borewell drilling, casing pipe &amp; submersible pump</li>
-            <li className="flex items-start gap-1.5">&bull; BESCOM permanent 3-phase electricity meter deposit</li>
-            <li className="flex items-start gap-1.5">&bull; Interior modular woodwork (kitchen cabinets, wardrobes)</li>
-            <li className="flex items-start gap-1.5">&bull; Lift machine installation (civil shaft structure is included)</li>
+            <li className="flex items-start gap-1.5">&bull; Boundary compound wall &amp; gate</li>
+            <li className="flex items-start gap-1.5">&bull; Borewell drilling &amp; motor pump</li>
+            <li className="flex items-start gap-1.5">&bull; Electricity board meter deposit</li>
+            <li className="flex items-start gap-1.5">&bull; Kitchen cabinets &amp; wardrobes</li>
+            <li className="flex items-start gap-1.5">&bull; Lift machine (wall shaft included)</li>
           </ul>
         </div>
       </div>
@@ -689,11 +691,11 @@ export const Step5Estimate: React.FC<Step5EstimateProps> = ({
           <div className="flex items-center gap-2">
             <User className="w-4 h-4 text-[#C66B4E]" />
             <span className="text-xs font-bold text-[#183B32]">
-              Need a Civil Engineer or Architect to Review Your Site?
+              Need an Engineer or Architect to Check Your Plan?
             </span>
           </div>
           <p className="text-xs text-[#66716B]">
-            Get 45-minute 1-on-1 guidance from a senior structural engineer on plot feasibility, BBMP bylaws, and contractor quotes.
+            Book a 45-minute 1-on-1 call to review your plot, local rules, and builder quotes.
           </p>
         </div>
 
@@ -712,17 +714,17 @@ export const Step5Estimate: React.FC<Step5EstimateProps> = ({
         <div className="flex items-center justify-between">
           <span className="text-xs font-bold text-[#183B32] flex items-center gap-1.5">
             <Sparkles className="w-3.5 h-3.5 text-[#C66B4E]" />
-            <span>Want to modify your selections? Jump back to any step:</span>
+            <span>Change any choice:</span>
           </span>
           <span className="text-[10px] text-[#66716B]">Updates live</span>
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
           {[
-            { step: 1, label: '01 Plot & Setbacks', icon: Compass },
-            { step: 2, label: '02 Home & Spaces', icon: Home },
-            { step: 3, label: '03 Structure & Quality', icon: Building2 },
-            { step: 4, label: '04 Finishes & Materials', icon: Layers },
+            { step: 1, label: '01 Plot & Space', icon: Compass },
+            { step: 2, label: '02 Home & Rooms', icon: Home },
+            { step: 3, label: '03 Quality & Brands', icon: Building2 },
+            { step: 4, label: '04 Finishes', icon: Layers },
           ].map((item) => {
             const Icon = item.icon;
             return (
@@ -751,7 +753,7 @@ export const Step5Estimate: React.FC<Step5EstimateProps> = ({
       <div className="p-4 rounded-2xl bg-[#F8F8F6] border border-[#E5E7EB] flex items-start gap-3 text-left">
         <Info className="w-4 h-4 text-[#66716B] shrink-0 mt-0.5" />
         <p className="text-[11px] text-[#66716B] leading-relaxed">
-          <strong>Early Planning Notice:</strong> This preliminary estimate is computed using standard Bangalore residential schedules (IS 456 / BBMP bylaws). Final construction cost may vary based on exact architectural blueprints, soil bearing capacity test (SBC), and contractor negotiations.
+          <strong>Planning Note:</strong> This early estimate uses standard local rates. Final costs depend on drawings, soil checks, and builder quotes.
         </p>
       </div>
 

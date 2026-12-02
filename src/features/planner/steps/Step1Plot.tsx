@@ -1,8 +1,15 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useWizardStore, ConfiguratorCity, AuthorityOption } from '../../../store/useWizardStore';
 import { useArea } from '../../../store/useCalculationStore';
 import { evaluatePlotSetbackDetails } from '../../../calculation-engine/data/setbackRules';
 import { PlotSetbackDiagram } from '../../../components/common/PlotSetbackDiagram';
+import {
+  PRESET_PLOT_SIZES,
+  PLOT_LENGTH_MAX_FT,
+  PLOT_WIDTH_MAX_FT,
+  findMatchingPlotPreset,
+  validatePlotDimensions,
+} from '../plotValidation';
 import {
   MapPin,
   Compass,
@@ -24,12 +31,7 @@ interface PresetPlot {
   popular?: boolean;
 }
 
-const PRESET_PLOTS: PresetPlot[] = [
-  { label: "20' × 30'", width: 20, length: 30, areaSqFt: 600 },
-  { label: "30' × 40'", width: 30, length: 40, areaSqFt: 1200, popular: true },
-  { label: "30' × 50'", width: 30, length: 50, areaSqFt: 1500 },
-  { label: "40' × 60'", width: 40, length: 60, areaSqFt: 2400 },
-];
+const PRESET_PLOTS: readonly PresetPlot[] = PRESET_PLOT_SIZES;
 
 const ROAD_WIDTH_PRESETS = [
   { value: 20, label: '20 ft', desc: 'Residential lane' },
@@ -39,14 +41,23 @@ const ROAD_WIDTH_PRESETS = [
 ];
 
 const CITY_OPTIONS: { id: ConfiguratorCity; authority: AuthorityOption; label: string; desc: string }[] = [
-  { id: 'Bangalore', authority: 'BBMP/BDA', label: 'Bangalore', desc: 'BBMP / BDA Municipal Area' },
-  { id: 'Mysore', authority: 'MUDA', label: 'Mysore', desc: 'MUDA Municipal Area' },
-  { id: 'Other', authority: 'Other / None', label: 'Other City', desc: 'Setback rules may vary' },
+  { id: 'Bangalore', authority: 'BBMP/BDA', label: 'Bangalore', desc: 'BBMP / BDA Area' },
+  { id: 'Mysore', authority: 'MUDA', label: 'Mysore', desc: 'MUDA Area' },
+  { id: 'Other', authority: 'Other / None', label: 'Other City', desc: 'Rules may vary' },
 ];
 
-export const Step1Plot: React.FC = () => {
+interface Step1PlotProps {
+  validationError?: string | null;
+  onClearValidationError?: () => void;
+}
+
+export const Step1Plot: React.FC<Step1PlotProps> = ({
+  validationError = null,
+  onClearValidationError,
+}) => {
   const store = useWizardStore();
   const {
+    sessionId,
     city,
     authority,
     plotLength,
@@ -69,33 +80,98 @@ export const Step1Plot: React.FC = () => {
   const [showDetailedSetbacks, setShowDetailedSetbacks] = useState(false);
   const [showAdvancedSetbacks, setShowAdvancedSetbacks] = useState(false);
 
-  // Fallback defaults if unselected
-  const currentLength = plotLength || 40;
-  const currentWidth = plotWidth || 30;
+  const [widthInput, setWidthInput] = useState<string>(
+    plotWidth > 0 ? String(plotWidth) : ''
+  );
+  const [lengthInput, setLengthInput] = useState<string>(
+    plotLength > 0 ? String(plotLength) : ''
+  );
+  const [touchedDimensions, setTouchedDimensions] = useState(false);
+
+  // Sync draft inputs when store resets (Start over) or preset/external dimension updates occur
+  useEffect(() => {
+    setWidthInput(plotWidth > 0 ? String(plotWidth) : '');
+    setLengthInput(plotLength > 0 ? String(plotLength) : '');
+    if (plotWidth === 0 && plotLength === 0) {
+      setTouchedDimensions(false);
+    }
+  }, [sessionId]);
+
+  useEffect(() => {
+    if (plotWidth > 0 && Number(widthInput) !== plotWidth) {
+      setWidthInput(String(plotWidth));
+    }
+    if (plotLength > 0 && Number(lengthInput) !== plotLength) {
+      setLengthInput(String(plotLength));
+    }
+  }, [plotWidth, plotLength]);
+
+  const currentLength = Number.isFinite(plotLength) && plotLength > 0 ? plotLength : 0;
+  const currentWidth = Number.isFinite(plotWidth) && plotWidth > 0 ? plotWidth : 0;
+  const dimensionValidation = validatePlotDimensions(widthInput, lengthInput);
+  const hasValidDimensions =
+    currentWidth > 0 && currentLength > 0 && dimensionValidation.isValid;
+  const matchedPreset = hasValidDimensions
+    ? findMatchingPlotPreset(currentWidth, currentLength)
+    : null;
   const currentRoadWidth = roadWidthFt || 30;
   const currentCity = city || 'Bangalore';
-  const plotArea = currentLength * currentWidth;
+  const plotArea = hasValidDimensions ? Math.round(currentLength * currentWidth) : 0;
 
-  // Evaluate authoritative setbacks according to our locked Bengaluru & Mysuru rules
+  // Only compute setback geometry once valid dimensions are entered
   const setbackEval = evaluatePlotSetbackDetails({
     city: currentCity,
-    plotLength: currentLength,
-    plotWidth: currentWidth,
+    plotLength: hasValidDimensions ? currentLength : 40,
+    plotWidth: hasValidDimensions ? currentWidth : 30,
     selectedSideSetback: selectedSideSetback || 'left',
   });
 
   const handleSelectPreset = (preset: PresetPlot) => {
+    setWidthInput(String(preset.width));
+    setLengthInput(String(preset.length));
+    setTouchedDimensions(false);
     setPlotDimensions(preset.length, preset.width);
+    onClearValidationError?.();
   };
 
-  const handleCustomWidthChange = (val: number) => {
-    const valid = Math.max(0, Math.min(200, val));
-    setPlotDimensions(currentLength, valid);
+  const handleCustomWidthChange = (raw: string) => {
+    setWidthInput(raw);
+    setTouchedDimensions(true);
+    const trimmed = raw.trim();
+    if (trimmed === '') {
+      setPlotDimensions(currentLength, 0);
+      return;
+    }
+    const parsed = Number(trimmed);
+    if (!Number.isFinite(parsed) || parsed <= 0) {
+      setPlotDimensions(currentLength, 0);
+      return;
+    }
+    const clamped = Math.min(PLOT_WIDTH_MAX_FT, parsed);
+    setPlotDimensions(currentLength, clamped);
+    if (currentLength > 0) {
+      onClearValidationError?.();
+    }
   };
 
-  const handleCustomLengthChange = (val: number) => {
-    const valid = Math.max(0, Math.min(300, val));
-    setPlotDimensions(valid, currentWidth);
+  const handleCustomLengthChange = (raw: string) => {
+    setLengthInput(raw);
+    setTouchedDimensions(true);
+    const trimmed = raw.trim();
+    if (trimmed === '') {
+      setPlotDimensions(0, currentWidth);
+      return;
+    }
+    const parsed = Number(trimmed);
+    if (!Number.isFinite(parsed) || parsed <= 0) {
+      setPlotDimensions(0, currentWidth);
+      return;
+    }
+    const clamped = Math.min(PLOT_LENGTH_MAX_FT, parsed);
+    setPlotDimensions(clamped, currentWidth);
+    if (currentWidth > 0) {
+      onClearValidationError?.();
+    }
   };
 
   return (
@@ -109,7 +185,7 @@ export const Step1Plot: React.FC = () => {
           Tell us about your plot.
         </h2>
         <p className="text-xs sm:text-sm text-[#5C6964] leading-relaxed">
-          Pick your city and plot size to see the open space required around your house and how much area you can build on.
+          Pick your city and plot size to see how much space you can build on.
         </p>
       </div>
 
@@ -117,7 +193,7 @@ export const Step1Plot: React.FC = () => {
       <div className="space-y-2.5">
         <label className="text-xs font-bold text-[#18211E] uppercase font-mono tracking-wider flex items-center gap-1.5">
           <MapPin className="w-3.5 h-3.5 text-[#C66B4E]" />
-          <span>1. City &amp; Location Rules</span>
+          <span>1. City &amp; Location</span>
         </label>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
           {CITY_OPTIONS.map((c) => {
@@ -155,18 +231,22 @@ export const Step1Plot: React.FC = () => {
             <span>2. Plot Dimensions</span>
           </label>
           <span className="text-xs font-mono font-bold text-[#183B32] bg-[#E8EFE9] px-2.5 py-0.5 rounded-md border border-[#B7CDBB]">
-            Area: {plotArea.toLocaleString()} sq.ft {plotArea > 0 ? `(~${(plotArea / 10.7639).toFixed(1)} sq.m)` : ''}
+            {plotArea > 0
+              ? `Area: ${plotArea.toLocaleString()} sq.ft (~${(plotArea / 10.7639).toFixed(1)} sq.m)`
+              : 'Select a size or enter below'}
           </span>
         </div>
 
         {/* Popular Presets */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
           {PRESET_PLOTS.map((p) => {
-            const isSelected = currentWidth === p.width && currentLength === p.length;
+            const isSelected = matchedPreset?.label === p.label;
             return (
               <button
                 key={p.label}
                 type="button"
+                data-testid={`plot-preset-${p.width}x${p.length}`}
+                aria-pressed={isSelected}
                 onClick={() => handleSelectPreset(p)}
                 className={`p-3 rounded-xl border-2 text-center transition-all cursor-pointer select-none ${
                   isSelected
@@ -186,42 +266,71 @@ export const Step1Plot: React.FC = () => {
         </div>
 
         {/* Custom Width & Depth Inputs */}
-        <div className="grid grid-cols-2 gap-3 p-4 bg-[#F8F8F6] rounded-2xl border border-[#E5E7EB]">
-          <div>
-            <label className="text-xs font-semibold text-[#66716B] block mb-1">
-              Plot Width (ft)
-            </label>
-            <div className="relative">
-              <input
-                type="number"
-                min={10}
-                max={200}
-                value={currentWidth || ''}
-                onChange={(e) => handleCustomWidthChange(Number(e.target.value))}
-                className="w-full bg-white border border-[#CBD5CB] rounded-xl px-3.5 py-2.5 text-sm font-mono font-bold text-[#18211E] focus:outline-none focus:border-[#183B32]"
-                placeholder="Width in ft"
-              />
-              <span className="absolute right-3 top-2.5 text-xs text-[#66716B] font-mono pointer-events-none">ft</span>
+        <div
+          className={`space-y-2.5 p-4 rounded-2xl border transition-colors ${
+            validationError || (touchedDimensions && !hasValidDimensions)
+              ? 'bg-amber-50/60 border-amber-400'
+              : 'bg-[#F8F8F6] border-[#E5E7EB]'
+          }`}
+        >
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label htmlFor="plot-width-input" className="text-xs font-semibold text-[#66716B] block mb-1">
+                Plot Width (ft)
+              </label>
+              <div className="relative">
+                <input
+                  id="plot-width-input"
+                  data-testid="plot-width-input"
+                  type="number"
+                  min={1}
+                  max={PLOT_WIDTH_MAX_FT}
+                  step="any"
+                  value={widthInput}
+                  onChange={(e) => handleCustomWidthChange(e.target.value)}
+                  className="w-full bg-white border border-[#CBD5CB] rounded-xl px-3.5 py-2.5 text-sm font-mono font-bold text-[#18211E] focus:outline-none focus:border-[#183B32]"
+                  placeholder="Enter width"
+                />
+                <span className="absolute right-3 top-2.5 text-xs text-[#66716B] font-mono pointer-events-none">ft</span>
+              </div>
+            </div>
+
+            <div>
+              <label htmlFor="plot-length-input" className="text-xs font-semibold text-[#66716B] block mb-1">
+                Plot Length (ft)
+              </label>
+              <div className="relative">
+                <input
+                  id="plot-length-input"
+                  data-testid="plot-length-input"
+                  type="number"
+                  min={1}
+                  max={PLOT_LENGTH_MAX_FT}
+                  step="any"
+                  value={lengthInput}
+                  onChange={(e) => handleCustomLengthChange(e.target.value)}
+                  className="w-full bg-white border border-[#CBD5CB] rounded-xl px-3.5 py-2.5 text-sm font-mono font-bold text-[#18211E] focus:outline-none focus:border-[#183B32]"
+                  placeholder="Enter length"
+                />
+                <span className="absolute right-3 top-2.5 text-xs text-[#66716B] font-mono pointer-events-none">ft</span>
+              </div>
             </div>
           </div>
 
-          <div>
-            <label className="text-xs font-semibold text-[#66716B] block mb-1">
-              Plot Length (ft)
-            </label>
-            <div className="relative">
-              <input
-                type="number"
-                min={10}
-                max={300}
-                value={currentLength || ''}
-                onChange={(e) => handleCustomLengthChange(Number(e.target.value))}
-                className="w-full bg-white border border-[#CBD5CB] rounded-xl px-3.5 py-2.5 text-sm font-mono font-bold text-[#18211E] focus:outline-none focus:border-[#183B32]"
-                placeholder="Length in ft"
-              />
-              <span className="absolute right-3 top-2.5 text-xs text-[#66716B] font-mono pointer-events-none">ft</span>
+          {(validationError || (touchedDimensions && !hasValidDimensions)) && (
+            <div
+              role="alert"
+              data-testid="plot-dimensions-error"
+              className="flex items-start gap-2 text-xs font-semibold text-amber-900 bg-amber-100/80 border border-amber-300 rounded-xl px-3 py-2"
+            >
+              <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+              <span>
+                {validationError ||
+                  dimensionValidation.summaryError ||
+                  'Please enter both plot width and plot length greater than 0 ft.'}
+              </span>
             </div>
-          </div>
+          )}
         </div>
       </div>
 
@@ -268,14 +377,14 @@ export const Step1Plot: React.FC = () => {
             <h3 className="text-sm sm:text-base font-extrabold text-[#183B32] font-heading">
               Required open space
             </h3>
-            {setbackEval.isSupportedLocation && !setbackEval.isOutOfScope && (
+            {hasValidDimensions && setbackEval.isSupportedLocation && !setbackEval.isOutOfScope && (
               <span className="text-[10px] font-mono text-[#66716B] bg-white px-2 py-0.5 rounded border border-[#CBD5CB]">
                 {setbackEval.authorityName}
               </span>
             )}
           </div>
 
-          {setbackEval.isSupportedLocation && !setbackEval.isOutOfScope && (
+          {hasValidDimensions && setbackEval.isSupportedLocation && !setbackEval.isOutOfScope && (
             <div className="text-xs font-semibold text-[#183B32] bg-[#E8EFE9] px-2.5 py-1 rounded-lg border border-[#B7CDBB] flex items-center gap-1.5">
               <span>Approx. buildable area:</span>
               <strong className="font-mono font-black text-sm text-[#183B32]">
@@ -285,42 +394,48 @@ export const Step1Plot: React.FC = () => {
           )}
         </div>
 
-        {/* ── Compact Summary Metrics (Only when supported and in scope) ── */}
-        {setbackEval.isSupportedLocation && !setbackEval.isOutOfScope && (
-          <div className="grid grid-cols-3 gap-1.5 sm:gap-2 py-0.5 text-xs">
-            <div className="bg-white px-2.5 sm:px-3 py-2 rounded-xl border border-[#EADBBD]">
-              <span className="text-[10px] text-[#66716B] block">Front</span>
-              <strong className="font-mono font-bold text-[11px] sm:text-sm text-[#183B32]">
-                {setbackEval.front.feet} ft
-              </strong>
-            </div>
-            <div className="bg-white px-2.5 sm:px-3 py-2 rounded-xl border border-[#EADBBD]">
-              <span className="text-[10px] text-[#66716B] block">Rear</span>
-              <strong className="font-mono font-bold text-[11px] sm:text-sm text-[#183B32]">
-                {setbackEval.rear.isZero ? '0 ft' : `${setbackEval.rear.feet} ft`}
-              </strong>
-            </div>
-            <div className="bg-white px-2.5 sm:px-3 py-2 rounded-xl border border-[#EADBBD]">
-              <span className="text-[10px] text-[#66716B] block">Side</span>
-              <strong className="font-mono font-bold text-[11px] sm:text-sm text-[#183B32] leading-tight block">
-                {setbackEval.sideCondition === 'one_side'
-                  ? `${(setbackEval.left.feet || setbackEval.right.feet).toFixed(2)} ft (1 side)`
-                  : `${setbackEval.left.feet} ft each`}
-              </strong>
-            </div>
-          </div>
-        )}
+        {!hasValidDimensions ? (
+          <p className="text-xs text-[#5C6964] bg-white/80 px-3 py-2.5 rounded-xl border border-[#EADBBD]/80">
+            Select a plot preset or enter both width and length above to see open space rules and your buildable house area.
+          </p>
+        ) : (
+          <>
+            {/* ── Compact Summary Metrics (Only when supported and in scope) ── */}
+            {setbackEval.isSupportedLocation && !setbackEval.isOutOfScope && (
+              <div className="grid grid-cols-3 gap-1.5 sm:gap-2 py-0.5 text-xs">
+                <div className="bg-white px-2.5 sm:px-3 py-2 rounded-xl border border-[#EADBBD]">
+                  <span className="text-[10px] text-[#66716B] block">Front</span>
+                  <strong className="font-mono font-bold text-[11px] sm:text-sm text-[#183B32]">
+                    {setbackEval.front.feet} ft
+                  </strong>
+                </div>
+                <div className="bg-white px-2.5 sm:px-3 py-2 rounded-xl border border-[#EADBBD]">
+                  <span className="text-[10px] text-[#66716B] block">Rear</span>
+                  <strong className="font-mono font-bold text-[11px] sm:text-sm text-[#183B32]">
+                    {setbackEval.rear.isZero ? '0 ft' : `${setbackEval.rear.feet} ft`}
+                  </strong>
+                </div>
+                <div className="bg-white px-2.5 sm:px-3 py-2 rounded-xl border border-[#EADBBD]">
+                  <span className="text-[10px] text-[#66716B] block">Side</span>
+                  <strong className="font-mono font-bold text-[11px] sm:text-sm text-[#183B32] leading-tight block">
+                    {setbackEval.sideCondition === 'one_side'
+                      ? `${(setbackEval.left.feet || setbackEval.right.feet).toFixed(2)} ft (1 side)`
+                      : `${setbackEval.left.feet} ft each`}
+                  </strong>
+                </div>
+              </div>
+            )}
 
-        {/* ── Visible Architectural Setback Diagram (Compact, always visible) ── */}
-        {setbackEval.isSupportedLocation && !setbackEval.isOutOfScope && (
-          <PlotSetbackDiagram
-            evaluation={setbackEval}
-            compact={true}
-            selectedSide={selectedSideSetback || 'left'}
-            onSelectSide={setSelectedSideSetback}
-            roadWidthFt={currentRoadWidth}
-          />
-        )}
+            {/* ── Visible Architectural Setback Diagram (Compact, always visible) ── */}
+            {setbackEval.isSupportedLocation && !setbackEval.isOutOfScope && (
+              <PlotSetbackDiagram
+                evaluation={setbackEval}
+                compact={true}
+                selectedSide={selectedSideSetback || 'left'}
+                onSelectSide={setSelectedSideSetback}
+                roadWidthFt={currentRoadWidth}
+              />
+            )}
 
         {/* ── Case A: Unsupported Location Message ── */}
         {!setbackEval.isSupportedLocation && (
@@ -382,7 +497,7 @@ export const Step1Plot: React.FC = () => {
                 </span>
               </div>
               <p className="text-xs text-[#66716B] leading-relaxed">
-                Some space must be left open around your home. These spaces affect where your house can be built and how much area is available.
+                Leaving space around your house brings in fresh air and natural light.
               </p>
             </div>
 
@@ -479,7 +594,7 @@ export const Step1Plot: React.FC = () => {
             {/* Space Calculation Summary */}
             <div className="p-3.5 bg-white rounded-xl border border-[#CBD5CB] space-y-2.5">
               <span className="text-xs font-bold uppercase tracking-wider text-[#183B32] block">
-                Space Calculation Summary
+                Open Space Summary
               </span>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
                 <div className="p-2 bg-[#F8F8F6] rounded-lg border border-[#E5E7EB]">
@@ -490,14 +605,14 @@ export const Step1Plot: React.FC = () => {
                 </div>
 
                 <div className="p-2 bg-[#FAF4E8] rounded-lg border border-[#EADBBD]">
-                  <span className="text-[10px] text-[#C5A46D] font-bold block">Required Open Space</span>
+                  <span className="text-[10px] text-[#C5A46D] font-bold block">Open Space Left</span>
                   <strong className="text-xs font-mono font-bold text-[#18211E] block mt-0.5">
                     {setbackEval.requiredOpenSpaceSqFt.toLocaleString()} sq.ft
                   </strong>
                 </div>
 
                 <div className="p-2 bg-[#F8F8F6] rounded-lg border border-[#E5E7EB]">
-                  <span className="text-[10px] text-[#66716B] block">Buildable Dimensions</span>
+                  <span className="text-[10px] text-[#66716B] block">Building Footprint</span>
                   <strong className="text-xs font-mono font-bold text-[#183B32] block mt-0.5">
                     {setbackEval.buildableWidthFt.toFixed(2)} × {setbackEval.buildableDepthFt.toFixed(2)} ft
                   </strong>
@@ -580,6 +695,8 @@ export const Step1Plot: React.FC = () => {
               {setbackEval.disclaimer}
             </p>
           </div>
+        )}
+          </>
         )}
       </div>
     </div>

@@ -20,51 +20,51 @@ import familyHomeImg from '../../assets/how-it-works-family.jpg';
 const STEPS = [
   {
     step: '01',
-    title: 'Your Plot & Living Spaces',
+    title: 'Plot Size & Rooms',
     subtitle: 'Start with the basics',
-    desc: 'Enter your plot dimensions (width and length) or plot area in Bengaluru or Mysuru. Tell us how many floors (Ground to G+4) and configure your rooms—bedrooms, bathrooms, kitchen, pooja, utility, and balcony.',
+    desc: 'Pick your city, plot size, floors, and how many bedrooms, bathrooms, and kitchens you want.',
     icon: Compass,
-    highlights: ['Dimensions in feet', 'Support for standard & custom plots', 'Room count customization'],
+    highlights: ['Simple dimensions in feet', 'Preset & custom plot sizes', 'Choose your rooms'],
   },
   {
     step: '02',
-    title: 'Your Buildable Space & Setbacks',
-    subtitle: 'See how much you can legally build',
-    desc: 'Our engine computes municipal setbacks based on Bengaluru GBA 2026 guidelines. We distinguish your gross plot area from the maximum allowable ground coverage, buildable footprint, and total built-up area (BUA).',
+    title: 'Open Space & Building Size',
+    subtitle: 'Know how much space you get',
+    desc: 'See the open space required around your house and how much area you can legally build on.',
     icon: Home,
-    highlights: ['GBA 2026 setback rules', 'Footprint vs built-up area clarity', 'No confusing legal jargon'],
+    highlights: ['Local setback rules applied', 'Clear built-up area check', 'No confusing terms'],
   },
   {
     step: '03',
-    title: 'Construction Style & Materials',
-    subtitle: 'Customize structural & finish specifications',
-    desc: 'Choose between RCC Framed or Load-Bearing structures. Select walling types (solid concrete blocks, clay bricks, or AAC blocks) and configure finishes across flooring, doors, windows, electrical, and plumbing.',
+    title: 'Quality & Finishes',
+    subtitle: 'Pick materials & styles',
+    desc: 'Choose Standard, Premium, or Luxury build quality plus wall blocks, floor tiles, doors, and paint.',
     icon: Layers,
-    highlights: ['Standard, Premium & Luxury tiers', 'Brand selections optional', 'Only changes rates, never fake quantities'],
+    highlights: ['Standard, Premium & Luxury', 'Compare popular brands', 'Accurate quantities always'],
   },
   {
     step: '04',
-    title: 'Free Preliminary Estimate',
-    subtitle: 'Instant clarity with no login required',
-    desc: 'Review your total built-up area, projected construction cost range, and major material needs (steel tonnage, cement bags, sand volumes). Free users get instant access without having to create an account.',
+    title: 'Free Online Estimate',
+    subtitle: 'Instant cost on screen',
+    desc: 'View your total estimated cost, built-up area, and materials needed right away without signing up.',
     icon: Calculator,
-    highlights: ['Instant calculations', 'Materials & labour breakdown', 'No mandatory login'],
+    highlights: ['Instant on-screen cost', 'Materials & labour split', 'No login needed'],
   },
   {
     step: '05',
-    title: 'Detailed Construction Cost Report',
-    subtitle: 'Work-wise BOQ and report',
-    desc: 'Unlock the complete itemized bill of quantities (BOQ) with granular material quantities, market rates, trade labour milestones, and a downloadable PDF report you can discuss with your contractor or consultant.',
+    title: 'Full 13-Page Report PDF',
+    subtitle: 'Everything in one guide',
+    desc: 'Download the complete PDF with step-by-step costs, exact cement/steel counts, and safe payment stages.',
     icon: FileText,
-    highlights: ['Available for ₹499', 'Itemized civil & MEP line items', 'Downloadable PDF format'],
+    highlights: ['One-time ₹199 fee', 'Complete work & cost list', 'Instant PDF download'],
   },
   {
     step: '06',
-    title: 'Independent Expert Guidance',
-    subtitle: 'Unbiased advice before you break ground',
-    desc: 'Need drawings vetted or contractor quotes reviewed? Book an online 1-on-1 consultation with certified, independent architects and structural engineers for a flat fee of ₹1,499. No builder commissions, pure clarity.',
+    title: 'Optional Expert Review',
+    subtitle: 'Unbiased advice anytime',
+    desc: 'Want a human check? Book a private 1-on-1 online session with an architect or engineer for ₹1,499.',
     icon: UserCheck,
-    highlights: ['Flat ₹1,499 fee', 'Verified independent specialists', 'Convenient online video session'],
+    highlights: ['Flat ₹1,499 fee', 'Verified independent experts', 'Private video call'],
   },
 ];
 
@@ -105,7 +105,7 @@ export const HowItWorksPage: React.FC = () => {
             </h1>
 
             <p className="text-sm sm:text-base text-[#66716B] leading-relaxed max-w-xl">
-              Hutty demystifies residential construction. We combine statutory bylaws, structural quantity algorithms, and verified local market rates into an intuitive journey designed for first-time homebuilders.
+              Hutty makes house planning easy — combining open-space rules, material counts, and local prices so anyone can plan with confidence.
             </p>
 
             <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
@@ -224,14 +224,14 @@ export const HowItWorksPage: React.FC = () => {
           <div className="flex items-center gap-2">
             <ShieldCheck className="w-5 h-5 text-[#183B32]" />
             <h4 className="text-sm sm:text-base font-bold text-[#183B32]">
-              Independent, Transparent &amp; Code-Compliant
+              Fair, Independent &amp; Honest Estimates
             </h4>
           </div>
           <p className="text-xs sm:text-sm text-[#66716B] leading-relaxed">
-            Hutty does not take contractor kickbacks or inflate material rates. All calculations are derived from published engineering standards (IS 456:2000, IS 1786 Fe550D, NBC 2016) and active Bengaluru retail material benchmarks.
+            Hutty takes no builder commissions. Costs and quantities follow Indian homebuilding safety rules and current local material prices.
           </p>
           <p className="text-[11px] text-[#66716B] italic pt-1 border-t border-[#CBD5CB]/60">
-            <strong>Important Planning Disclaimer:</strong> This is an early estimate to help you plan. Final costs and quantities may change after the site, drawings and material choices are checked.
+            <strong>Planning Note:</strong> This early estimate helps you budget. Final costs depend on drawings, site checks, and material prices.
           </p>
         </div>
 
