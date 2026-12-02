@@ -1,5 +1,6 @@
 import React from 'react';
 import { useWizardStore } from '../../../store/useWizardStore';
+import { FinishPreviewGraphic } from '../../../components/graphics/ArchitecturalGraphics';
 import {
   Layers,
   Sparkles,
@@ -117,31 +118,25 @@ export const Step4Finishes: React.FC = () => {
               id: 'vitrified',
               label: 'Vitrified Tiles (800×800mm)',
               sub: 'Hutty Standard / Premium',
-              desc: 'High-gloss vitrified tiles in all living spaces, anti-skid in bathrooms & heavy parking tiles.',
+              desc: 'Shiny easy-clean tiles in every room & slip-safe bathroom floors.',
               active: currentFlooring.includes('Vitrified'),
-              swatchStyle: {
-                background: 'linear-gradient(135deg, #FAF8F3 0%, #ECE8DF 55%, #FFFFFF 100%)',
-              },
+              graphicKind: 'floor_vitrified' as const,
             },
             {
               id: 'granite',
               label: 'Granite Slabs & Vitrified',
               sub: 'Natural Stone Accent',
-              desc: 'Polished Sadarahalli or Black granite for stairs and lobby, premium vitrified tiles in rooms.',
+              desc: 'Polished granite for stairs & hall, with vitrified room tiles.',
               active: currentFlooring.includes('Granite'),
-              swatchStyle: {
-                background: 'radial-gradient(circle at 25% 25%, #6B7280 0%, #374151 45%, #1F2937 100%)',
-              },
+              graphicKind: 'floor_granite' as const,
             },
             {
               id: 'marble',
               label: 'Italian Marble & Wood Finish',
               sub: 'Luxury Residence',
-              desc: 'Imported natural Italian marble in formal living areas, laminated wooden tiles in bedrooms.',
+              desc: 'Luxury veined marble in living room & wood tiles in bedrooms.',
               active: currentFlooring.includes('Marble'),
-              swatchStyle: {
-                background: 'linear-gradient(125deg, #FFFFFF 0%, #E5E7EB 30%, #F7F3EA 52%, #9C7A54 54%, #F7F3EA 100%)',
-              },
+              graphicKind: 'floor_marble' as const,
             },
           ].map((item) => (
             <button
@@ -154,11 +149,7 @@ export const Step4Finishes: React.FC = () => {
             >
               <div>
                 <div className="flex items-start gap-2.5 mb-1.5">
-                  <span
-                    aria-hidden="true"
-                    style={item.swatchStyle}
-                    className="w-8 h-8 rounded-lg border border-black/15 shrink-0 shadow-2xs"
-                  />
+                  <FinishPreviewGraphic kind={item.graphicKind} />
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-1">
                       <span className="text-xs sm:text-sm font-bold text-[#18211E] font-heading leading-tight">{item.label}</span>
@@ -186,31 +177,25 @@ export const Step4Finishes: React.FC = () => {
               id: 'standard',
               label: 'Teak Main + uPVC 3-Track',
               sub: 'Recommended Standard',
-              desc: 'Polished teak main entrance door, quality flush internal doors, and 3-track sliding uPVC windows with insect mesh.',
+              desc: 'Strong teak front door & bug-mesh sliding windows.',
               active: !currentWindows.includes('Luxury') && !currentWindows.includes('Aluminium'),
-              swatchStyle: {
-                background: 'linear-gradient(90deg, #8B4E24 0%, #8B4E24 50%, #F1EFEA 50%, #F1EFEA 100%)',
-              },
+              graphicKind: 'door_standard' as const,
             },
             {
               id: 'luxury',
               label: 'Burma Teak + Fenesta uPVC',
               sub: 'Architectural Luxury',
-              desc: 'Carved solid Burma teak entrance, veneered internal doors, and acoustic insulated Fenesta uPVC windows.',
+              desc: 'Carved Burma teak door & noise-blocking windows.',
               active: currentWindows.includes('Luxury'),
-              swatchStyle: {
-                background: 'linear-gradient(90deg, #6E3B1E 0%, #6E3B1E 50%, #E7E0D3 50%, #E7E0D3 100%)',
-              },
+              graphicKind: 'door_luxury' as const,
             },
             {
               id: 'economy',
               label: 'Hardwood + Aluminium',
               sub: 'Value Choice',
-              desc: 'Hardwood main frame with commercial flush doors and powder-coated aluminium sliding windows.',
+              desc: 'Solid wood front door & slim aluminium sliding windows.',
               active: currentWindows.includes('Aluminium'),
-              swatchStyle: {
-                background: 'linear-gradient(90deg, #5C4332 0%, #5C4332 50%, #374151 50%, #374151 100%)',
-              },
+              graphicKind: 'door_economy' as const,
             },
           ].map((item) => (
             <button
@@ -223,11 +208,7 @@ export const Step4Finishes: React.FC = () => {
             >
               <div>
                 <div className="flex items-start gap-2.5 mb-1.5">
-                  <span
-                    aria-hidden="true"
-                    style={item.swatchStyle}
-                    className="w-8 h-8 rounded-lg border border-black/15 shrink-0 shadow-2xs"
-                  />
+                  <FinishPreviewGraphic kind={item.graphicKind} />
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-1">
                       <span className="text-xs sm:text-sm font-bold text-[#18211E] font-heading leading-tight">{item.label}</span>
@@ -255,17 +236,17 @@ export const Step4Finishes: React.FC = () => {
               id: 'premium',
               label: 'Asian Paints Premium Emulsion',
               sub: 'Putty + Primer + 2 Coats',
-              desc: 'Washable interior wall emulsion with smooth matte finish, paired with weather-proof Apex exterior protection.',
+              desc: 'Smooth washable inside paint & rain-safe outside coat.',
               active: currentPaint === 'Premium Emulsion',
-              palette: ['#F7F3EA', '#E9DDC9', '#C66B4E'],
+              graphicKind: 'paint_premium' as const,
             },
             {
               id: 'royale',
               label: 'Asian Paints Royale Luxury',
               sub: 'Teflon Coating + High Sheen',
-              desc: 'Luxury stain-resistant Teflon surface emulsion for silky smooth interiors and Ultima weatherproof exterior coating.',
+              desc: 'Stain-proof silky walls & extra-tough outside shield.',
               active: currentPaint.includes('Royale'),
-              palette: ['#FAF8F4', '#E5D5B4', '#183B32'],
+              graphicKind: 'paint_royale' as const,
             },
           ].map((item) => (
             <button
@@ -278,15 +259,7 @@ export const Step4Finishes: React.FC = () => {
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="flex items-center gap-2.5">
-                  <div className="flex -space-x-1.5 shrink-0" aria-hidden="true">
-                    {item.palette.map((hex) => (
-                      <span
-                        key={hex}
-                        style={{ backgroundColor: hex }}
-                        className="w-5 h-5 rounded-full border border-white shadow-2xs"
-                      />
-                    ))}
-                  </div>
+                  <FinishPreviewGraphic kind={item.graphicKind} />
                   <div>
                     <span className="text-xs sm:text-sm font-bold text-[#18211E] font-heading block">{item.label}</span>
                     <span className="text-[10px] font-mono text-[#C66B4E] font-bold block">{item.sub}</span>
@@ -312,21 +285,17 @@ export const Step4Finishes: React.FC = () => {
               id: 'premium',
               label: 'Jaquar / Kohler + Finolex Wiring',
               sub: 'Mid-range / Premium Fixtures',
-              desc: 'Jaquar wall-hung sanitaryware, Astral CPVC plumbing pipes, Finolex fire-retardant wiring, and Anchor modular switches.',
+              desc: 'Jaquar bathroom taps, Astral pipes & fire-safe wires.',
               active: currentSanitary.includes('Jaquar') || currentSanitary.includes('Kohler'),
-              swatchStyle: {
-                background: 'linear-gradient(135deg, #F3F4F6 0%, #9CA3AF 50%, #E5E7EB 100%)',
-              },
+              graphicKind: 'mep_premium' as const,
             },
             {
               id: 'luxury',
               label: 'Toto / Grohe + Schneider Modular',
               sub: 'Luxury Imported Fixtures',
-              desc: 'Toto or Grohe concealed thermostatic diverters, wall-hung WC, Polycab FRLS wiring, and Schneider designer modular faceplates.',
+              desc: 'Designer Toto bathroom fittings & Polycab safe wires.',
               active: currentSanitary.includes('Toto') || currentSanitary.includes('Duravit'),
-              swatchStyle: {
-                background: 'linear-gradient(135deg, #E5D5B4 0%, #C5A46D 55%, #183B32 100%)',
-              },
+              graphicKind: 'mep_luxury' as const,
             },
           ].map((item) => (
             <button
@@ -339,11 +308,7 @@ export const Step4Finishes: React.FC = () => {
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="flex items-center gap-2.5">
-                  <span
-                    aria-hidden="true"
-                    style={item.swatchStyle}
-                    className="w-7 h-7 rounded-lg border border-black/15 shrink-0 shadow-2xs"
-                  />
+                  <FinishPreviewGraphic kind={item.graphicKind} />
                   <div>
                     <span className="text-xs sm:text-sm font-bold text-[#18211E] font-heading block">{item.label}</span>
                     <span className="text-[10px] font-mono text-[#C66B4E] font-bold block">{item.sub}</span>

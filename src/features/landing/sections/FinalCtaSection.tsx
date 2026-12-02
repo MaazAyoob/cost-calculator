@@ -2,14 +2,16 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { useWizardStore } from '../../../store/useWizardStore';
+import { SkylineWatermarkBackdrop } from '../../../components/graphics/ArchitecturalGraphics';
 
 export const FinalCtaSection: React.FC = () => {
   const navigate = useNavigate();
 
   return (
-    <section className="py-12 lg:py-14 bg-[#183B32] text-white relative overflow-hidden border-t border-[#245747]">
-      {/* Blueprint Grid Watermark */}
+    <section className="py-9 lg:py-11 bg-[#183B32] text-white relative overflow-hidden border-t border-[#245747]">
+      {/* Subtle Skyline & Architectural Watermark */}
       <div className="absolute inset-0 pointer-events-none arch-grid-dark opacity-15" />
+      <SkylineWatermarkBackdrop />
 
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-4 relative z-10">
         

@@ -226,6 +226,25 @@ export const PlotSetbackDiagram: React.FC<PlotSetbackDiagramProps> = ({
             fill="url(#setback-stripes)"
           />
 
+          {/* Plot Corner Survey Markers */}
+          {[
+            [plotX, plotY],
+            [plotX + rectW, plotY],
+            [plotX, plotY + rectH],
+            [plotX + rectW, plotY + rectH],
+          ].map(([cx, cy], idx) => (
+            <circle key={idx} cx={cx} cy={cy} r="2.6" fill="#FFFFFF" stroke="#1B3D34" strokeWidth="1.2" />
+          ))}
+
+          {/* North Arrow Badge */}
+          <g transform={`translate(${SVG_WIDTH - 28}, 26)`}>
+            <circle cx="0" cy="0" r="12" fill="#F8F8F6" stroke="#CBD5CB" strokeWidth="1" />
+            <polygon points="0,-8 3.2,0 0,-2 -3.2,0" fill="#F28C28" />
+            <text x="0" y="9" textAnchor="middle" className="text-[7px] font-bold fill-[#183B32] font-sans">
+              N
+            </text>
+          </g>
+
           {/* 3. Inner Buildable Area */}
           {buildableW > 0 && buildableH > 0 && (
             <g>

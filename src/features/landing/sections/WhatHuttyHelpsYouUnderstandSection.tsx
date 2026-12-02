@@ -1,5 +1,6 @@
 import React from 'react';
 import { IndianRupee, Layers, CalendarCheck, FileText } from 'lucide-react';
+import { ConceptDiagramGraphic } from '../../../components/graphics/ArchitecturalGraphics';
 
 interface KeyBenefit {
   num: string;
@@ -7,6 +8,7 @@ interface KeyBenefit {
   desc: string;
   icon: React.ElementType;
   badge: string;
+  visualKind: 'cost' | 'materials' | 'stages' | 'report';
 }
 
 const KEY_BENEFITS: KeyBenefit[] = [
@@ -16,6 +18,7 @@ const KEY_BENEFITS: KeyBenefit[] = [
     desc: 'Understand how much your home may cost to build, with realistic rates per square foot.',
     icon: IndianRupee,
     badge: 'Cost Estimate',
+    visualKind: 'cost',
   },
   {
     num: '02',
@@ -23,6 +26,7 @@ const KEY_BENEFITS: KeyBenefit[] = [
     desc: 'See estimated quantities of materials such as cement, steel, blocks and other items.',
     icon: Layers,
     badge: 'Exact Quantities',
+    visualKind: 'materials',
   },
   {
     num: '03',
@@ -30,6 +34,7 @@ const KEY_BENEFITS: KeyBenefit[] = [
     desc: 'Understand the major stages of building your home and how milestone payments work.',
     icon: CalendarCheck,
     badge: 'Work Stages',
+    visualKind: 'stages',
   },
   {
     num: '04',
@@ -37,6 +42,7 @@ const KEY_BENEFITS: KeyBenefit[] = [
     desc: 'See your home plan, costs and construction details in one place with a downloadable PDF.',
     icon: FileText,
     badge: 'Planning Dossier',
+    visualKind: 'report',
   },
 ];
 
@@ -67,8 +73,10 @@ export const WhatHuttyHelpsYouUnderstandSection: React.FC = () => {
             return (
               <div
                 key={item.num}
-                className="bg-white rounded-xl border border-[#E2E6E2] hover:border-[#CDD4CF] p-4 space-y-2.5 shadow-2xs transition-colors duration-150"
+                className="bg-white rounded-xl border border-[#E2E6E2] hover:border-[#CDD4CF] p-4 space-y-3 shadow-2xs transition-colors duration-150"
               >
+                <ConceptDiagramGraphic kind={item.visualKind} />
+
                 <div className="flex items-center justify-between">
                   <div className="w-8 h-8 rounded-lg bg-[#EEF4F1] text-[#183B32] flex items-center justify-center">
                     <Icon className="w-4 h-4 text-[#183B32]" />

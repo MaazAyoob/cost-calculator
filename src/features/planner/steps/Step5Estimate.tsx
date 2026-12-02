@@ -15,6 +15,7 @@ import { useReportStore } from '../../../store/useReportStore';
 import { formatCurrency } from '../../../utils/cn';
 import { AnimatedNumber } from '../../../components/common/AnimatedNumber';
 import { UnlockReportModal } from '../../../components/modals/UnlockReportModal';
+import { BuildingElevationGraphic } from '../../../components/graphics/ArchitecturalGraphics';
 import {
   generateAndDownloadDetailedReportPdf,
   viewDetailedReportPdfInNewTab,
@@ -74,6 +75,7 @@ export const Step5Estimate: React.FC<Step5EstimateProps> = ({
     plotWidth,
     floors,
     houseType,
+    parkingType,
     selectedPackage,
     rooms,
     city,
@@ -393,7 +395,7 @@ export const Step5Estimate: React.FC<Step5EstimateProps> = ({
             </h3>
 
             <p className="text-xs sm:text-sm text-[#4B5563] max-w-xl">
-              Get your complete 10-page planning guide with an itemized list of work &amp; costs (BOQ), materials needed, open space rules, and milestone payment plan.
+              Get your complete 13-page planning guide with an itemized list of work &amp; costs (BOQ), materials needed, open space rules, and milestone payment plan.
             </p>
           </div>
 
@@ -484,6 +486,17 @@ export const Step5Estimate: React.FC<Step5EstimateProps> = ({
           <span className="hidden sm:inline">Free on-screen estimate remains always available</span>
         </div>
       </div>
+
+      {/* ── 2B. DYNAMIC ARCHITECTURAL ELEVATION PREVIEW ── */}
+      <BuildingElevationGraphic
+        floors={effectiveFloors}
+        isStilt={parkingType === 'Stilt'}
+        houseType={effectiveHouseType}
+        totalCost={totalCost}
+        buaSqFt={buaSqFt}
+        plotWidth={plotWidth || 30}
+        plotLength={plotLength || 40}
+      />
 
       {/* ── 3. WHERE YOUR BUDGET GOES (COST HEAD PROPORTIONS) ── */}
       <div className="p-5 sm:p-6 bg-white rounded-3xl border border-[#E5E7EB] shadow-xs space-y-4">

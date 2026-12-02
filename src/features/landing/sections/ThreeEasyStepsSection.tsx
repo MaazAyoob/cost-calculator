@@ -1,9 +1,11 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import { Compass, Sliders, FileText, ArrowRight } from 'lucide-react';
 import { useWizardStore } from '../../../store/useWizardStore';
-import { containerStaggerVariant, itemFadeUpVariant } from '../../../animations/variants';
+import {
+  HowItWorksStepVisual,
+  SectionDraftingBackdrop,
+} from '../../../components/graphics/ArchitecturalGraphics';
 
 export const ThreeEasyStepsSection: React.FC = () => {
   const navigate = useNavigate();
@@ -14,37 +16,48 @@ export const ThreeEasyStepsSection: React.FC = () => {
     navigate('/calculator');
   };
 
-  const steps = [
+  const steps: {
+    num: string;
+    title: string;
+    desc: string;
+    icon: React.ElementType;
+    tag: string;
+    visualKey: 'plot' | 'home' | 'report';
+  }[] = [
     {
       num: '01',
       title: 'Enter Your Plot & Home Details',
-      desc: 'Tell us your plot size, floors, rooms, and finishes in our simple 5-step planner.',
+      desc: 'Pick your plot size, floors, and rooms in under 2 minutes.',
       icon: Compass,
       tag: 'Takes 2 minutes',
+      visualKey: 'plot',
     },
     {
       num: '02',
       title: 'See Your Free Estimate',
-      desc: 'Instantly view your estimated costs, built-up area, and open spaces on screen.',
+      desc: 'Check your total cost and house area right away on screen.',
       icon: Sliders,
       tag: 'Free on screen',
+      visualKey: 'home',
     },
     {
       num: '03',
       title: 'Download Your Full Report',
-      desc: 'Pay ₹199 once to download your complete planning PDF with materials, work list, and payment schedule.',
+      desc: 'Get your 13-page plan PDF with materials and step-by-step costs.',
       icon: FileText,
       tag: 'One-time ₹199',
+      visualKey: 'report',
     },
   ];
 
   return (
-    <section id="how-it-works" className="py-9 sm:py-11 lg:py-14 bg-white border-b border-[#E2E6E2] scroll-mt-16 text-[#18211E]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+    <section id="how-it-works" className="relative py-7 sm:py-9 lg:py-10 bg-white border-b border-[#E2E6E2] scroll-mt-16 text-[#18211E] overflow-hidden">
+      <SectionDraftingBackdrop variant="steps" />
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
         
         {/* Compact Horizontal Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 text-left">
-          <div className="max-w-2xl space-y-1.5">
+          <div className="max-w-2xl space-y-1">
             <span className="text-xs font-semibold uppercase tracking-wider text-[#2B5E50] block">
               How it works
             </span>
@@ -52,7 +65,7 @@ export const ThreeEasyStepsSection: React.FC = () => {
               From plot to price in three easy steps.
             </h2>
             <p className="text-sm text-[#5C6964] leading-relaxed">
-              No construction knowledge needed. Every step starts with sensible defaults so you only change what matters to you.
+              No building experience needed — just pick what you like.
             </p>
           </div>
 
@@ -67,23 +80,21 @@ export const ThreeEasyStepsSection: React.FC = () => {
         </div>
 
         {/* 3 Compact Step Cards Grid */}
-        <motion.div
-          variants={containerStaggerVariant}
-          initial="hidden"
-          whileInView="show"
-          viewport={{ once: true, amount: 0.2 }}
-          className="grid grid-cols-1 md:grid-cols-3 gap-4"
-        >
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {steps.map((s) => {
             const Icon = s.icon;
             return (
-              <motion.div
+              <div
                 key={s.num}
-                variants={itemFadeUpVariant}
                 className="bg-[#FAF9F6] rounded-xl border border-[#E2E6E2] hover:border-[#CDD4CF] hover:bg-white hover:-translate-y-0.5 p-4 sm:p-5 flex flex-col justify-between space-y-3 transition-all duration-150 text-left"
               >
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between">
+                  {/* Coordinated Architectural Illustration */}
+                  <div className="rounded-xl overflow-hidden border border-[#DCE3DE] bg-white shadow-2xs">
+                    <HowItWorksStepVisual step={s.visualKey} className="w-full h-auto block" />
+                  </div>
+
+                  <div className="flex items-center justify-between pt-1">
                     <span className="inline-flex items-center gap-2">
                       <span className="w-7 h-7 rounded-full bg-[#183B32] text-white font-bold text-xs flex items-center justify-center">
                         {s.num}
@@ -105,10 +116,10 @@ export const ThreeEasyStepsSection: React.FC = () => {
                     </p>
                   </div>
                 </div>
-              </motion.div>
+              </div>
             );
           })}
-        </motion.div>
+        </div>
 
       </div>
     </section>

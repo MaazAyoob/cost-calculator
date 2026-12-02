@@ -6,6 +6,8 @@ import {
 } from '../../../store/useWizardStore';
 import { useQuantities, useBudgetResult } from '../../../store/useCalculationStore';
 import { ConstructionPackageId } from '../../../calculation-engine/data/packageConfig';
+import { IsometricStructureVisual } from '../components/IsometricStructureVisual';
+import { StructuralMaterialGraphic } from '../../../components/graphics/ArchitecturalGraphics';
 import {
   Building2,
   Layers,
@@ -33,16 +35,16 @@ const TIER_OPTIONS: QualityTierCard[] = [
     pkgId: 'STANDARD',
     label: 'Standard Build',
     tagline: 'Reliable & Cost-Effective',
-    desc: 'Solid building quality meeting all Indian Standards with dependable, cost-effective materials.',
-    specs: 'Fe500D TMT &bull; ACC/Dalmia Cement &bull; Concrete Blocks',
+    desc: 'Good everyday home quality at a pocket-friendly price.',
+    specs: 'Fe500D Steel • ACC/Dalmia Cement • Concrete Blocks',
   },
   {
     id: 'Premium',
     pkgId: 'PREMIUM',
     label: 'Premium Build',
     tagline: 'Hutty Recommended',
-    desc: 'Top-brand materials chosen for long-term strength, crack resistance, and superior durability.',
-    specs: 'Tata Tiscon Fe550D &bull; UltraTech 53G &bull; Solid 6" Blocks',
+    desc: 'Top brands built for extra strength and crack resistance.',
+    specs: 'Tata Tiscon Steel • UltraTech Cement • Solid 6" Blocks',
     recommended: true,
   },
   {
@@ -50,8 +52,8 @@ const TIER_OPTIONS: QualityTierCard[] = [
     pkgId: 'LUXURY',
     label: 'Luxury Residence',
     tagline: 'Architectural Grade',
-    desc: 'Highest grade materials with premium finishes, enhanced insulation, and designer selections.',
-    specs: 'Tata Tiscon Super-Ductile &bull; UltraTech Super &bull; Thermal AAC',
+    desc: 'Best materials, cooler heat-blocking walls & designer look.',
+    specs: 'Tata Super-Ductile Steel • UltraTech Super • AAC Blocks',
   },
 ];
 
@@ -59,7 +61,7 @@ const STEEL_OPTIONS = [
   {
     id: 'Tata Tiscon',
     label: 'Tata Tiscon Fe550D',
-    desc: 'Primary virgin steel rebar with high earthquake ductility',
+    desc: 'Strong earthquake-safe virgin steel bars',
     swatchStyle: {
       background: 'repeating-linear-gradient(135deg, #4B5563 0px, #4B5563 4px, #9CA3AF 4px, #9CA3AF 6px)',
     },
@@ -67,7 +69,7 @@ const STEEL_OPTIONS = [
   {
     id: 'JSW Neosteel',
     label: 'JSW Neosteel Fe550D',
-    desc: 'High yield strength with uniform ribbed concrete bonding',
+    desc: 'High-strength steel bars that grip concrete well',
     swatchStyle: {
       background: 'repeating-linear-gradient(135deg, #374151 0px, #374151 4px, #6B7280 4px, #6B7280 6px)',
     },
@@ -75,7 +77,7 @@ const STEEL_OPTIONS = [
   {
     id: 'Indus TMT',
     label: 'Indus TMT Fe500D',
-    desc: 'Dependable value choice meeting BIS certification',
+    desc: 'Trusted budget steel meeting all safety rules',
     swatchStyle: {
       background: 'repeating-linear-gradient(135deg, #52525B 0px, #52525B 4px, #A1A1AA 4px, #A1A1AA 6px)',
     },
@@ -86,7 +88,7 @@ const CEMENT_OPTIONS = [
   {
     id: 'UltraTech',
     label: 'UltraTech 53G / Super',
-    desc: 'India’s leading cement with high early compressive strength',
+    desc: 'Fast-setting strong cement used across India',
     swatchStyle: {
       background: 'linear-gradient(135deg, #E5E7EB 0%, #D1D5DB 55%, #F59E0B 100%)',
     },
@@ -94,7 +96,7 @@ const CEMENT_OPTIONS = [
   {
     id: 'ACC Cement',
     label: 'ACC Concrete+ / F2R',
-    desc: 'Consistent mix design with low thermal cracking',
+    desc: 'Smooth crack-resistant cement mix for walls & roof',
     swatchStyle: {
       background: 'linear-gradient(135deg, #E2E8F0 0%, #CBD5E1 60%, #DC2626 100%)',
     },
@@ -102,7 +104,7 @@ const CEMENT_OPTIONS = [
   {
     id: 'Dalmia Bharat',
     label: 'Dalmia Bharat Composite',
-    desc: 'Corrosion resistant slag formulation for durable slabs',
+    desc: 'Rust-safe cement blend for long-lasting roof slabs',
     swatchStyle: {
       background: 'linear-gradient(135deg, #E5E7EB 0%, #94A3B8 60%, #183B32 100%)',
     },
@@ -113,7 +115,7 @@ const MASONRY_OPTIONS = [
   {
     id: 'Concrete Blocks',
     label: 'Solid Concrete Blocks (6" & 4")',
-    desc: 'Most popular in Bangalore: excellent structural load bearing',
+    desc: 'Strong everyday grey blocks used in most homes',
     swatchStyle: {
       background: 'radial-gradient(circle at 30% 30%, #9CA3AF 0%, #6B7280 85%)',
     },
@@ -121,7 +123,7 @@ const MASONRY_OPTIONS = [
   {
     id: 'AAC Blocks',
     label: 'AAC Lightweight Blocks',
-    desc: 'Thermal insulation, reduced dead-load and faster construction',
+    desc: 'Light white blocks that keep rooms naturally cooler',
     swatchStyle: {
       background: 'radial-gradient(circle at 30% 30%, #F1F5F9 0%, #CBD5E1 85%)',
     },
@@ -129,7 +131,7 @@ const MASONRY_OPTIONS = [
   {
     id: 'Clay Bricks',
     label: 'Wire-Cut Clay Bricks',
-    desc: 'Traditional red kiln bricks with high thermal mass',
+    desc: 'Classic baked red bricks for solid traditional walls',
     swatchStyle: {
       background: 'linear-gradient(135deg, #C66B4E 0%, #9A3B26 100%)',
     },
@@ -139,6 +141,8 @@ const MASONRY_OPTIONS = [
 export const Step3Structure: React.FC = () => {
   const store = useWizardStore();
   const {
+    floors,
+    parkingType,
     qualityTier,
     selectedPackage,
     materialBrands,
@@ -150,6 +154,7 @@ export const Step3Structure: React.FC = () => {
 
   const quantities = useQuantities();
   const budget = useBudgetResult();
+  const areaBUA = (floors || 2) * 720;
 
   const currentTier = qualityTier || 'Premium';
   const currentSteel = materialBrands?.steel || 'Tata Tiscon';
@@ -242,7 +247,7 @@ export const Step3Structure: React.FC = () => {
               <span>Steel Rebar (IS 1786)</span>
             </span>
             <span className="text-[10px] font-mono font-bold text-[#183B32] bg-[#E8EFE9] px-2 py-0.5 rounded">
-              {(quantities.steelTonnes || 6.91).toFixed(2)} Tonnes
+              {(quantities.steelTonnes || 0) > 0 ? `${quantities.steelTonnes.toFixed(2)} Tonnes` : 'IS 1786 Rated'}
             </span>
           </div>
 
@@ -259,11 +264,7 @@ export const Step3Structure: React.FC = () => {
                   }`}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <span
-                      aria-hidden="true"
-                      style={st.swatchStyle}
-                      className="w-7 h-7 rounded-lg border border-black/15 shrink-0 shadow-2xs"
-                    />
+                    <StructuralMaterialGraphic kind="steel" />
                     <div className="min-w-0">
                       <span className="block font-semibold text-[#18211E]">{st.label}</span>
                       <span className="block text-[10px] text-[#66716B]">{st.desc}</span>
@@ -284,7 +285,7 @@ export const Step3Structure: React.FC = () => {
               <span>Cement (IS 269)</span>
             </span>
             <span className="text-[10px] font-mono font-bold text-[#183B32] bg-[#E8EFE9] px-2 py-0.5 rounded">
-              {(quantities.cementBags || 864).toLocaleString()} Bags
+              {(quantities.cementBags || 0) > 0 ? `${quantities.cementBags.toLocaleString()} Bags` : 'IS 269 Rated'}
             </span>
           </div>
 
@@ -301,11 +302,7 @@ export const Step3Structure: React.FC = () => {
                   }`}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <span
-                      aria-hidden="true"
-                      style={cm.swatchStyle}
-                      className="w-7 h-7 rounded-lg border border-black/15 shrink-0 shadow-2xs"
-                    />
+                    <StructuralMaterialGraphic kind="cement" />
                     <div className="min-w-0">
                       <span className="block font-semibold text-[#18211E]">{cm.label}</span>
                       <span className="block text-[10px] text-[#66716B]">{cm.desc}</span>
@@ -345,10 +342,14 @@ export const Step3Structure: React.FC = () => {
                 }`}
               >
                 <div className="flex items-start gap-2.5 mb-1">
-                  <span
-                    aria-hidden="true"
-                    style={ms.swatchStyle}
-                    className="w-8 h-6 rounded-md border border-black/15 shrink-0 mt-0.5 shadow-2xs"
+                  <StructuralMaterialGraphic
+                    kind={
+                      ms.id.includes('Clay')
+                        ? 'masonry_clay'
+                        : ms.id.includes('AAC')
+                          ? 'masonry_aac'
+                          : 'masonry_concrete'
+                    }
                   />
                   <div className="flex-1 flex items-center justify-between gap-1">
                     <span className="text-xs font-bold text-[#18211E] leading-snug">{ms.label}</span>
@@ -361,6 +362,16 @@ export const Step3Structure: React.FC = () => {
           })}
         </div>
       </div>
+
+      {/* Live Structural Skeleton Diagram synced to floors & quantities */}
+      <IsometricStructureVisual
+        floors={floors || 2}
+        totalBUASqFt={areaBUA}
+        isStilt={parkingType === 'Stilt'}
+        steelTonnes={quantities.steelTonnes || 4.32}
+        cementBags={quantities.cementBags || 576}
+        masonryBrand={currentMasonry}
+      />
 
       {/* Reassurance Banner */}
       <div className="p-3 bg-[#E8EFE9] rounded-xl border border-[#B7CDBB] flex items-center gap-2.5 text-xs text-[#183B32]">

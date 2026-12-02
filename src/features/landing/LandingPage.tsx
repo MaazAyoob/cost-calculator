@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom';
 import { SEO } from '../../components/common/SEO';
 import { HeroSection } from './sections/HeroSection';
 import { ThreeEasyStepsSection } from './sections/ThreeEasyStepsSection';
+import { WhatYourReportIncludesSection } from './sections/WhatYourReportIncludesSection';
 import { SignaturePricingSection } from './sections/SignaturePricingSection';
 import { FinalCtaSection } from './sections/FinalCtaSection';
 import { analytics } from '../../utils/analytics';
@@ -35,6 +36,7 @@ export const LandingPage: React.FC = () => {
 
       <HeroSection />
       <ThreeEasyStepsSection />
+      <WhatYourReportIncludesSection />
       <SignaturePricingSection />
       <FinalCtaSection />
     </div>

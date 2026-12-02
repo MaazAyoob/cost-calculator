@@ -6,6 +6,7 @@ import {
   ParkingTypeOption,
 } from '../../../store/useWizardStore';
 import { useArea } from '../../../store/useCalculationStore';
+import { ArchitecturalFloorPlanVisual } from '../components/ArchitecturalFloorPlanVisual';
 import {
   Home,
   Layers,
@@ -43,19 +44,19 @@ const HOUSE_TYPES: { id: HouseType; label: string; desc: string; icon: React.Ele
   {
     id: 'Duplex',
     label: 'Single Family / Duplex',
-    desc: 'Private home for one family with connected living spaces and bedrooms.',
+    desc: 'One connected family home with living rooms & bedrooms.',
     icon: Home,
   },
   {
     id: 'Triplex',
     label: 'Independent Villa / Triplex',
-    desc: 'Spacious multi-level home with family lounges, entertainment and open terrace.',
+    desc: 'Multi-floor luxury home with family lounge & open terrace.',
     icon: Sparkles,
   },
   {
     id: 'Rental Units',
     label: 'Self-Use + Rental Floors',
-    desc: 'Live on one floor while leasing out other floors for rental income.',
+    desc: 'Live on one floor and rent out the extra floors.',
     icon: Users,
   },
 ];
@@ -548,6 +549,17 @@ export const Step2Home: React.FC = () => {
           </div>
         )}
       </div>
+
+      {/* Live Dynamic Architectural Floor Plan Preview */}
+      <ArchitecturalFloorPlanVisual
+        buaSqFt={area.totalBUASqFt || currentFloors * 720}
+        floors={currentFloors}
+        bedrooms={rooms.bedrooms || 3}
+        bathrooms={rooms.bathrooms || 3}
+        hasKitchen={(rooms.kitchen ?? 1) > 0}
+        hasBalcony={(rooms.balcony ?? 1) > 0}
+        houseType={currentHouseType}
+      />
 
     </div>
   );

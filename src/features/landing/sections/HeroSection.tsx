@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { useWizardStore } from '../../../store/useWizardStore';
 import heroHouseRenderImg from '../../../assets/hero-house-render.jpg';
+import { HeroArchitecturalBackdrop } from '../../../components/graphics/ArchitecturalGraphics';
 
 export const HeroSection: React.FC = () => {
   const navigate = useNavigate();
@@ -22,20 +23,8 @@ export const HeroSection: React.FC = () => {
   };
 
   return (
-    <section className="relative bg-[#F8F8F6] pt-6 pb-9 sm:pt-10 sm:pb-12 lg:pt-12 lg:pb-14 overflow-hidden text-[#18211E] border-b border-[#E2E6E2]">
-      {/* Subtle Architectural Dot Grid & Radial Wash */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-45"
-        style={{
-          backgroundImage: 'radial-gradient(rgba(24, 59, 50, 0.14) 1px, transparent 1px)',
-          backgroundSize: '24px 24px',
-        }}
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-24 right-[6%] w-[520px] h-[520px] rounded-full bg-[radial-gradient(circle,rgba(24,59,50,0.07)_0%,transparent_70%)]"
-      />
+    <section className="relative bg-[#F8F8F6] pt-6 pb-8 sm:pt-9 sm:pb-11 lg:pt-11 lg:pb-12 overflow-hidden text-[#18211E] border-b border-[#E2E6E2]">
+      <HeroArchitecturalBackdrop />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 sm:gap-9 lg:gap-10 items-center">
@@ -45,7 +34,7 @@ export const HeroSection: React.FC = () => {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-7 space-y-4 sm:space-y-5 text-left"
+            className="lg:col-span-6 space-y-4 sm:space-y-5 text-left min-w-0"
           >
             {/* Location Pill */}
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-[#DCE3DE] shadow-2xs text-xs font-medium text-[#183B32]">
@@ -119,40 +108,40 @@ export const HeroSection: React.FC = () => {
             </div>
           </motion.div>
 
-          {/* RIGHT COLUMN: Full-width responsive Sample Home Estimate Card */}
+          {/* RIGHT COLUMN: Prominent Architectural Residence Visual + Sample Report Card */}
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.36, delay: 0.06, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-5 relative w-full"
+            className="lg:col-span-6 relative w-full min-w-0"
           >
             <div className="relative mx-auto w-full lg:max-w-none">
-              <div className="bg-white rounded-2xl border border-[#D4DCD6] shadow-[0_20px_48px_-22px_rgba(24,59,50,0.18)] overflow-hidden text-left">
+              <div className="bg-white rounded-2xl border border-[#D4DCD6] shadow-[0_24px_56px_-22px_rgba(27,61,52,0.22)] overflow-hidden text-left">
                 
-                {/* Compact Architectural House Visual Banner */}
-                <div className="relative h-28 sm:h-32 w-full overflow-hidden bg-[#183B32]">
+                {/* Prominent Photorealistic Architectural House Showcase */}
+                <div className="relative h-48 sm:h-56 lg:h-60 w-full overflow-hidden bg-[#1B3D34]">
                   <img
                     src={heroHouseRenderImg}
-                    alt="Modern residential duplex concept in Bangalore"
-                    className="w-full h-full object-cover object-center"
+                    alt="Contemporary Indian duplex home architecture in Bangalore with teak louvers and tropical landscaping"
+                    className="w-full h-full object-cover object-center transition-transform duration-700 hover:scale-[1.02]"
                   />
                   <div
                     aria-hidden="true"
-                    className="absolute inset-0 bg-gradient-to-t from-[#183B32] via-[#183B32]/30 to-transparent"
+                    className="absolute inset-0 bg-gradient-to-t from-[#1B3D34] via-[#1B3D34]/20 to-black/15"
                   />
-                  <div className="absolute top-3 left-4 right-4 flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-white bg-[#183B32]/80 backdrop-blur-xs px-2.5 py-0.5 rounded-full border border-white/15">
-                      <FileText className="w-3 h-3 text-[#E5D5B4] shrink-0" />
-                      <span>Sample Home Report &bull; 30&apos; &times; 40&apos; Duplex</span>
+                  <div className="absolute top-3 left-3.5 right-3.5 flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-white bg-[#1B3D34]/85 backdrop-blur-xs px-2.5 sm:px-3 py-1 rounded-full border border-white/20 shadow-xs min-w-0">
+                      <FileText className="w-3 h-3 text-[#F28C28] shrink-0" />
+                      <span className="truncate">Sample Home Report &bull; 30&apos; &times; 40&apos; Duplex</span>
                     </span>
-                    <span className="text-[11px] font-medium text-white bg-[#183B32]/80 backdrop-blur-xs px-2.5 py-0.5 rounded-full border border-white/15 shrink-0">
+                    <span className="text-[11px] font-semibold text-white bg-[#1B3D34]/85 backdrop-blur-xs px-2.5 py-1 rounded-full border border-white/20 shrink-0">
                       Bangalore
                     </span>
                   </div>
                 </div>
 
                 {/* Deep Forest Executive Summary */}
-                <div className="bg-[#183B32] text-white px-4 pb-4 pt-2 sm:px-6 sm:pb-5 sm:pt-2 space-y-3">
+                <div className="bg-[#1B3D34] text-white px-4 pb-4 pt-2 sm:px-6 sm:pb-5 sm:pt-2 space-y-3">
                   <div className="flex items-end justify-between gap-3">
                     <div>
                       <span className="text-[11px] uppercase tracking-wider text-[#A9C3B8] block">

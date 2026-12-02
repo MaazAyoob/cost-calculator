@@ -1,9 +1,8 @@
 import React from 'react';
-import { motion } from 'framer-motion';
 import { ArrowRight, Check, X, Sparkles, ShieldCheck } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useWizardStore } from '../../../store/useWizardStore';
-import { containerStaggerVariant, itemFadeUpVariant } from '../../../animations/variants';
+import { SectionDraftingBackdrop } from '../../../components/graphics/ArchitecturalGraphics';
 
 export const SignaturePricingSection: React.FC = () => {
   const navigate = useNavigate();
@@ -20,11 +19,12 @@ export const SignaturePricingSection: React.FC = () => {
   };
 
   return (
-    <section id="pricing" className="py-9 sm:py-11 lg:py-14 bg-[#F3F5F2] border-b border-[#E2E6E2] relative scroll-mt-16 text-[#18211E]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+    <section id="pricing" className="relative py-7 sm:py-9 lg:py-10 bg-[#F3F5F2] border-b border-[#E2E6E2] scroll-mt-16 text-[#18211E] overflow-hidden">
+      <SectionDraftingBackdrop variant="pricing" />
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
         
         {/* Compact Centered Header */}
-        <div className="max-w-2xl mx-auto space-y-1.5 text-center">
+        <div className="max-w-2xl mx-auto space-y-1 text-center">
           <span className="text-xs font-semibold uppercase tracking-wider text-[#2B5E50] block">
             Pricing
           </span>
@@ -32,26 +32,17 @@ export const SignaturePricingSection: React.FC = () => {
             Start free. Pay only for the full PDF report.
           </h2>
           <p className="text-sm text-[#5C6964] leading-relaxed font-normal">
-            Your online estimate is always free. Download the complete home planning PDF for a one-time fee of ₹199.
+            Your online cost preview is free. Unlock the 13-page planning PDF for ₹199 once.
           </p>
         </div>
 
         {/* 2-Option Pricing Matrix: Free vs Complete Report */}
-        <motion.div
-          variants={containerStaggerVariant}
-          initial="hidden"
-          whileInView="show"
-          viewport={{ once: true, amount: 0.2 }}
-          className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 max-w-5xl mx-auto items-stretch"
-        >
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 max-w-4xl mx-auto items-stretch">
           
           {/* OPTION 1: FREE (₹0) */}
-          <motion.div
-            variants={itemFadeUpVariant}
-            className="p-5 sm:p-6 bg-white rounded-2xl border border-[#E2E6E2] hover:border-[#CDD4CF] transition-all text-left flex flex-col justify-between space-y-4 shadow-2xs"
-          >
-            <div className="space-y-4">
-              <div className="flex items-center justify-between border-b border-[#E2E6E2] pb-2.5">
+          <div className="p-5 bg-white rounded-2xl border border-[#E2E6E2] hover:border-[#CDD4CF] transition-all text-left flex flex-col justify-between space-y-4 shadow-2xs">
+            <div className="space-y-3.5">
+              <div className="flex items-center justify-between border-b border-[#E2E6E2] pb-2">
                 <span className="text-xs font-semibold uppercase tracking-wider text-[#5C6964]">
                   Free Preview
                 </span>
@@ -65,8 +56,8 @@ export const SignaturePricingSection: React.FC = () => {
                   <h3 className="text-base sm:text-lg font-bold text-[#18211E] font-heading">
                     Free Online Estimate
                   </h3>
-                  <p className="text-xs text-[#5C6964] mt-0.5 leading-relaxed">
-                    Plan your plot, choose your rooms, and see your estimated costs on screen for free.
+                  <p className="text-xs text-[#5C6964] mt-0.5 leading-snug">
+                    See your estimated cost and house space right away.
                   </p>
                 </div>
                 <span className="text-3xl font-extrabold text-[#18211E] font-heading tabular-nums shrink-0">
@@ -77,19 +68,15 @@ export const SignaturePricingSection: React.FC = () => {
               <div className="space-y-2 text-xs text-[#18211E] pt-3 border-t border-[#E2E6E2]">
                 <div className="flex items-center gap-2">
                   <Check className="w-3.5 h-3.5 text-[#1D7349] shrink-0" />
-                  <span>Plot dimensions &amp; room selection</span>
+                  <span>Instant home cost &amp; area check</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Check className="w-3.5 h-3.5 text-[#1D7349] shrink-0" />
-                  <span>Instant estimated cost preview</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Check className="w-3.5 h-3.5 text-[#1D7349] shrink-0" />
-                  <span>Building area &amp; open space check</span>
+                  <span>Test floors, rooms &amp; finishes freely</span>
                 </div>
                 <div className="flex items-center gap-2 text-[#5C6964]">
                   <X className="w-3.5 h-3.5 text-stone-400 shrink-0" />
-                  <span className="line-through text-stone-400">Downloadable construction PDF report</span>
+                  <span className="line-through text-stone-400">13-page downloadable PDF report</span>
                 </div>
               </div>
             </div>
@@ -101,20 +88,17 @@ export const SignaturePricingSection: React.FC = () => {
             >
               <span>Start Free Estimate</span>
             </button>
-          </motion.div>
+          </div>
 
           {/* OPTION 2: COMPLETE REPORT (₹199 ONE-TIME) — FEATURED */}
-          <motion.div
-            variants={itemFadeUpVariant}
-            className="p-5 sm:p-6 bg-white rounded-2xl border-2 border-[#183B32] shadow-md flex flex-col justify-between space-y-4 text-left relative overflow-hidden"
-          >
+          <div className="p-5 bg-white rounded-2xl border-2 border-[#183B32] shadow-md flex flex-col justify-between space-y-4 text-left relative overflow-hidden">
             <div className="absolute top-0 right-0 bg-[#C66B4E] text-white text-[11px] font-semibold px-3 py-1 rounded-bl-xl flex items-center gap-1">
               <Sparkles className="w-3 h-3 text-white" />
               <span>Complete Plan</span>
             </div>
 
-            <div className="space-y-4">
-              <div className="flex items-center justify-between border-b border-[#E2E6E2] pb-2.5 pr-24">
+            <div className="space-y-3.5">
+              <div className="flex items-center justify-between border-b border-[#E2E6E2] pb-2 pr-24">
                 <span className="text-xs font-semibold uppercase tracking-wider text-[#183B32]">
                   Complete Report
                 </span>
@@ -128,8 +112,8 @@ export const SignaturePricingSection: React.FC = () => {
                   <h3 className="text-base sm:text-lg font-bold text-[#18211E] font-heading">
                     Complete Construction Report PDF
                   </h3>
-                  <p className="text-xs text-[#5C6964] mt-0.5 leading-relaxed">
-                    Download the full planning PDF with materials needed, list of work, and safe payment stages.
+                  <p className="text-xs text-[#5C6964] mt-0.5 leading-snug">
+                    Full 13-page home guide with materials and step-by-step costs.
                   </p>
                 </div>
                 <span className="text-3xl font-extrabold text-[#183B32] font-heading tabular-nums shrink-0">
@@ -140,23 +124,15 @@ export const SignaturePricingSection: React.FC = () => {
               <div className="space-y-2 text-xs text-[#18211E] pt-3 border-t border-[#E2E6E2]">
                 <div className="flex items-start gap-2">
                   <Check className="w-3.5 h-3.5 text-[#C66B4E] shrink-0 mt-0.5" />
-                  <span><strong>Downloadable PDF Report:</strong> Complete 13-page construction guide.</span>
+                  <span><strong>Materials Needed:</strong> Exact cement bags, steel &amp; wall blocks.</span>
                 </div>
                 <div className="flex items-start gap-2">
                   <Check className="w-3.5 h-3.5 text-[#C66B4E] shrink-0 mt-0.5" />
-                  <span><strong>Work &amp; Cost List:</strong> All 22 building tasks itemized clearly.</span>
+                  <span><strong>Room Plan &amp; Open Spaces:</strong> Floor layout &amp; margin rules.</span>
                 </div>
                 <div className="flex items-start gap-2">
                   <Check className="w-3.5 h-3.5 text-[#C66B4E] shrink-0 mt-0.5" />
-                  <span><strong>Materials Needed:</strong> Steel tonnes, cement bags, and wall blocks.</span>
-                </div>
-                <div className="flex items-start gap-2">
-                  <Check className="w-3.5 h-3.5 text-[#C66B4E] shrink-0 mt-0.5" />
-                  <span><strong>Plot &amp; Open Space Rules:</strong> Open space required around your home.</span>
-                </div>
-                <div className="flex items-start gap-2">
-                  <Check className="w-3.5 h-3.5 text-[#C66B4E] shrink-0 mt-0.5" />
-                  <span><strong>Payment Plan:</strong> 7-stage schedule to pay contractors safely.</span>
+                  <span><strong>Safe Payment Guide:</strong> Pay your builder in 7 easy stages.</span>
                 </div>
               </div>
             </div>
@@ -175,9 +151,9 @@ export const SignaturePricingSection: React.FC = () => {
                 <span>Instant PDF download &bull; Lifetime account access</span>
               </div>
             </div>
-          </motion.div>
+          </div>
 
-        </motion.div>
+        </div>
 
         {/* Separate Consultation Notice */}
         <div className="max-w-2xl mx-auto text-center">

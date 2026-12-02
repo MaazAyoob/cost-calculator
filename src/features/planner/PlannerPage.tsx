@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { AnimatedNumber } from '../../components/common/AnimatedNumber';
 import { useWizardStore } from '../../store/useWizardStore';
@@ -9,6 +9,7 @@ import { LivePreviewPanel } from './LivePreviewPanel';
 import { HuttyLogo } from '../../components/brand/HuttyLogo';
 import { SEO } from '../../components/common/SEO';
 import { useCustomerAuthStore } from '../../store/useCustomerAuthStore';
+import { SectionDraftingBackdrop } from '../../components/graphics/ArchitecturalGraphics';
 
 // Five-Step Guided Home Planner Components
 import { Step1Plot } from './steps/Step1Plot';
@@ -44,20 +45,6 @@ export const STAGE_CONFIG = [
   { stage: 5, label: 'Your Estimate', shortLabel: 'Estimate', icon: Calculator, color: 'text-[#1D7349]', bg: 'bg-[#E7F4EC]' },
 ];
 
-const stepSlideVariant = {
-  enter: (dir: number) => ({ opacity: 0, x: dir * 16 }),
-  center: {
-    opacity: 1,
-    x: 0,
-    transition: { duration: 0.24, ease: [0.16, 1, 0.3, 1] as const },
-  },
-  exit: (dir: number) => ({
-    opacity: 0,
-    x: dir * -12,
-    transition: { duration: 0.15, ease: [0.4, 0, 1, 1] as const },
-  }),
-};
-
 export const PlannerPage: React.FC = () => {
   const navigate = useNavigate();
   const store = useWizardStore();
@@ -74,22 +61,21 @@ export const PlannerPage: React.FC = () => {
 
   const [searchParams, setSearchParams] = useSearchParams();
   const stageParam = searchParams.get('stage');
+  const parsedStageParam = stageParam ? parseInt(stageParam, 10) : NaN;
+  const resolvedStageParam =
+    !Number.isNaN(parsedStageParam) && parsedStageParam >= 1
+      ? Math.min(5, parsedStageParam)
+      : null;
 
   useEffect(() => {
-    if (stageParam) {
-      const parsed = parseInt(stageParam, 10);
-      if (parsed >= 1) {
-        // Map legacy stage 7/8 or >5 to 5
-        const target = parsed > 5 ? 5 : parsed;
-        if (target !== currentStep) {
-          setStep(target);
-        }
-      }
+    if (resolvedStageParam !== null && resolvedStageParam !== currentStep) {
+      setStep(resolvedStageParam);
     }
-  }, [stageParam, currentStep, setStep]);
+  }, [resolvedStageParam, currentStep, setStep]);
 
-  // Active stage (1 to 5). If currentStep is 0 or > 5, bound to 1..5
-  const activeStage = currentStep >= 1 && currentStep <= 5 ? currentStep : (currentStep > 5 ? 5 : 1);
+  // Active stage (1 to 5). Resolves immediately from query param or persisted store.
+  const effectiveStep = resolvedStageParam ?? currentStep;
+  const activeStage = effectiveStep >= 1 && effectiveStep <= 5 ? effectiveStep : (effectiveStep > 5 ? 5 : 1);
   const [direction, setDirection] = useState<1 | -1>(1);
   const [mobileTab, setMobileTab] = useState<'form' | 'preview'>('form');
   const [showUnlockModal, setShowUnlockModal] = useState<boolean>(false);
@@ -160,14 +146,15 @@ export const PlannerPage: React.FC = () => {
   };
 
   return (
-    <div className="w-full h-full flex flex-col bg-[#F8F8F6] text-[#18211E] overflow-hidden">
+    <div className="relative w-full h-full flex flex-col bg-[#F8F8F6] text-[#18211E] overflow-hidden">
+      <SectionDraftingBackdrop variant="calculator" />
       <SEO
         title={`Hutty Home Planner — ${STAGE_CONFIG[activeStage - 1]?.label || 'Estimate Home Construction Cost'}`}
         description="Plan your home, estimate construction cost, check municipal setbacks, and explore materials with Hutty."
       />
 
       {/* ── TOP SLIM BRAND & PROGRESS HEADER ── */}
-      <header className="shrink-0 bg-white border-b border-[#E2E6E2] px-4 sm:px-6 py-2.5 z-30">
+      <header className="relative shrink-0 bg-white border-b border-[#E2E6E2] px-4 sm:px-6 py-2.5 z-30">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
           
           {/* Logo & Home Link */}
@@ -301,7 +288,7 @@ export const PlannerPage: React.FC = () => {
       </header>
 
       {/* ── MAIN WORKSPACE CONTAINER (Balanced Split Desktop / Full-Width Mobile) ── */}
-      <div className="flex-1 w-full min-h-0 overflow-hidden max-w-7xl mx-auto px-2 sm:px-6 lg:px-8 py-2 sm:py-5">
+      <div className="relative z-10 flex-1 w-full min-h-0 overflow-hidden max-w-7xl mx-auto px-2 sm:px-6 lg:px-8 py-2 sm:py-5">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 h-full min-h-0 items-start">
           
           {/* ═════════════════════════════════════════════════════════════════ */}
@@ -350,28 +337,24 @@ export const PlannerPage: React.FC = () => {
                 </div>
               )}
 
-              <AnimatePresence mode="wait" custom={direction}>
-                <motion.div
-                  key={activeStage}
-                  custom={direction}
-                  variants={stepSlideVariant}
-                  initial="enter"
-                  animate="center"
-                  exit="exit"
-                  className="w-full"
-                >
-                  {activeStage === 1 && <Step1Plot />}
-                  {activeStage === 2 && <Step2Home />}
-                  {activeStage === 3 && <Step3Structure />}
-                  {activeStage === 4 && <Step4Finishes />}
-                  {activeStage === 5 && (
-                    <Step5Estimate
-                      onAdjustSelections={(step) => handleSetStage(step)}
-                      onOpenUnlockModal={() => setShowUnlockModal(true)}
-                    />
-                  )}
-                </motion.div>
-              </AnimatePresence>
+              <motion.div
+                key={activeStage}
+                initial={{ opacity: 0, x: direction * 12 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                className="w-full"
+              >
+                {activeStage === 1 && <Step1Plot />}
+                {activeStage === 2 && <Step2Home />}
+                {activeStage === 3 && <Step3Structure />}
+                {activeStage === 4 && <Step4Finishes />}
+                {activeStage === 5 && (
+                  <Step5Estimate
+                    onAdjustSelections={(step) => handleSetStage(step)}
+                    onOpenUnlockModal={() => setShowUnlockModal(true)}
+                  />
+                )}
+              </motion.div>
 
               {/* Consistent Progressive Disclosure: Details & assumptions */}
               <div className="pt-2 border-t border-[#E5E7EB]">
