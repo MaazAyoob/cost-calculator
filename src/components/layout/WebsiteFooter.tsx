@@ -107,6 +107,14 @@ export const WebsiteFooter: React.FC = () => {
                 </li>
                 <li>
                   <button
+                    onClick={() => navigate('/blogs')}
+                    className="hover:text-white transition-colors cursor-pointer text-left"
+                  >
+                    Blog
+                  </button>
+                </li>
+                <li>
+                  <button
                     onClick={() => navigate('/professionals/join')}
                     className="hover:text-white transition-colors cursor-pointer text-left"
                   >

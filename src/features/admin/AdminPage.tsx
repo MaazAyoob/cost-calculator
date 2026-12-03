@@ -63,6 +63,7 @@ import {
   Zap,
   Coins,
   Users,
+  BookOpen,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -98,6 +99,7 @@ import { AdminPricingTiersSection } from './pricing/AdminPricingTiersSection';
 import { AdminPricingPurchasesSection } from './pricing/AdminPricingPurchasesSection';
 import { AdminLeadsSection } from './leads/AdminLeadsSection';
 import { AdminUsersSection } from './users/AdminUsersSection';
+import { AdminBlogsSection } from './blogs/AdminBlogsSection';
 
 export const AdminPage: React.FC = () => {
   const {
@@ -599,6 +601,7 @@ export const AdminPage: React.FC = () => {
             { label: 'Version History & Rollback', section: 'versions-history' as AdminTab, group: 'Calculation' },
             { label: 'Customer Leads & Enquiries', section: 'leads' as AdminTab, group: 'Leads' },
             { label: 'Export Leads (CSV / XLSX)', section: 'leads' as AdminTab, group: 'Leads' },
+            { label: 'Blog & Editorial Articles', section: 'blogs' as AdminTab, group: 'Content' },
           ];
 
           const searchResults = searchQuery.trim()
@@ -721,6 +724,13 @@ export const AdminPage: React.FC = () => {
               name: 'User Management',
               icon: <ShieldCheck className="w-3.5 h-3.5" />,
               sections: [{ id: 'users', label: 'Customer Accounts' }],
+            },
+            {
+              num: '10',
+              id: 'BLOG',
+              name: 'Blog & Content',
+              icon: <BookOpen className="w-3.5 h-3.5" />,
+              sections: [{ id: 'blogs', label: 'Blog Articles' }],
             },
           ];
 
@@ -2346,6 +2356,9 @@ export const AdminPage: React.FC = () => {
 
       {/* 10. Customer User Management & Account Security */}
       {activeTab === 'users' && <AdminUsersSection />}
+
+      {/* 11. Blog & Architectural Editorial CMS */}
+      {activeTab === 'blogs' && <AdminBlogsSection />}
 
       {/* Legacy fallbacks */}
       {activeTab === 'parameters' && <ParametersTab />}

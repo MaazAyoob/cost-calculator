@@ -56,6 +56,12 @@ const PaymentStatusPage = lazy(() =>
 const HowItWorksPage = lazy(() =>
   import('../features/how-it-works/HowItWorksPage').then((m) => ({ default: m.HowItWorksPage }))
 );
+const BlogsPage = lazy(() =>
+  import('../features/blog/BlogsPage').then((m) => ({ default: m.BlogsPage }))
+);
+const BlogDetailPage = lazy(() =>
+  import('../features/blog/BlogDetailPage').then((m) => ({ default: m.BlogDetailPage }))
+);
 
 const PageFallback = () => (
   <div className="min-h-[60vh] flex flex-col items-center justify-center p-6 space-y-4 select-none">
@@ -321,6 +327,26 @@ export const router = createBrowserRouter([
           <ErrorBoundary>
             <Suspense fallback={<PageFallback />}>
               <HowItWorksPage />
+            </Suspense>
+          </ErrorBoundary>
+        ),
+      },
+      {
+        path: 'blogs',
+        element: (
+          <ErrorBoundary>
+            <Suspense fallback={<PageFallback />}>
+              <BlogsPage />
+            </Suspense>
+          </ErrorBoundary>
+        ),
+      },
+      {
+        path: 'blogs/:slug',
+        element: (
+          <ErrorBoundary>
+            <Suspense fallback={<PageFallback />}>
+              <BlogDetailPage />
             </Suspense>
           </ErrorBoundary>
         ),

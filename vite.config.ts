@@ -486,6 +486,102 @@ function viteDevApiPlugin() {
             message: 'Backend offline — using approved static baseline',
           });
         }
+        if (pathOnly.startsWith('/api/v1/blogs') && method === 'GET') {
+          // Offline read-only editorial fallback when Express server (port 4000) is not running
+          const devPosts = [
+            {
+              id: 'blog-seed-bbmp-setbacks',
+              title: 'Understanding BBMP & BDA Setback Rules Before You Plan a 30×40 Home',
+              slug: 'understanding-bbmp-bda-setback-rules-30x40-home',
+              excerpt:
+                'How mandatory front, rear, and side margins shape your ground coverage, stilt parking options, and net carpet area on standard Indian residential plots.',
+              contentHtml:
+                '<h2>Why Setbacks Matter More Than Plot Area</h2><p>On a typical 30\' × 40\' residential plot, municipal building bye-laws require open space along the front road, rear boundary, and side margins.</p>',
+              featuredImageUrl: '/images/blog-setbacks.svg',
+              category: 'Site & Bye-Laws',
+              author: 'Hutty Engineering Desk',
+              seoTitle: 'BBMP & BDA Setback Rules for 30×40 Plots | Hutty Guides',
+              metaDescription: 'Learn how BBMP and BDA setback rules impact ground coverage.',
+              status: 'PUBLISHED',
+              publishedAt: '2026-11-18T09:30:00.000Z',
+              createdAt: '2026-11-18T09:00:00.000Z',
+              updatedAt: '2026-11-18T09:30:00.000Z',
+            },
+            {
+              id: 'blog-seed-fe550d-steel',
+              title: 'Fe-550D TMT Steel vs Standard Grades: Budgeting Structure Without Over-Designing',
+              slug: 'fe550d-tmt-steel-vs-standard-grades-home-structure',
+              excerpt:
+                'A clear breakdown of steel tonnage per sq.ft., ductility ratios in IS-456:2000 residential frames, and how bar diameter scheduling saves lakhs cleanly.',
+              contentHtml:
+                '<h2>What the "D" in Fe-550D Actually Guarantees</h2><p>Typical residential G+1 to G+3 homes consume 3.5 to 4.2 kg of TMT steel per sq.ft. of built-up area.</p>',
+              featuredImageUrl: '/images/blog-steel.svg',
+              category: 'Structural Engineering',
+              author: 'Ar. Ramesh Nambiar',
+              seoTitle: 'Fe-550D TMT Steel Guide | Hutty',
+              metaDescription: 'Understand TMT steel grades and residential kg/sq.ft. consumption.',
+              status: 'PUBLISHED',
+              publishedAt: '2026-11-10T11:00:00.000Z',
+              createdAt: '2026-11-10T10:15:00.000Z',
+              updatedAt: '2026-11-10T11:00:00.000Z',
+            },
+            {
+              id: 'blog-seed-spec-tiers',
+              title: 'Essential vs Premium vs Luxury Finishes: Where Home Budgets Actually Diverge',
+              slug: 'essential-vs-premium-vs-luxury-construction-finishes',
+              excerpt:
+                'Why structural RCC costs remain largely fixed across tiers while flooring, joinery, glazing, and sanitary hardware drive a ₹500–₹900/sq.ft. spread.',
+              contentHtml:
+                '<h2>Where Tiers Legitimately Separate</h2><p>Surface finishes, window glazing, and plumbing fittings differentiate contractor turnkey quotes cleanly.</p>',
+              featuredImageUrl: '/images/blog-specs.svg',
+              category: 'Cost Planning',
+              author: 'Hutty Cost Research Team',
+              seoTitle: 'Essential vs Premium vs Luxury Home Costs | Hutty',
+              metaDescription: 'Compare Essential, Premium, and Luxury construction specifications.',
+              status: 'PUBLISHED',
+              publishedAt: '2026-11-02T08:45:00.000Z',
+              createdAt: '2026-11-02T08:00:00.000Z',
+              updatedAt: '2026-11-02T08:45:00.000Z',
+            },
+          ];
+
+          if (pathOnly === '/api/v1/blogs') {
+            const queryObj = Object.fromEntries(new URL(`http://localhost${url}`).searchParams.entries());
+            const cat = queryObj.category?.trim();
+            const q = queryObj.search?.trim().toLowerCase();
+            let filtered = devPosts;
+            if (cat && cat.toUpperCase() !== 'ALL') {
+              filtered = filtered.filter((p) => p.category.toLowerCase() === cat.toLowerCase());
+            }
+            if (q) {
+              filtered = filtered.filter(
+                (p) => p.title.toLowerCase().includes(q) || p.excerpt.toLowerCase().includes(q)
+              );
+            }
+            return sendJson(res, 200, {
+              success: true,
+              data: {
+                posts: filtered,
+                featuredPost: devPosts[0],
+                categories: Array.from(new Set(devPosts.map((p) => p.category))).sort(),
+                pagination: { total: filtered.length, page: 1, limit: 9, totalPages: 1 },
+              },
+            });
+          }
+
+          const slugMatch = pathOnly.replace(/^\/api\/v1\/blogs\//, '');
+          const found = devPosts.find((p) => p.slug === slugMatch);
+          if (!found) {
+            return sendJson(res, 404, { success: false, error: 'Blog article not found' });
+          }
+          return sendJson(res, 200, {
+            success: true,
+            data: {
+              post: found,
+              relatedPosts: devPosts.filter((p) => p.slug !== slugMatch),
+            },
+          });
+        }
 
         // Default pass-through to proxy for other routes
         next();
@@ -508,6 +604,14 @@ export default defineConfig({
     open: true,
     proxy: {
       '/api': {
+        target: 'http://localhost:4000',
+        changeOrigin: true,
+      },
+      '/uploads': {
+        target: 'http://localhost:4000',
+        changeOrigin: true,
+      },
+      '/sitemap.xml': {
         target: 'http://localhost:4000',
         changeOrigin: true,
       },

@@ -6,6 +6,7 @@ Allow: /calculator
 Allow: /how-it-works
 Allow: /pricing
 Allow: /consult
+Allow: /blogs
 Disallow: /admin
 Disallow: /api/
 Disallow: /account

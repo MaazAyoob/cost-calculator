@@ -93,7 +93,8 @@ export type AdminTab =
   | 'pricing-tiers'
   | 'pricing-purchases'
   | 'leads'
-  | 'users';
+  | 'users'
+  | 'blogs';
 
 interface AdminStoreState {
   // Phase 2E Mode Toggle

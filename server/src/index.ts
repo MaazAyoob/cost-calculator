@@ -5,6 +5,7 @@ import cors from 'cors';
 import morgan from 'morgan';
 import { ENV } from './config/env';
 import apiRoutes from './routes';
+import { getDynamicSitemap } from './controllers/blog.controller';
 import { errorHandler } from './middlewares/error.middleware';
 
 const app = express();
@@ -64,6 +65,9 @@ app.use(
     ],
   })
 );
+// Allow 8mb base64 payloads specifically for admin blog featured-image upload validation (5MB binary cap)
+app.use('/api/v1/admin/blogs/upload-image', express.json({ limit: '8mb' }));
+
 app.use(
   express.json({
     limit: '2mb',
@@ -95,6 +99,9 @@ if (!fs.existsSync(uploadsDir)) {
   } catch {}
 }
 app.use('/uploads', express.static(uploadsDir));
+
+// Dynamic SEO XML Sitemap (published articles + core routes)
+app.get('/sitemap.xml', getDynamicSitemap);
 
 // Mount API routes under /api/v1
 app.use('/api/v1', apiRoutes);

@@ -23,6 +23,7 @@ import customerAccountRoutes from './customerAccount.routes';
 
 import otpRoutes from './otp.routes';
 import leadsRoutes from './leads.routes';
+import { blogPublicRouter, blogAdminRouter } from './blog.routes';
 
 router.use('/auth', authRoutes);
 router.use('/otp', otpRoutes);
@@ -32,12 +33,14 @@ router.use('/admin', adminRoutes);
 router.use('/admin', consultationAdminRouter);
 router.use('/admin/pricing', pricingAdminRouter);
 router.use('/admin/leads', leadsRoutes);
+router.use('/admin/blogs', blogAdminRouter);
 router.use('/rates', ratesRoutes);
 router.use('/config', configRoutes);
 router.use('/catalog', catalogPublicRouter);
 router.use('/', consultationPublicRouter);
 router.use('/consultations', consultationCustomerRouter);
 router.use('/pricing', pricingPublicRouter);
+router.use('/blogs', blogPublicRouter);
 router.use('/cashfree', cashfreeRouter);
 router.use('/projects', projectRoutes);
 

@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, Menu, X, ChevronDown, User as UserIcon, LogOut, FolderKanban, FileText } from 'lucide-react';
 import { useWizardStore } from '../../store/useWizardStore';
 import { useCustomerAuthStore } from '../../store/useCustomerAuthStore';
@@ -35,7 +36,13 @@ export const WebsiteHeader: React.FC = () => {
     };
   }, [mobileMenuOpen]);
 
-  // Handle escape key and click-outside for menus
+  // Auto-close menus when route or hash changes (e.g. browser Back/Forward)
+  useEffect(() => {
+    setMobileMenuOpen(false);
+    setAccountDropdown(false);
+  }, [location.pathname, location.hash]);
+
+  // Handle escape key and click/tap-outside for menus
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -43,16 +50,18 @@ export const WebsiteHeader: React.FC = () => {
         setAccountDropdown(false);
       }
     };
-    const handleClickOutside = (e: MouseEvent) => {
+    const handleClickOutside = (e: MouseEvent | TouchEvent) => {
       if (accountMenuRef.current && !accountMenuRef.current.contains(e.target as Node)) {
         setAccountDropdown(false);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('touchstart', handleClickOutside, { passive: true });
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
       document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('touchstart', handleClickOutside);
     };
   }, []);
 
@@ -105,6 +114,7 @@ export const WebsiteHeader: React.FC = () => {
           {/* Desktop & Tablet Navigation */}
           <nav className="hidden md:flex items-center gap-6 lg:gap-8" aria-label="Main Navigation">
             <button
+              type="button"
               onClick={() => handleNav('#how-it-works')}
               className={`text-sm transition-colors cursor-pointer py-1.5 font-medium relative ${
                 isCurrent('/how-it-works')
@@ -116,6 +126,7 @@ export const WebsiteHeader: React.FC = () => {
             </button>
 
             <button
+              type="button"
               onClick={() => handleNav('#pricing')}
               className={`text-sm transition-colors cursor-pointer py-1.5 font-medium relative ${
                 isCurrent('/pricing')
@@ -127,6 +138,7 @@ export const WebsiteHeader: React.FC = () => {
             </button>
 
             <button
+              type="button"
               onClick={() => handleNav('/consult')}
               className={`text-sm transition-colors cursor-pointer py-1.5 font-medium relative ${
                 isCurrent('/consult')
@@ -135,6 +147,18 @@ export const WebsiteHeader: React.FC = () => {
               }`}
             >
               Expert review
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleNav('/blogs')}
+              className={`text-sm transition-colors cursor-pointer py-1.5 font-medium relative ${
+                isCurrent('/blogs')
+                  ? "text-[#183B32] font-semibold after:content-[''] after:absolute after:bottom-[-2px] after:left-0 after:right-0 after:h-[2px] after:bg-[#C66B4E] after:rounded-full"
+                  : 'text-[#5C6964] hover:text-[#18211E]'
+              }`}
+            >
+              Blog
             </button>
           </nav>
 
@@ -234,11 +258,12 @@ export const WebsiteHeader: React.FC = () => {
             }
 
             <button
+              type="button"
               onClick={() => {
                 useWizardStore.getState().startNewProject();
                 navigate('/calculator');
               }}
-              className="bg-[#183B32] hover:bg-[#245747] text-white text-xs sm:text-sm font-bold px-3.5 sm:px-6 py-2.5 sm:py-3 rounded-xl transition-all cursor-pointer shadow-xs active:scale-[0.98] flex items-center gap-1.5 shrink-0 min-h-[44px]"
+              className="bg-[#183B32] hover:bg-[#245747] text-white text-xs sm:text-sm font-bold px-3.5 sm:px-6 py-2.5 sm:py-3 rounded-xl transition-all cursor-pointer shadow-xs active:scale-[0.98] flex items-center gap-1.5 shrink-0 min-h-[44px] touch-manipulation"
             >
               <span className="hidden xs:inline">Plan My Home</span>
               <span className="xs:hidden">Plan Home</span>
@@ -247,19 +272,55 @@ export const WebsiteHeader: React.FC = () => {
 
             {/* Mobile Menu Toggle Button (44px min touch target) */}
             <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2.5 rounded-xl md:hidden text-[#18211E] hover:bg-[rgba(24,59,50,0.06)] transition-colors cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center border border-[#E5E7EB]"
+              type="button"
+              data-testid="mobile-menu-toggle"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              className="relative z-10 p-2.5 rounded-xl md:hidden text-[#18211E] hover:bg-[rgba(24,59,50,0.06)] transition-colors cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center border border-[#E5E7EB] touch-manipulation"
               aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
               aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-navigation-drawer"
             >
               {mobileMenuOpen ? <X className="w-5 h-5 text-[#18211E]" /> : <Menu className="w-5 h-5 text-[#18211E]" />}
             </button>
           </div>
         </div>
+      </header>
 
-        {/* Mobile Navigation Drawer */}
+      {/* Mobile Navigation Drawer (rendered as full-viewport sibling outside sticky/backdrop header) */}
+      <AnimatePresence>
         {mobileMenuOpen && (
-          <div className="md:hidden fixed inset-x-0 top-full h-[calc(100dvh-100%)] z-50 bg-[#F8F8F6] flex flex-col border-t border-[#E5E7EB] animate-in fade-in slide-in-from-top-3 duration-200">
+          <motion.div
+            id="mobile-navigation-drawer"
+            data-testid="mobile-navigation-drawer"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Mobile Navigation"
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+            className="md:hidden fixed inset-0 z-[100] bg-[#F8F8F6] flex flex-col"
+          >
+            {/* Top Drawer Header Bar aligned cleanly with main header */}
+            <div className="px-3.5 sm:px-6 py-3 bg-[#F8F8F6] border-b border-[#E2E6E2] flex items-center justify-between shrink-0">
+              <button
+                type="button"
+                onClick={() => handleNav('/')}
+                className="cursor-pointer rounded-lg"
+                aria-label="Hutty — Home"
+              >
+                <HuttyLogo variant="full" width={88} />
+              </button>
+              <button
+                type="button"
+                data-testid="mobile-menu-close"
+                onClick={() => setMobileMenuOpen(false)}
+                className="p-2.5 rounded-xl text-[#18211E] hover:bg-[rgba(24,59,50,0.06)] transition-colors cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center border border-[#E5E7EB] bg-white touch-manipulation"
+                aria-label="Close navigation menu"
+              >
+                <X className="w-5 h-5 text-[#18211E]" />
+              </button>
+            </div>
             <div className="flex-1 overflow-y-auto px-4 py-4 space-y-2.5">
               {/* Authenticated Customer Card in Mobile Menu */}
               {isAuthenticated ? (
@@ -427,6 +488,23 @@ export const WebsiteHeader: React.FC = () => {
               </button>
 
               <button
+                onClick={() => handleNav('/blogs')}
+                className={`w-full min-h-[52px] text-left p-4 rounded-xl transition-all border flex items-center justify-between cursor-pointer ${
+                  isCurrent('/blogs')
+                    ? 'bg-[#183B32] text-white border-[#183B32] shadow-xs'
+                    : 'bg-white text-[#18211E] border-[#E5E7EB] hover:bg-[#F8F8F6]'
+                }`}
+              >
+                <div className="space-y-0.5">
+                  <span className="text-base font-bold font-heading block">Blog</span>
+                  <p className={`text-xs ${isCurrent('/blogs') ? 'text-white/80' : 'text-[#66716B]'}`}>
+                    Home construction guides, setback bye-laws &amp; material tips
+                  </p>
+                </div>
+                <ArrowRight className={`w-4 h-4 ${isCurrent('/blogs') ? 'text-[#C66B4E]' : 'text-[#66716B]'}`} />
+              </button>
+
+              <button
                 onClick={() => handleNav('/professionals/join')}
                 className={`w-full min-h-[52px] text-left p-4 rounded-xl transition-all border flex items-center justify-between cursor-pointer ${
                   isCurrent('/professionals')
@@ -462,22 +540,23 @@ export const WebsiteHeader: React.FC = () => {
             </div>
 
             {/* Bottom Sticky Action inside Mobile Drawer */}
-            <div className="p-5 border-t border-[#E5E7EB] bg-white">
+            <div className="p-4 sm:p-5 border-t border-[#E5E7EB] bg-white shrink-0">
               <button
+                type="button"
                 onClick={() => {
                   setMobileMenuOpen(false);
                   useWizardStore.getState().startNewProject();
                   navigate('/calculator');
                 }}
-                className="w-full bg-[#183B32] hover:bg-[#245747] text-white py-3.5 rounded-xl text-sm font-bold flex items-center justify-center gap-2 shadow-sm min-h-[50px] cursor-pointer"
+                className="w-full bg-[#183B32] hover:bg-[#245747] text-white py-3.5 rounded-xl text-sm font-bold flex items-center justify-center gap-2 shadow-sm min-h-[50px] cursor-pointer touch-manipulation"
               >
                 <span>Get My Report</span>
                 <ArrowRight className="w-4 h-4 text-[#C66B4E]" />
               </button>
             </div>
-          </div>
+          </motion.div>
         )}
-      </header>
+      </AnimatePresence>
     </>
   );
 };
