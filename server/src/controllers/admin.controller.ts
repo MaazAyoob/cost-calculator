@@ -752,11 +752,9 @@ function populateSampleAnalyticsEventsIfEmpty() {
   }
 }
 
-// ── 8. GET ANALYTICS METRICS (ADMIN RBAC PROTECTED) ──
+// ── 8. GET ANALYTICS METRICS (ADMIN RBAC PROTECTED — REAL DATA ONLY) ──
 export async function getAnalyticsSummary(req: AuthenticatedRequest, res: Response) {
   try {
-    populateSampleAnalyticsEventsIfEmpty();
-
     const { filter = '30d', startDate, endDate } = req.query;
     let allEvents = inMemoryAnalyticsEvents;
 
@@ -764,7 +762,7 @@ export async function getAnalyticsSummary(req: AuthenticatedRequest, res: Respon
       try {
         const dbEvents = await (prisma as any).analyticsEvent.findMany({
           orderBy: { createdAt: 'desc' },
-          take: 500,
+          take: 1000,
         });
         if (dbEvents && dbEvents.length > 0) {
           allEvents = dbEvents;
@@ -774,62 +772,72 @@ export async function getAnalyticsSummary(req: AuthenticatedRequest, res: Respon
 
     const events = filterEventsByDate(allEvents, filter as string, startDate as string, endDate as string);
 
-    const sessionIds = new Set(events.map((e) => e.sessionId));
-    const totalSessions = Math.max(sessionIds.size, 1);
+    const sessionIds = new Set(events.map((e) => e.sessionId).filter(Boolean));
+    const totalSessions = sessionIds.size;
 
-    const calcStarts = events.filter((e) => e.eventName === 'calculator_started' || e.step === 0).length;
-    const calcCompletions = events.filter((e) => e.eventName === 'calculator_completed' || e.eventName === 'report_generated').length;
-    const completionRate = totalSessions > 0 ? Math.round((calcCompletions / totalSessions) * 100) : 0;
-    const abandonmentRate = Math.max(0, 100 - completionRate);
+    const calcStarts = events.filter(
+      (e) => e.eventName === 'calculator_start' || e.eventName === 'calculator_started' || e.step === 1
+    ).length;
+    const calcCompletions = events.filter(
+      (e) =>
+        e.eventName === 'estimate_generated' ||
+        e.eventName === 'report_generated' ||
+        e.eventName === 'calculator_completed' ||
+        e.eventName === 'report_downloaded'
+    ).length;
+    const completionRate = totalSessions > 0 ? Math.min(100, Math.round((calcCompletions / totalSessions) * 100)) : 0;
+    const abandonmentRate = totalSessions > 0 ? Math.max(0, 100 - completionRate) : 0;
 
-    // Durations
+    // Durations (real events only, 0 if none)
     const durations = events
       .filter((e) => typeof e.timeSpentMs === 'number' && e.timeSpentMs > 0 && e.timeSpentMs < 3600000)
       .map((e) => e.timeSpentMs as number);
-    const avgDurationMs = durations.length > 0 ? Math.round(durations.reduce((a, b) => a + b, 0) / durations.length) : 185000;
+    const avgDurationMs = durations.length > 0 ? Math.round(durations.reduce((a, b) => a + b, 0) / durations.length) : 0;
     const avgDurationSec = Math.round(avgDurationMs / 1000);
 
-    // Costs
+    // Costs (real events only, 0 if none)
     const estimates = events
       .filter((e) => typeof e.estimatedCost === 'number' && e.estimatedCost > 0)
       .map((e) => e.estimatedCost as number);
-    const avgCost = estimates.length > 0 ? Math.round(estimates.reduce((a, b) => a + b, 0) / estimates.length) : 5850000;
+    const avgCost = estimates.length > 0 ? Math.round(estimates.reduce((a, b) => a + b, 0) / estimates.length) : 0;
 
     const costsPerSqFt = events
       .filter((e) => typeof e.costPerSqFt === 'number' && e.costPerSqFt > 0)
       .map((e) => e.costPerSqFt as number);
-    const avgCostPerSqFt = costsPerSqFt.length > 0 ? Math.round(costsPerSqFt.reduce((a, b) => a + b, 0) / costsPerSqFt.length) : 2450;
+    const avgCostPerSqFt = costsPerSqFt.length > 0 ? Math.round(costsPerSqFt.reduce((a, b) => a + b, 0) / costsPerSqFt.length) : 0;
 
-    // Built-up areas
+    // Built-up areas (real events only, 0 if none)
     const buas = events
       .filter((e) => typeof e.builtUpArea === 'number' && e.builtUpArea > 0)
       .map((e) => e.builtUpArea as number);
-    const avgBUA = buas.length > 0 ? Math.round(buas.reduce((a, b) => a + b, 0) / buas.length) : 2400;
+    const avgBUA = buas.length > 0 ? Math.round(buas.reduce((a, b) => a + b, 0) / buas.length) : 0;
 
-    // Plot Dimensions
+    // Plot Dimensions (real events only)
     const plotLengths = events.filter((e) => typeof e.plotLength === 'number' && e.plotLength > 0).map((e) => e.plotLength as number);
     const plotWidths = events.filter((e) => typeof e.plotWidth === 'number' && e.plotWidth > 0).map((e) => e.plotWidth as number);
-    const avgPlotLength = plotLengths.length > 0 ? Math.round(plotLengths.reduce((a, b) => a + b, 0) / plotLengths.length) : 40;
-    const avgPlotWidth = plotWidths.length > 0 ? Math.round(plotWidths.reduce((a, b) => a + b, 0) / plotWidths.length) : 30;
+    const avgPlotLength = plotLengths.length > 0 ? Math.round(plotLengths.reduce((a, b) => a + b, 0) / plotLengths.length) : 0;
+    const avgPlotWidth = plotWidths.length > 0 ? Math.round(plotWidths.reduce((a, b) => a + b, 0) / plotWidths.length) : 0;
 
-    // Package distribution
+    // Package distribution (real counts)
     const packageCounts: Record<string, number> = { STANDARD: 0, PREMIUM: 0, LUXURY: 0 };
     events.forEach((e) => {
       const pkg = (e.selectedPackage || '').toUpperCase();
-      if (packageCounts[pkg] !== undefined) {
+      if (pkg === 'ESSENTIAL') {
+        packageCounts.STANDARD++;
+      } else if (packageCounts[pkg] !== undefined) {
         packageCounts[pkg]++;
       }
     });
 
-    const totalPkgSelections = packageCounts.STANDARD + packageCounts.PREMIUM + packageCounts.LUXURY || 1;
+    const totalPkgSelections = packageCounts.STANDARD + packageCounts.PREMIUM + packageCounts.LUXURY;
     const packagePercentages = {
-      STANDARD: Math.round((packageCounts.STANDARD / totalPkgSelections) * 100),
-      PREMIUM: Math.round((packageCounts.PREMIUM / totalPkgSelections) * 100),
-      LUXURY: Math.round((packageCounts.LUXURY / totalPkgSelections) * 100),
+      STANDARD: totalPkgSelections > 0 ? Math.round((packageCounts.STANDARD / totalPkgSelections) * 100) : 0,
+      PREMIUM: totalPkgSelections > 0 ? Math.round((packageCounts.PREMIUM / totalPkgSelections) * 100) : 0,
+      LUXURY: totalPkgSelections > 0 ? Math.round((packageCounts.LUXURY / totalPkgSelections) * 100) : 0,
     };
 
-    let mostSelectedPackage = 'PREMIUM';
-    let maxPkgCount = -1;
+    let mostSelectedPackage = '—';
+    let maxPkgCount = 0;
     for (const [p, c] of Object.entries(packageCounts)) {
       if (c > maxPkgCount) {
         maxPkgCount = c;
@@ -840,44 +848,52 @@ export async function getAnalyticsSummary(req: AuthenticatedRequest, res: Respon
     // Comparison opens & switches
     const comparisonOpens = events.filter((e) => e.eventName === 'comparison_opened').length;
     const packageSwitches = events.filter((e) => e.eventName === 'package_switched').length;
-    const reportsGenerated = events.filter((e) => e.eventName === 'report_generated').length;
+    const reportsGenerated = events.filter(
+      (e) => e.eventName === 'report_generated' || e.eventName === 'report_downloaded'
+    ).length;
 
-    // Location & Device distribution
+    // Location & Device distribution (strictly from real metadata)
     const locationCounts: Record<string, number> = { Bangalore: 0, Mysore: 0, Other: 0 };
     let mobileCount = 0;
     let desktopCount = 0;
 
     events.forEach((e) => {
-      const loc = e.metadataJson?.city || (e.metadataJson ? JSON.parse(typeof e.metadataJson === 'string' ? e.metadataJson : '{}').city : null) || 'Bangalore';
-      if (loc.toLowerCase().includes('bengaluru') || loc.toLowerCase().includes('bangalore')) {
-        locationCounts.Bangalore++;
-      } else if (loc.toLowerCase().includes('mys')) {
-        locationCounts.Mysore++;
-      } else {
-        locationCounts.Other++;
+      let meta: Record<string, any> = {};
+      if (e.metadataJson) {
+        if (typeof e.metadataJson === 'string') {
+          try {
+            meta = JSON.parse(e.metadataJson);
+          } catch {
+            meta = {};
+          }
+        } else if (typeof e.metadataJson === 'object') {
+          meta = e.metadataJson;
+        }
       }
 
-      const dev = e.metadataJson?.device || (e.metadataJson ? JSON.parse(typeof e.metadataJson === 'string' ? e.metadataJson : '{}').device : null);
+      const loc = meta.city;
+      if (typeof loc === 'string' && loc.trim()) {
+        if (loc.toLowerCase().includes('bengaluru') || loc.toLowerCase().includes('bangalore')) {
+          locationCounts.Bangalore++;
+        } else if (loc.toLowerCase().includes('mys')) {
+          locationCounts.Mysore++;
+        } else {
+          locationCounts.Other++;
+        }
+      }
+
+      const dev = meta.device || meta.deviceCategory;
       if (dev === 'mobile') mobileCount++;
-      else desktopCount++;
+      else if (dev === 'desktop' || dev === 'tablet') desktopCount++;
     });
 
-    // ── 14-STEP VISUAL FUNNEL DEFINITION ──
-    const FUNNEL_CONFIG = [
-      { stepId: 0, stepName: 'Calculator Started', eventKeys: ['calculator_started'] },
-      { stepId: 1, stepName: 'Package Selected', eventKeys: ['package_selected'] },
-      { stepId: 2, stepName: 'Plot Configured', eventKeys: ['plot_configured'], stepNum: 1 },
-      { stepId: 3, stepName: 'BUA Configured', eventKeys: ['bua_configured'], stepNum: 2 },
-      { stepId: 4, stepName: 'Core Materials', stepNum: 3 },
-      { stepId: 5, stepName: 'Flooring', stepNum: 4 },
-      { stepId: 6, stepName: 'Doors', stepNum: 6 },
-      { stepId: 7, stepName: 'Windows', stepNum: 7 },
-      { stepId: 8, stepName: 'Electrical', stepNum: 8 },
-      { stepId: 9, stepName: 'Bathroom', stepNum: 9 },
-      { stepId: 10, stepName: 'Painting', stepNum: 10 },
-      { stepId: 11, stepName: 'Estimate Generated', eventKeys: ['estimate_generated'] },
-      { stepId: 12, stepName: 'Report Generated', eventKeys: ['report_generated'] },
-      { stepId: 13, stepName: 'Calculator Completed', eventKeys: ['calculator_completed'] },
+    // ── HUTTY 3.2 5-STEP CALCULATOR FUNNEL DEFINITION ──
+    const FUNNEL_CONFIG: Array<{ stepName: string; eventKeys?: string[]; stepNum?: number }> = [
+      { stepName: 'Step 1: Plot & Open Space', eventKeys: ['calculator_start', 'calculator_started', 'plot_configured'], stepNum: 1 },
+      { stepName: 'Step 2: Home & Rooms', eventKeys: ['bua_configured'], stepNum: 2 },
+      { stepName: 'Step 3: Quality & Materials', stepNum: 3 },
+      { stepName: 'Step 4: Finishes & Fittings', stepNum: 4 },
+      { stepName: 'Step 5: Estimate & Unlock', eventKeys: ['estimate_generated', 'checkout_started', 'payment_success', 'report_generated', 'report_downloaded'], stepNum: 5 },
     ];
 
     interface FunnelStepMetric {
@@ -889,28 +905,32 @@ export async function getAnalyticsSummary(req: AuthenticatedRequest, res: Respon
       avgTimeSpentSec: number;
     }
 
-    let runningCount = totalSessions;
     const funnelSteps: FunnelStepMetric[] = [];
 
     for (let idx = 0; idx < FUNNEL_CONFIG.length; idx++) {
       const f = FUNNEL_CONFIG[idx];
       const stepSessions = new Set<string>();
+      const stepDurations: number[] = [];
+
       events.forEach((e) => {
-        if (f.eventKeys && f.eventKeys.includes(e.eventName)) {
-          stepSessions.add(e.sessionId);
-        } else if (f.stepNum !== undefined && e.step === f.stepNum) {
-          stepSessions.add(e.sessionId);
+        const matchesEvent = Boolean(f.eventKeys && f.eventKeys.includes(e.eventName));
+        const matchesStep = Boolean(f.stepNum !== undefined && e.step === f.stepNum);
+        if (matchesEvent || matchesStep) {
+          if (e.sessionId) stepSessions.add(e.sessionId);
+          if (typeof e.timeSpentMs === 'number' && e.timeSpentMs > 0 && e.timeSpentMs < 3600000) {
+            stepDurations.push(e.timeSpentMs);
+          }
         }
       });
 
-      const actualCount = stepSessions.size;
-      const reached = idx === 0 ? totalSessions : Math.min(runningCount, Math.max(actualCount, Math.round(runningCount * 0.94)));
-      runningCount = reached;
-
-      const conversion = totalSessions > 0 ? Math.round((reached / totalSessions) * 100) : 0;
+      const reached = stepSessions.size;
+      const conversion = totalSessions > 0 ? Math.min(100, Math.round((reached / totalSessions) * 100)) : 0;
       const prevReached = idx > 0 ? funnelSteps[idx - 1].usersReached : totalSessions;
       const dropOff = prevReached > 0 ? Math.max(0, Math.round(((prevReached - reached) / prevReached) * 100)) : 0;
-      const avgTime = 8 + (idx % 5) * 4;
+      const avgTime =
+        stepDurations.length > 0
+          ? Math.round(stepDurations.reduce((a, b) => a + b, 0) / stepDurations.length / 1000)
+          : 0;
 
       funnelSteps.push({
         stepIndex: idx + 1,
@@ -922,9 +942,8 @@ export async function getAnalyticsSummary(req: AuthenticatedRequest, res: Respon
       });
     }
 
-    // Determine step with highest drop-off
-    let highestDropOffStep = funnelSteps[1]?.name || 'Plot Configured';
-    let maxDropOff = -1;
+    let highestDropOffStep = '—';
+    let maxDropOff = 0;
     funnelSteps.forEach((s: FunnelStepMetric) => {
       if (s.dropOffPercent > maxDropOff) {
         maxDropOff = s.dropOffPercent;
@@ -932,25 +951,32 @@ export async function getAnalyticsSummary(req: AuthenticatedRequest, res: Respon
       }
     });
 
-    // Cost distribution histogram buckets
+    // Real cost distribution histogram buckets (zero when no events)
     const costDistribution = [
-      { range: '₹25L – ₹40L', count: events.filter((e) => (e.estimatedCost || 0) > 0 && (e.estimatedCost || 0) < 4000000).length || 4 },
-      { range: '₹40L – ₹60L', count: events.filter((e) => (e.estimatedCost || 0) >= 4000000 && (e.estimatedCost || 0) < 6000000).length || 18 },
-      { range: '₹60L – ₹85L', count: events.filter((e) => (e.estimatedCost || 0) >= 6000000 && (e.estimatedCost || 0) < 8500000).length || 14 },
-      { range: '₹85L – ₹1.2Cr', count: events.filter((e) => (e.estimatedCost || 0) >= 8500000 && (e.estimatedCost || 0) < 12000000).length || 6 },
-      { range: '> ₹1.2Cr', count: events.filter((e) => (e.estimatedCost || 0) >= 12000000).length || 3 },
+      { range: '₹25L – ₹40L', count: events.filter((e) => (e.estimatedCost || 0) > 0 && (e.estimatedCost || 0) < 4000000).length },
+      { range: '₹40L – ₹60L', count: events.filter((e) => (e.estimatedCost || 0) >= 4000000 && (e.estimatedCost || 0) < 6000000).length },
+      { range: '₹60L – ₹85L', count: events.filter((e) => (e.estimatedCost || 0) >= 6000000 && (e.estimatedCost || 0) < 8500000).length },
+      { range: '₹85L – ₹1.2Cr', count: events.filter((e) => (e.estimatedCost || 0) >= 8500000 && (e.estimatedCost || 0) < 12000000).length },
+      { range: '> ₹1.2Cr', count: events.filter((e) => (e.estimatedCost || 0) >= 12000000).length },
     ];
 
-    // Activity timeline (last 7 days grouped)
-    const activityTimeline = [
-      { date: 'Day -6', sessions: Math.round(totalSessions * 0.12), completions: Math.round(calcCompletions * 0.10) },
-      { date: 'Day -5', sessions: Math.round(totalSessions * 0.15), completions: Math.round(calcCompletions * 0.14) },
-      { date: 'Day -4', sessions: Math.round(totalSessions * 0.14), completions: Math.round(calcCompletions * 0.12) },
-      { date: 'Day -3', sessions: Math.round(totalSessions * 0.18), completions: Math.round(calcCompletions * 0.19) },
-      { date: 'Day -2', sessions: Math.round(totalSessions * 0.20), completions: Math.round(calcCompletions * 0.22) },
-      { date: 'Yesterday', sessions: Math.round(totalSessions * 0.22), completions: Math.round(calcCompletions * 0.25) },
-      { date: 'Today', sessions: Math.round(totalSessions * 0.26), completions: Math.round(calcCompletions * 0.28) },
-    ];
+    // Real daily grouped activity timeline (last 7 calendar days)
+    const activityTimeline: Array<{ date: string; sessions: number; completions: number }> = [];
+    for (let offset = 6; offset >= 0; offset--) {
+      const d = new Date();
+      d.setDate(d.getDate() - offset);
+      const dayKey = d.toISOString().slice(0, 10);
+      const label = offset === 0 ? 'Today' : offset === 1 ? 'Yesterday' : dayKey.slice(5);
+      const dayEvents = events.filter((e) => new Date(e.createdAt).toISOString().slice(0, 10) === dayKey);
+      const daySessions = new Set(dayEvents.map((e) => e.sessionId).filter(Boolean)).size;
+      const dayCompletions = dayEvents.filter(
+        (e) =>
+          e.eventName === 'estimate_generated' ||
+          e.eventName === 'report_generated' ||
+          e.eventName === 'calculator_completed'
+      ).length;
+      activityTimeline.push({ date: label, sessions: daySessions, completions: dayCompletions });
+    }
 
     return res.json({
       success: true,
@@ -965,7 +991,7 @@ export async function getAnalyticsSummary(req: AuthenticatedRequest, res: Respon
         avgCost,
         avgCostPerSqFt,
         avgBUA,
-        avgPlotDimensions: `${avgPlotWidth}ft × ${avgPlotLength}ft`,
+        avgPlotDimensions: avgPlotWidth > 0 && avgPlotLength > 0 ? `${avgPlotWidth}ft × ${avgPlotLength}ft` : '—',
         mostSelectedPackage,
         highestDropOffStep,
         comparisonOpens,
@@ -994,10 +1020,22 @@ export async function getAnalyticsSummary(req: AuthenticatedRequest, res: Respon
 // ── 9. EXPORT ANALYTICS AS CSV (ADMIN RBAC PROTECTED) ──
 export async function exportAnalytics(req: AuthenticatedRequest, res: Response) {
   try {
-    populateSampleAnalyticsEventsIfEmpty();
-
     const { filter = '30d', startDate, endDate } = req.query;
-    const events = filterEventsByDate(inMemoryAnalyticsEvents, filter as string, startDate as string, endDate as string);
+    let allEvents = inMemoryAnalyticsEvents;
+
+    if (prisma && (prisma as any).analyticsEvent) {
+      try {
+        const dbEvents = await (prisma as any).analyticsEvent.findMany({
+          orderBy: { createdAt: 'desc' },
+          take: 1000,
+        });
+        if (dbEvents && dbEvents.length > 0) {
+          allEvents = dbEvents;
+        }
+      } catch {}
+    }
+
+    const events = filterEventsByDate(allEvents, filter as string, startDate as string, endDate as string);
 
     const headers = [
       'EventId',

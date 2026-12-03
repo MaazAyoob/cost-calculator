@@ -1075,7 +1075,7 @@ export const TradeSections: React.FC<TradeSectionProps> = ({ sectionId }) => {
                     max="28"
                     disabled={!gstEnabled}
                     value={gstPct}
-                    onChange={(e) => updateDraftParameter('config.commercial.gst_rate', Number(e.target.value))}
+                    onChange={(e) => updateDraftParameter('config.commercial.gst_rate', (Number(e.target.value) || 0) / 100)}
                     className="w-16 px-2 py-1 text-xs font-bold border border-[#E5E7EB] rounded-lg text-right"
                   />
                   <span className="text-xs text-[#707873]">%</span>

@@ -1,320 +1,644 @@
 // ============================================================
-// ADMIN CONTROL CENTER — OVERVIEW SECTION (DASHBOARD HOME)
-// Clean executive dashboard with plain-language construction indicators
+// ADMIN CONTROL CENTER — BUSINESS OPERATIONS DASHBOARD
+// Displays verified revenue, customers, orders, consultations, leads,
+// editorial blogs, and actionable alerts sourced directly from live APIs.
 // ============================================================
 
-import React from 'react';
-import { Card, CardContent } from '../../../components/ui/Card';
-import { Button } from '../../../components/ui/Button';
-import { useAdminStore, AdminTab } from '../../../store/useAdminStore';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
-  Building,
-  CheckCircle2,
-  Clock,
-  Layers,
-  Sparkles,
-  TrendingUp,
   AlertTriangle,
-  Play,
-  RotateCcw,
-  GitCommit,
   ArrowRight,
-  ShieldCheck,
-  Hammer,
+  BookOpen,
+  CheckCircle2,
   Coins,
-  FileSpreadsheet,
-  CheckSquare
+  Compass,
+  CreditCard,
+  FileText,
+  Play,
+  RefreshCw,
+  Tag,
+  TrendingUp,
+  UserCheck,
+  Users,
 } from 'lucide-react';
-import { formatCurrency } from '../../../utils/cn';
+import { useAdminStore, AdminTab } from '../../../store/useAdminStore';
+import { getApiUrl } from '../../../config/api';
+import { BlogAdminStats, BlogPost, fetchAdminBlogs } from '../../../api/blogApi';
+import { formatBlogDate } from '../../blog/blogSanitizer';
+import { PricingMetrics, PricingPurchase } from '../../../types/pricing';
 
 interface AdminOverviewSectionProps {
   onNavigate: (tab: AdminTab) => void;
 }
 
-export const AdminOverviewSection: React.FC<AdminOverviewSectionProps> = ({ onNavigate }) => {
-  const {
-    activeConfigVersion,
-    draftParameters,
-    rates,
-    overrides,
-    simulationReport,
-    runSimulation,
-    isSimulating,
-    publishDraftConfig,
-    isPublishingConfig,
-    activeTab
-  } = useAdminStore();
+interface DashboardState {
+  pricingMetrics: PricingMetrics;
+  recentPurchases: PricingPurchase[];
+  userSummary: { totalUsers: number; activeUsers: number; disabledUsers: number };
+  consultationStats: {
+    total: number;
+    paid: number;
+    awaitingReview: number;
+    scheduled: number;
+    completed: number;
+  };
+  recentConsultations: Array<{
+    id: string;
+    publicReference?: string;
+    homeownerName?: string;
+    topic?: string;
+    status: string;
+    amountINR?: number;
+    createdAt: string;
+  }>;
+  pendingApplicationsCount: number;
+  leadSummary: {
+    totalLeads: number;
+    phoneVerified: number;
+    newEnquiries: number;
+  };
+  recentLeads: Array<{
+    id: string;
+    name: string;
+    sourceLabel: string;
+    status: string;
+    phoneVerified: boolean;
+    createdAt: string;
+  }>;
+  blogStats: BlogAdminStats;
+  recentBlogs: BlogPost[];
+}
 
-  const changedCount = Object.keys(draftParameters).length;
-  const versionLabel = activeConfigVersion?.versionNumber || 'Version 12 (Production Active)';
-  const lastUpdated = activeConfigVersion?.publishedAt
-    ? new Date(activeConfigVersion.publishedAt).toLocaleDateString('en-IN', {
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric',
-      })
-    : 'Today, 2:30 PM';
+const INITIAL_DASHBOARD: DashboardState = {
+  pricingMetrics: {
+    totalPurchases: 0,
+    paidPurchases: 0,
+    pendingPurchases: 0,
+    totalRevenuePaise: 0,
+    totalRevenueINR: 0,
+    tierCounts: {},
+  },
+  recentPurchases: [],
+  userSummary: { totalUsers: 0, activeUsers: 0, disabledUsers: 0 },
+  consultationStats: {
+    total: 0,
+    paid: 0,
+    awaitingReview: 0,
+    scheduled: 0,
+    completed: 0,
+  },
+  recentConsultations: [],
+  pendingApplicationsCount: 0,
+  leadSummary: { totalLeads: 0, phoneVerified: 0, newEnquiries: 0 },
+  recentLeads: [],
+  blogStats: { total: 0, published: 0, drafts: 0, recentlyUpdated: 0 },
+  recentBlogs: [],
+};
+
+export const AdminOverviewSection: React.FC<AdminOverviewSectionProps> = ({ onNavigate }) => {
+  const { token, draftParameters, overrides, rates, proposals, activeConfigVersion } = useAdminStore();
+  const [data, setData] = useState<DashboardState>(INITIAL_DASHBOARD);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
+
+  const loadDashboardData = useCallback(async () => {
+    if (!token) return;
+    setIsLoading(true);
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    };
+
+    const safeJson = async (url: string) => {
+      const res = await fetch(getApiUrl(url), { headers });
+      if (!res.ok) return null;
+      return res.json();
+    };
+
+    const [
+      metricsRes,
+      purchasesRes,
+      usersRes,
+      consultationsRes,
+      appsRes,
+      leadsRes,
+      blogsRes,
+    ] = await Promise.allSettled([
+      safeJson('/api/v1/admin/pricing/metrics'),
+      safeJson('/api/v1/admin/pricing/purchases'),
+      safeJson('/api/v1/admin/users?limit=5&page=1'),
+      safeJson('/api/v1/admin/consultations?limit=5'),
+      safeJson('/api/v1/admin/professionals/applications'),
+      safeJson('/api/v1/admin/leads?dateFilter=30d&limit=5&page=1'),
+      fetchAdminBlogs(token),
+    ]);
+
+    const next: DashboardState = { ...INITIAL_DASHBOARD };
+
+    if (metricsRes.status === 'fulfilled' && metricsRes.value?.success && metricsRes.value.data) {
+      next.pricingMetrics = metricsRes.value.data;
+    }
+
+    if (purchasesRes.status === 'fulfilled' && purchasesRes.value?.success && Array.isArray(purchasesRes.value.data)) {
+      next.recentPurchases = purchasesRes.value.data.slice(0, 5);
+    }
+
+    if (usersRes.status === 'fulfilled' && usersRes.value?.summary) {
+      next.userSummary = usersRes.value.summary;
+    }
+
+    if (consultationsRes.status === 'fulfilled' && consultationsRes.value?.success) {
+      if (consultationsRes.value.stats) {
+        next.consultationStats = {
+          total: consultationsRes.value.stats.total || 0,
+          paid: consultationsRes.value.stats.paid || 0,
+          awaitingReview: consultationsRes.value.stats.awaitingReview || 0,
+          scheduled: consultationsRes.value.stats.scheduled || 0,
+          completed: consultationsRes.value.stats.completed || 0,
+        };
+      }
+      if (Array.isArray(consultationsRes.value.data)) {
+        next.recentConsultations = consultationsRes.value.data.slice(0, 5);
+      }
+    }
+
+    if (appsRes.status === 'fulfilled' && appsRes.value?.success && Array.isArray(appsRes.value.data)) {
+      next.pendingApplicationsCount = appsRes.value.data.filter(
+        (a: any) => a.status === 'SUBMITTED' || a.status === 'UNDER_REVIEW'
+      ).length;
+    }
+
+    if (leadsRes.status === 'fulfilled' && leadsRes.value?.success) {
+      if (leadsRes.value.summary) {
+        next.leadSummary = {
+          totalLeads: leadsRes.value.summary.totalLeads || 0,
+          phoneVerified: leadsRes.value.summary.phoneVerified || 0,
+          newEnquiries: leadsRes.value.summary.newEnquiries || 0,
+        };
+      }
+      if (Array.isArray(leadsRes.value.leads)) {
+        next.recentLeads = leadsRes.value.leads.slice(0, 5);
+      }
+    }
+
+    if (blogsRes.status === 'fulfilled' && blogsRes.value) {
+      next.blogStats = blogsRes.value.stats;
+      next.recentBlogs = blogsRes.value.posts.slice(0, 5);
+    }
+
+    setData(next);
+    setLastSyncedAt(new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }));
+    setIsLoading(false);
+  }, [token]);
+
+  useEffect(() => {
+    loadDashboardData();
+  }, [loadDashboardData]);
+
+  const pendingProposalsCount = proposals.filter((p) => p.status === 'PENDING').length;
+  const draftParamsCount = Object.keys(draftParameters).length;
+
+  const operationalAlerts: Array<{
+    id: string;
+    label: string;
+    count: number;
+    tone: 'amber' | 'emerald';
+    actionLabel: string;
+    targetTab: AdminTab;
+  }> = [];
+
+  if (data.consultationStats.awaitingReview > 0) {
+    operationalAlerts.push({
+      id: 'consult-review',
+      label: 'Paid consultations awaiting expert assignment',
+      count: data.consultationStats.awaitingReview,
+      tone: 'amber',
+      actionLabel: 'Assign Expert',
+      targetTab: 'admin-consultation-requests',
+    });
+  }
+  if (data.pendingApplicationsCount > 0) {
+    operationalAlerts.push({
+      id: 'pro-apps',
+      label: 'Professional applications pending verification',
+      count: data.pendingApplicationsCount,
+      tone: 'amber',
+      actionLabel: 'Review Queue',
+      targetTab: 'admin-professional-applications',
+    });
+  }
+  if (pendingProposalsCount > 0) {
+    operationalAlerts.push({
+      id: 'price-props',
+      label: 'Material market price proposals awaiting approval',
+      count: pendingProposalsCount,
+      tone: 'amber',
+      actionLabel: 'Review Rates',
+      targetTab: 'price-update',
+    });
+  }
+  if (data.blogStats.drafts > 0) {
+    operationalAlerts.push({
+      id: 'blog-drafts',
+      label: 'Unpublished blog article drafts',
+      count: data.blogStats.drafts,
+      tone: 'emerald',
+      actionLabel: 'Open Blogs',
+      targetTab: 'blogs',
+    });
+  }
+  if (draftParamsCount > 0) {
+    operationalAlerts.push({
+      id: 'config-drafts',
+      label: 'Staged calculator parameters not yet published',
+      count: draftParamsCount,
+      tone: 'amber',
+      actionLabel: 'Review & Publish',
+      targetTab: 'simulation',
+    });
+  }
 
   return (
-    <div className="space-y-6">
-      {/* ── 1. ACTIVE CONFIGURATION BANNER ── */}
-      <div className="bg-gradient-to-r from-[#1B3D34] to-[#122A24] rounded-2xl p-6 text-white shadow-md">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-semibold border border-emerald-500/30">
-              <ShieldCheck className="w-3.5 h-3.5" />
-              <span>Active Construction Configuration</span>
-            </div>
-            <h1 className="text-2xl md:text-3xl font-bold font-heading">
-              Bengaluru Residential Standard
-            </h1>
-            <div className="flex flex-wrap items-center gap-4 text-xs text-emerald-100/80 pt-1">
-              <span>Location: <strong className="text-white font-semibold">Bengaluru (BBMP/BDA)</strong></span>
-              <span>•</span>
-              <span>Specification: <strong className="text-white font-semibold">Premium Quality</strong></span>
-              <span>•</span>
-              <span>Configuration: <strong className="text-white font-semibold">{versionLabel}</strong></span>
-              <span>•</span>
-              <span>Last Published: <strong className="text-white font-semibold">{lastUpdated}</strong></span>
-            </div>
+    <div className="space-y-5">
+      {/* ── EXECUTIVE HEADER STRIP ── */}
+      <div className="bg-[#1B3D34] text-white rounded-2xl p-5 sm:p-6 border border-[#245747] shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#F28C28]">
+              Hutty Business Overview
+            </span>
+            <span className="px-2 py-0.5 rounded-full bg-white/10 text-[10px] font-mono text-[#D4E2D8]">
+              {activeConfigVersion?.versionNumber || 'Baseline v1.0'}
+            </span>
           </div>
-
-          {/* Quick Action CTAs */}
-          <div className="flex flex-wrap items-center gap-2.5">
-            <Button
-              type="button"
-              onClick={() => onNavigate('test-calculator')}
-              className="px-4 py-2.5 bg-[#C66B4E] hover:bg-[#A95640] text-white rounded-xl text-xs font-bold flex items-center gap-2 shadow-sm transition-all cursor-pointer"
-            >
-              <Play className="w-4 h-4 fill-white" />
-              <span>Test Calculator</span>
-            </Button>
-
-            <Button
-              type="button"
-              onClick={() => onNavigate('material-prices')}
-              className="px-4 py-2.5 bg-white/10 hover:bg-white/20 text-white border border-white/20 rounded-xl text-xs font-bold flex items-center gap-2 transition-all cursor-pointer"
-            >
-              <Coins className="w-4 h-4" />
-              <span>Material Rates</span>
-            </Button>
-
-            <Button
-              type="button"
-              onClick={() => onNavigate('versions-history')}
-              className="px-4 py-2.5 bg-white/10 hover:bg-white/20 text-white border border-white/20 rounded-xl text-xs font-bold flex items-center gap-2 transition-all cursor-pointer"
-            >
-              <Clock className="w-4 h-4" />
-              <span>View History</span>
-            </Button>
-          </div>
+          <h2 className="text-xl sm:text-2xl font-bold font-heading tracking-tight">
+            Daily Operations &amp; Platform Health
+          </h2>
+          <p className="text-xs text-[#D4E2D8]">
+            Live revenue, customer orders, consultations, leads, and published content from backend records
+            {lastSyncedAt ? ` · Synced ${lastSyncedAt}` : ''}.
+          </p>
         </div>
-      </div>
 
-      {/* ── 2. DRAFT & REVIEW STATUS BAR ── */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <Card className={`border rounded-2xl ${changedCount > 0 ? 'bg-amber-50/70 border-amber-200' : 'bg-white border-[#E5E7EB]'}`}>
-          <CardContent className="p-4 flex items-center justify-between">
-            <div>
-              <p className="text-xs font-medium text-[#707873]">Draft Changes</p>
-              <p className="text-2xl font-bold text-[#18211E] mt-0.5">
-                {changedCount}
-              </p>
-              <p className="text-[11px] text-[#707873] mt-1">
-                {changedCount > 0 ? 'Awaiting test & publication' : 'All parameters synced'}
-              </p>
-            </div>
-            <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${changedCount > 0 ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-[#707873]'}`}>
-              <Sparkles className="w-5 h-5" />
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="border border-[#E5E7EB] bg-white rounded-2xl">
-          <CardContent className="p-4 flex items-center justify-between">
-            <div>
-              <p className="text-xs font-medium text-[#707873]">Rate Overrides</p>
-              <p className="text-2xl font-bold text-[#18211E] mt-0.5">
-                {overrides.length}
-              </p>
-              <p className="text-[11px] text-[#707873] mt-1">
-                Across {rates.length} tracked items
-              </p>
-            </div>
-            <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
-              <Coins className="w-5 h-5" />
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="border border-[#E5E7EB] bg-white rounded-2xl">
-          <CardContent className="p-4 flex items-center justify-between">
-            <div>
-              <p className="text-xs font-medium text-[#707873]">Pending Review</p>
-              <p className="text-2xl font-bold text-[#18211E] mt-0.5">
-                {changedCount > 0 ? '1' : '0'}
-              </p>
-              <p className="text-[11px] text-[#707873] mt-1">
-                {changedCount > 0 ? 'Review before activation' : 'Production is up to date'}
-              </p>
-            </div>
-            <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center">
-              <CheckSquare className="w-5 h-5" />
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="border border-[#E5E7EB] bg-white rounded-2xl">
-          <CardContent className="p-4 flex items-center justify-between">
-            <div>
-              <p className="text-xs font-medium text-[#707873]">Engine Status</p>
-              <p className="text-base font-bold text-emerald-700 mt-1 flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                <span>Single Source Active</span>
-              </p>
-              <p className="text-[11px] text-[#707873] mt-1">
-                Zero duplicate engines
-              </p>
-            </div>
-            <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
-              <ShieldCheck className="w-5 h-5" />
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* ── 3. MAJOR CONTROL DOMAINS CARDS ── */}
-      <div>
-        <h2 className="text-sm font-bold text-[#18211E] uppercase tracking-wider mb-3">
-          Quick Access Construction Settings
-        </h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {/* Card 1: Project & BUA */}
-          <div
-            onClick={() => onNavigate('project-bua')}
-            className="p-5 bg-white border border-[#E5E7EB] rounded-2xl hover:border-emerald-500 hover:shadow-md transition-all cursor-pointer group"
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={loadDashboardData}
+            disabled={isLoading}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-white cursor-pointer disabled:opacity-60"
           >
-            <div className="flex items-start justify-between">
-              <div className="w-10 h-10 rounded-xl bg-emerald-50 text-[#1B3D34] flex items-center justify-center group-hover:bg-[#1B3D34] group-hover:text-white transition-colors">
-                <Building className="w-5 h-5" />
-              </div>
-              <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-emerald-600 group-hover:translate-x-1 transition-all" />
-            </div>
-            <h3 className="font-bold text-[#18211E] mt-3 text-base">Project & Built-up Area</h3>
-            <p className="text-xs text-[#707873] mt-1">
-              Plot dimensions, floor counts, circulation %, balcony %, and BUA calculation methods.
-            </p>
-            <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-medium text-[#707873]">
-              <span>Standard Footprint</span>
-              <span className="font-bold text-[#1B3D34]">60% Coverage</span>
-            </div>
-          </div>
-
-          {/* Card 2: Rooms & Spaces */}
-          <div
-            onClick={() => onNavigate('rooms-spaces')}
-            className="p-5 bg-white border border-[#E5E7EB] rounded-2xl hover:border-emerald-500 hover:shadow-md transition-all cursor-pointer group"
+            <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
+            <span>Refresh</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigate('blogs')}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-white cursor-pointer"
           >
-            <div className="flex items-start justify-between">
-              <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center group-hover:bg-blue-600 group-hover:text-white transition-colors">
-                <Layers className="w-5 h-5" />
-              </div>
-              <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-blue-600 group-hover:translate-x-1 transition-all" />
-            </div>
-            <h3 className="font-bold text-[#18211E] mt-3 text-base">Rooms & Spaces</h3>
-            <p className="text-xs text-[#707873] mt-1">
-              Bedroom, Living, and Kitchen dimensions, plus dedicated Bathroom Master and custom room creation.
-            </p>
-            <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-medium text-[#707873]">
-              <span>Templates Configured</span>
-              <span className="font-bold text-blue-700">12 Room Types</span>
-            </div>
-          </div>
-
-          {/* Card 3: RCC & Structure */}
-          <div
-            onClick={() => onNavigate('rcc-structure')}
-            className="p-5 bg-white border border-[#E5E7EB] rounded-2xl hover:border-emerald-500 hover:shadow-md transition-all cursor-pointer group"
-          >
-            <div className="flex items-start justify-between">
-              <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center group-hover:bg-amber-600 group-hover:text-white transition-colors">
-                <Hammer className="w-5 h-5" />
-              </div>
-              <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-amber-600 group-hover:translate-x-1 transition-all" />
-            </div>
-            <h3 className="font-bold text-[#18211E] mt-3 text-base">RCC & Structure</h3>
-            <p className="text-xs text-[#707873] mt-1">
-              Steel factor per sq.ft (2.8 kg), floor increments, cement consumption (0.40 bags/sqft), sand, and aggregates.
-            </p>
-            <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-medium text-[#707873]">
-              <span>Ground Steel</span>
-              <span className="font-bold text-amber-700">2.80 kg/sq.ft</span>
-            </div>
-          </div>
-
-          {/* Card 4: Material Prices */}
-          <div
-            onClick={() => onNavigate('material-prices')}
-            className="p-5 bg-white border border-[#E5E7EB] rounded-2xl hover:border-emerald-500 hover:shadow-md transition-all cursor-pointer group"
-          >
-            <div className="flex items-start justify-between">
-              <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center group-hover:bg-emerald-600 group-hover:text-white transition-colors">
-                <Coins className="w-5 h-5" />
-              </div>
-              <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-emerald-600 group-hover:translate-x-1 transition-all" />
-            </div>
-            <h3 className="font-bold text-[#18211E] mt-3 text-base">Material Prices</h3>
-            <p className="text-xs text-[#707873] mt-1">
-              Authoritative Rate Master for steel, cement, blocks, tiles, paints, and electrical supplies.
-            </p>
-            <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-medium text-[#707873]">
-              <span>Invariance</span>
-              <span className="font-bold text-emerald-700">Rates Never Alter Quantities</span>
-            </div>
-          </div>
-
-          {/* Card 5: Calculation Methods */}
-          <div
-            onClick={() => onNavigate('calculation-methods')}
-            className="p-5 bg-white border border-[#E5E7EB] rounded-2xl hover:border-emerald-500 hover:shadow-md transition-all cursor-pointer group"
-          >
-            <div className="flex items-start justify-between">
-              <div className="w-10 h-10 rounded-xl bg-purple-50 text-purple-700 flex items-center justify-center group-hover:bg-purple-600 group-hover:text-white transition-colors">
-                <TrendingUp className="w-5 h-5" />
-              </div>
-              <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-purple-600 group-hover:translate-x-1 transition-all" />
-            </div>
-            <h3 className="font-bold text-[#18211E] mt-3 text-base">Calculation Methods</h3>
-            <p className="text-xs text-[#707873] mt-1">
-              Switch safe registered calculation formulas for Steel, Paint, Flooring, Masonry, MEP, and Labour.
-            </p>
-            <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-medium text-[#707873]">
-              <span>Safety</span>
-              <span className="font-bold text-purple-700">Zero Arbitrary Code</span>
-            </div>
-          </div>
-
-          {/* Card 6: Test Calculator */}
-          <div
+            <BookOpen className="w-3.5 h-3.5 text-[#F28C28]" />
+            <span>Manage Blogs</span>
+          </button>
+          <button
+            type="button"
             onClick={() => onNavigate('test-calculator')}
-            className="p-5 bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-200 rounded-2xl hover:border-orange-500 hover:shadow-md transition-all cursor-pointer group"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#F28C28] hover:bg-[#DC7A19] text-white text-xs font-bold cursor-pointer shadow-xs"
           >
-            <div className="flex items-start justify-between">
-              <div className="w-10 h-10 rounded-xl bg-[#C66B4E] text-white flex items-center justify-center group-hover:bg-[#A95640] transition-colors">
-                <Play className="w-5 h-5 fill-white" />
-              </div>
-              <ArrowRight className="w-4 h-4 text-orange-400 group-hover:text-orange-600 group-hover:translate-x-1 transition-all" />
-            </div>
-            <h3 className="font-bold text-[#18211E] mt-3 text-base">In-Admin Test Calculator</h3>
-            <p className="text-xs text-[#707873] mt-1">
-              Run real calculations and inspect Active vs Draft differences without affecting customers.
-            </p>
-            <div className="mt-4 pt-3 border-t border-amber-200/60 flex items-center justify-between text-xs font-medium text-amber-800">
-              <span>Simulation</span>
-              <span className="font-bold text-orange-700">Interactive Sandbox</span>
-            </div>
-          </div>
+            <Play className="w-3.5 h-3.5 fill-white" />
+            <span>Test Calculator</span>
+          </button>
         </div>
+      </div>
+
+      {/* ── CORE BUSINESS KPI ROW (4 REAL METRICS) ── */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <button
+          type="button"
+          onClick={() => onNavigate('pricing-purchases')}
+          className="text-left bg-white p-4 rounded-2xl border border-[#E5E7EB] hover:border-[#1B3D34]/40 transition-all shadow-2xs cursor-pointer group"
+        >
+          <div className="flex items-center justify-between text-xs text-[#66716B]">
+            <span className="font-semibold">Verified Revenue</span>
+            <CreditCard className="w-4 h-4 text-[#1B3D34]" />
+          </div>
+          <div className="text-2xl font-bold font-heading text-[#18211E] mt-1 tabular-nums">
+            ₹{Math.round(data.pricingMetrics.totalRevenueINR || 0).toLocaleString('en-IN')}
+          </div>
+          <div className="text-[11px] text-[#66716B] mt-1 flex items-center justify-between">
+            <span>
+              {data.pricingMetrics.paidPurchases} paid · {data.pricingMetrics.pendingPurchases} pending orders
+            </span>
+            <ArrowRight className="w-3.5 h-3.5 text-[#F28C28] opacity-70 group-hover:translate-x-0.5 transition-transform" />
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onNavigate('users')}
+          className="text-left bg-white p-4 rounded-2xl border border-[#E5E7EB] hover:border-[#1B3D34]/40 transition-all shadow-2xs cursor-pointer group"
+        >
+          <div className="flex items-center justify-between text-xs text-[#66716B]">
+            <span className="font-semibold">Customer Accounts</span>
+            <Users className="w-4 h-4 text-[#1B3D34]" />
+          </div>
+          <div className="text-2xl font-bold font-heading text-[#18211E] mt-1 tabular-nums">
+            {data.userSummary.totalUsers}
+          </div>
+          <div className="text-[11px] text-[#66716B] mt-1 flex items-center justify-between">
+            <span>
+              {data.userSummary.activeUsers} active · {data.userSummary.disabledUsers} disabled
+            </span>
+            <ArrowRight className="w-3.5 h-3.5 text-[#F28C28] opacity-70 group-hover:translate-x-0.5 transition-transform" />
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onNavigate('leads')}
+          className="text-left bg-white p-4 rounded-2xl border border-[#E5E7EB] hover:border-[#1B3D34]/40 transition-all shadow-2xs cursor-pointer group"
+        >
+          <div className="flex items-center justify-between text-xs text-[#66716B]">
+            <span className="font-semibold">Leads &amp; Consultations</span>
+            <UserCheck className="w-4 h-4 text-[#1B3D34]" />
+          </div>
+          <div className="text-2xl font-bold font-heading text-[#18211E] mt-1 tabular-nums">
+            {data.leadSummary.totalLeads} leads
+          </div>
+          <div className="text-[11px] text-[#66716B] mt-1 flex items-center justify-between">
+            <span>
+              {data.leadSummary.newEnquiries} new · {data.consultationStats.total} bookings
+            </span>
+            <ArrowRight className="w-3.5 h-3.5 text-[#F28C28] opacity-70 group-hover:translate-x-0.5 transition-transform" />
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onNavigate('blogs')}
+          className="text-left bg-white p-4 rounded-2xl border border-[#E5E7EB] hover:border-[#1B3D34]/40 transition-all shadow-2xs cursor-pointer group"
+        >
+          <div className="flex items-center justify-between text-xs text-[#66716B]">
+            <span className="font-semibold">Journal Articles</span>
+            <BookOpen className="w-4 h-4 text-[#1B3D34]" />
+          </div>
+          <div className="text-2xl font-bold font-heading text-[#18211E] mt-1 tabular-nums">
+            {data.blogStats.published} live
+          </div>
+          <div className="text-[11px] text-[#66716B] mt-1 flex items-center justify-between">
+            <span>
+              {data.blogStats.drafts} drafts · {data.blogStats.total} total articles
+            </span>
+            <ArrowRight className="w-3.5 h-3.5 text-[#F28C28] opacity-70 group-hover:translate-x-0.5 transition-transform" />
+          </div>
+        </button>
+      </div>
+
+      {/* ── OPERATIONAL ALERTS STRIP ── */}
+      <div className="bg-white rounded-2xl border border-[#E5E7EB] p-4 shadow-2xs space-y-2.5">
+        <div className="flex items-center justify-between">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-[#18211E]">
+            Operational Alerts &amp; Pending Actions
+          </h3>
+          <span className="text-[11px] font-mono text-[#66716B]">
+            {overrides.length} active rate overrides / {rates.length} catalog items
+          </span>
+        </div>
+
+        {operationalAlerts.length === 0 ? (
+          <div className="flex items-center gap-2 text-xs text-emerald-800 bg-emerald-50/70 border border-emerald-200 rounded-xl px-3.5 py-2.5">
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+            <span>No urgent queues pending. Consultations, applications, and rate overrides are up to date.</span>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            {operationalAlerts.map((alert) => (
+              <div
+                key={alert.id}
+                className={`flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border text-xs ${
+                  alert.tone === 'amber'
+                    ? 'bg-amber-50/80 border-amber-200 text-amber-900'
+                    : 'bg-[#F8F8F6] border-[#E5E7EB] text-[#18211E]'
+                }`}
+              >
+                <div className="flex items-center gap-2 min-w-0">
+                  <AlertTriangle
+                    className={`w-4 h-4 shrink-0 ${
+                      alert.tone === 'amber' ? 'text-amber-600' : 'text-[#1B3D34]'
+                    }`}
+                  />
+                  <span className="font-medium truncate">{alert.label}</span>
+                  <span className="px-2 py-0.5 rounded-full font-mono text-[10px] font-bold bg-white border border-current/20 shrink-0">
+                    {alert.count}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onNavigate(alert.targetTab)}
+                  className="text-[11px] font-bold text-[#1B3D34] hover:text-[#F28C28] shrink-0 cursor-pointer"
+                >
+                  {alert.actionLabel} →
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* ── RECENT ACTIVITY (2x2 LIVE BUSINESS TABLES) ── */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        {/* Recent Orders & Report Purchases */}
+        <div className="bg-white rounded-2xl border border-[#E5E7EB] p-5 shadow-2xs space-y-3">
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-bold font-heading text-[#18211E]">
+              Recent Orders &amp; Report Purchases
+            </h3>
+            <button
+              type="button"
+              onClick={() => onNavigate('pricing-purchases')}
+              className="text-xs font-semibold text-[#1B3D34] hover:text-[#F28C28] cursor-pointer"
+            >
+              View all →
+            </button>
+          </div>
+          {data.recentPurchases.length === 0 ? (
+            <p className="text-xs text-[#66716B] py-6 text-center bg-[#F8F8F6] rounded-xl border border-dashed border-[#E5E7EB]">
+              No report purchases recorded yet.
+            </p>
+          ) : (
+            <div className="divide-y divide-[#F0F1EE] text-xs">
+              {data.recentPurchases.map((p) => (
+                <div key={p.id} className="py-2.5 flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="font-semibold text-[#18211E] truncate">
+                      {p.leadName || p.leadEmail || p.publicReference}
+                    </div>
+                    <div className="text-[11px] font-mono text-[#66716B] truncate">
+                      {p.publicReference} · {p.tierCodeSnapshot}
+                    </div>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <div className="font-mono font-bold text-[#18211E]">
+                      ₹{Math.round((p.amountMinorUnits || 0) / 100).toLocaleString('en-IN')}
+                    </div>
+                    <span
+                      className={`text-[10px] font-bold uppercase ${
+                        p.status === 'PAID' ? 'text-emerald-700' : 'text-amber-700'
+                      }`}
+                    >
+                      {p.status}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Recent Consultation Requests */}
+        <div className="bg-white rounded-2xl border border-[#E5E7EB] p-5 shadow-2xs space-y-3">
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-bold font-heading text-[#18211E]">
+              Recent Consultation Bookings
+            </h3>
+            <button
+              type="button"
+              onClick={() => onNavigate('admin-consultation-requests')}
+              className="text-xs font-semibold text-[#1B3D34] hover:text-[#F28C28] cursor-pointer"
+            >
+              Manage queue →
+            </button>
+          </div>
+          {data.recentConsultations.length === 0 ? (
+            <p className="text-xs text-[#66716B] py-6 text-center bg-[#F8F8F6] rounded-xl border border-dashed border-[#E5E7EB]">
+              No consultation bookings recorded yet.
+            </p>
+          ) : (
+            <div className="divide-y divide-[#F0F1EE] text-xs">
+              {data.recentConsultations.map((c) => (
+                <div key={c.id} className="py-2.5 flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="font-semibold text-[#18211E] truncate">
+                      {c.homeownerName || c.publicReference || 'Consultation Request'}
+                    </div>
+                    <div className="text-[11px] text-[#66716B] truncate">
+                      {c.topic || 'Expert review'} · {c.publicReference || c.id.slice(0, 8)}
+                    </div>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <span className="px-2 py-0.5 rounded-full bg-[#F8F8F6] border border-[#E5E7EB] text-[10px] font-bold text-[#18211E]">
+                      {c.status}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Recent Customer Leads */}
+        <div className="bg-white rounded-2xl border border-[#E5E7EB] p-5 shadow-2xs space-y-3">
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-bold font-heading text-[#18211E]">
+              Recent Leads (Last 30 Days)
+            </h3>
+            <button
+              type="button"
+              onClick={() => onNavigate('leads')}
+              className="text-xs font-semibold text-[#1B3D34] hover:text-[#F28C28] cursor-pointer"
+            >
+              Open CRM →
+            </button>
+          </div>
+          {data.recentLeads.length === 0 ? (
+            <p className="text-xs text-[#66716B] py-6 text-center bg-[#F8F8F6] rounded-xl border border-dashed border-[#E5E7EB]">
+              No customer leads captured in this window.
+            </p>
+          ) : (
+            <div className="divide-y divide-[#F0F1EE] text-xs">
+              {data.recentLeads.map((l) => (
+                <div key={l.id} className="py-2.5 flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="font-semibold text-[#18211E] truncate">{l.name}</div>
+                    <div className="text-[11px] text-[#66716B] truncate">
+                      {l.sourceLabel} {l.phoneVerified ? '· Phone Verified' : ''}
+                    </div>
+                  </div>
+                  <span className="px-2 py-0.5 rounded-full bg-[#E8EFE9] text-[#183B32] text-[10px] font-bold shrink-0">
+                    {l.status}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Recent Blog Articles */}
+        <div className="bg-white rounded-2xl border border-[#E5E7EB] p-5 shadow-2xs space-y-3">
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-bold font-heading text-[#18211E]">
+              Blog &amp; Editorial Activity
+            </h3>
+            <button
+              type="button"
+              onClick={() => onNavigate('blogs')}
+              className="text-xs font-semibold text-[#1B3D34] hover:text-[#F28C28] cursor-pointer"
+            >
+              Edit articles →
+            </button>
+          </div>
+          {data.recentBlogs.length === 0 ? (
+            <p className="text-xs text-[#66716B] py-6 text-center bg-[#F8F8F6] rounded-xl border border-dashed border-[#E5E7EB]">
+              No blog articles created yet.
+            </p>
+          ) : (
+            <div className="divide-y divide-[#F0F1EE] text-xs">
+              {data.recentBlogs.map((b) => (
+                <div key={b.id} className="py-2.5 flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="font-semibold text-[#18211E] truncate">{b.title}</div>
+                    <div className="text-[11px] text-[#66716B] truncate">
+                      {b.category} · {formatBlogDate(b.updatedAt)}
+                    </div>
+                  </div>
+                  <span
+                    className={`px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
+                      b.status === 'PUBLISHED'
+                        ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                        : 'bg-amber-50 text-amber-700 border border-amber-200'
+                    }`}
+                  >
+                    {b.status === 'PUBLISHED' ? 'Published' : 'Draft'}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* ── QUICK WORKSPACE SHORTCUTS ── */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        {[
+          { label: 'Report Tiers', icon: Tag, tab: 'pricing-tiers' as AdminTab },
+          { label: 'Material Rates', icon: Coins, tab: 'material-prices' as AdminTab },
+          { label: 'Setback Rules', icon: Compass, tab: 'plot-setbacks' as AdminTab },
+          { label: '5-Step Analytics', icon: TrendingUp, tab: 'analytics' as AdminTab },
+        ].map((item) => {
+          const Icon = item.icon;
+          return (
+            <button
+              key={item.tab}
+              type="button"
+              onClick={() => onNavigate(item.tab)}
+              className="p-3.5 bg-white rounded-2xl border border-[#E5E7EB] hover:border-[#1B3D34] flex items-center justify-between text-xs font-bold text-[#18211E] transition-colors cursor-pointer"
+            >
+              <span className="flex items-center gap-2">
+                <Icon className="w-4 h-4 text-[#F28C28]" />
+                {item.label}
+              </span>
+              <FileText className="w-3.5 h-3.5 text-[#66716B] hidden sm:block" />
+            </button>
+          );
+        })}
       </div>
     </div>
   );

@@ -19,14 +19,12 @@ import {
 } from 'lucide-react';
 import { useConsultationStore } from '../../../store/useConsultationStore';
 import { useAdminStore } from '../../../store/useAdminStore';
-import { useCustomerAuthStore } from '../../../store/useCustomerAuthStore';
 import { ConsultationRequest, ConsultationStatus } from '../../../types/consultation';
 import { LAUNCH_CONSULTATION_PRICE_DISPLAY } from '../../../config/consultation';
 import { formatCurrency } from '../../../utils/cn';
 
 export const AdminConsultationsSection: React.FC = () => {
   const { token: adminToken } = useAdminStore() as any;
-  const { token: customerToken } = useCustomerAuthStore();
   const {
     adminRequests,
     adminStats,
@@ -61,10 +59,8 @@ export const AdminConsultationsSection: React.FC = () => {
 
   const effectiveToken =
     adminToken ||
-    customerToken ||
     localStorage.getItem('hutty_admin_token') ||
-    localStorage.getItem('hutty_customer_token') ||
-    'dev-admin-mock-token-2026';
+    (import.meta.env.DEV ? 'dev-admin-mock-token-2026' : '');
 
   useEffect(() => {
     fetchAdminRequests({ status: statusFilter, search }, effectiveToken);

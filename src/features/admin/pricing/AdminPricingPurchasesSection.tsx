@@ -20,20 +20,16 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import { useAdminStore } from '../../../store/useAdminStore';
-import { useCustomerAuthStore } from '../../../store/useCustomerAuthStore';
 import { PricingPurchase, PricingMetrics } from '../../../types/pricing';
 import { formatPaiseToINR } from '../../../config/pricing';
 import { getApiUrl } from '../../../config/api';
 
 export const AdminPricingPurchasesSection: React.FC = () => {
   const { token: adminToken } = useAdminStore() as any;
-  const { token: customerToken } = useCustomerAuthStore();
   const effectiveToken =
     adminToken ||
-    customerToken ||
     localStorage.getItem('hutty_admin_token') ||
-    localStorage.getItem('hutty_customer_token') ||
-    'dev-admin-mock-token-2026';
+    (import.meta.env.DEV ? 'dev-admin-mock-token-2026' : '');
   const [purchases, setPurchases] = useState<PricingPurchase[]>([]);
   const [metrics, setMetrics] = useState<PricingMetrics>({
     totalPurchases: 0,

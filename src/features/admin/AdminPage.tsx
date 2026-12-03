@@ -504,24 +504,21 @@ export const AdminPage: React.FC = () => {
       <header className="bg-white border-b border-[#E5E7EB] sticky top-0 z-40 shadow-xs">
         <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
           <div className="flex items-center gap-3.5">
-            <div className="w-9 h-9 rounded-xl bg-[#1B3D34] text-white flex items-center justify-center font-mono font-bold text-xs tracking-wider shrink-0 shadow-xs">
-              HT//
+            <div className="w-9 h-9 rounded-xl bg-[#1B3D34] text-white flex items-center justify-center font-heading font-bold text-sm shrink-0 shadow-xs">
+              H
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="font-mono text-[10px] font-bold text-[#F28C28] uppercase tracking-widest">
-                  OPS // REGION: BLR-MYS-01
+                  Hutty Admin Portal
                 </span>
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-800 border border-emerald-200">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                  Engine Live · IS-456:2000
-                </span>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold font-mono bg-slate-100 text-slate-700 border border-[#E5E7EB]">
-                  v2.6 PROD
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                  Production Live
                 </span>
               </div>
               <h1 className="text-sm sm:text-base font-bold font-heading text-[#18211E] tracking-tight mt-0.5">
-                Authoritative Construction Operations Console
+                Business &amp; Construction Operations Console
               </h1>
             </div>
           </div>
@@ -575,40 +572,67 @@ export const AdminPage: React.FC = () => {
       {/* ── MAIN WORKSTATION CONTAINER ── */}
       <main className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
         {(() => {
-          // Search catalog
+          // Streamlined Quick-Jump Search Catalog (no broken fallback links or duplicate steel/cement entries)
           const searchCatalog = [
-            { label: 'Standard Wall Height', section: 'walls-masonry' as AdminTab, group: 'Construction' },
-            { label: 'Masonry Block Type (AAC / Brick)', section: 'walls-masonry' as AdminTab, group: 'Construction' },
-            { label: 'Ground Steel Factor (kg/sqft)', section: 'rcc-structure' as AdminTab, group: 'Construction' },
-            { label: 'Cement Consumption (bags/sqft)', section: 'rcc-structure' as AdminTab, group: 'Construction' },
-            { label: 'M-Sand & P-Sand Ratios', section: 'rcc-structure' as AdminTab, group: 'Construction' },
-            { label: 'Flooring Tile Wastage %', section: 'flooring-tiles' as AdminTab, group: 'Construction' },
-            { label: 'Bathroom Master & Dimensions', section: 'rooms-spaces' as AdminTab, group: 'Project' },
-            { label: 'Plot Setback Rules (Front, Rear, Sides)', section: 'plot-setbacks' as AdminTab, group: 'Project' },
-            { label: 'Interior Paint Coverage (45 vs 60 sqft/L)', section: 'paint-finishes' as AdminTab, group: 'Construction' },
-            { label: 'Exterior Weatherproof Paint', section: 'paint-finishes' as AdminTab, group: 'Construction' },
-            { label: 'Doors & Windows Master', section: 'doors-windows' as AdminTab, group: 'Construction' },
-            { label: 'Electrical Wiring per Point', section: 'electrical' as AdminTab, group: 'Services' },
-            { label: 'Plumbing Supply & Drainage', section: 'plumbing' as AdminTab, group: 'Services' },
-            { label: 'Sanitaryware & Fixtures', section: 'fixtures-sanitary' as AdminTab, group: 'Services' },
-            { label: 'Labour Rates Master', section: 'labour' as AdminTab, group: 'Pricing' },
-            { label: 'Material Prices (Rate Master)', section: 'material-prices' as AdminTab, group: 'Pricing' },
-            { label: 'Quality & Specification Tiers', section: 'quality-spec' as AdminTab, group: 'Pricing' },
-            { label: 'Contractor Margin & GST Rate', section: 'commercial-tax' as AdminTab, group: 'Pricing' },
-            { label: 'Calculation Methods Switcher', section: 'calculation-methods' as AdminTab, group: 'Calculation' },
-            { label: 'Formula Library & Visual Builder', section: 'formula-library' as AdminTab, group: 'Calculation' },
-            { label: 'Test Residential Calculator', section: 'test-calculator' as AdminTab, group: 'Calculation' },
-            { label: 'Version History & Rollback', section: 'versions-history' as AdminTab, group: 'Calculation' },
-            { label: 'Customer Leads & Enquiries', section: 'leads' as AdminTab, group: 'Leads' },
-            { label: 'Export Leads (CSV / XLSX)', section: 'leads' as AdminTab, group: 'Leads' },
+            { label: 'Business Overview Dashboard', section: 'overview' as AdminTab, group: 'Dashboard' },
+            { label: '5-Step Calculator Analytics', section: 'analytics' as AdminTab, group: 'Dashboard' },
             { label: 'Blog & Editorial Articles', section: 'blogs' as AdminTab, group: 'Content' },
+            { label: 'Customer Accounts Management', section: 'users' as AdminTab, group: 'Customers' },
+            { label: 'Orders, Purchases & Revenue', section: 'pricing-purchases' as AdminTab, group: 'Customers' },
+            { label: 'Report Pricing Tiers (₹199 / ₹499 / ₹1,499)', section: 'pricing-tiers' as AdminTab, group: 'Pricing' },
+            { label: 'Material & Regional Rate Master', section: 'material-prices' as AdminTab, group: 'Pricing' },
+            { label: 'Market Price Update Proposals', section: 'price-update' as AdminTab, group: 'Pricing' },
+            { label: 'Commercial Margin & GST Rate', section: 'commercial-tax' as AdminTab, group: 'Pricing' },
+            { label: 'Leads & Enquiries CRM (Export CSV/XLSX)', section: 'leads' as AdminTab, group: 'Leads' },
+            { label: 'Consultation Bookings Queue', section: 'admin-consultation-requests' as AdminTab, group: 'Consultations' },
+            { label: 'Consultants Directory', section: 'admin-consultants' as AdminTab, group: 'Consultations' },
+            { label: 'Professional Onboarding Applications', section: 'admin-professional-applications' as AdminTab, group: 'Consultations' },
+            { label: 'City Plot Setback Rules', section: 'plot-setbacks' as AdminTab, group: 'Settings' },
+            { label: 'Rate Audit Trail', section: 'audit' as AdminTab, group: 'Settings' },
+            { label: 'Admin Account & Sessions Security', section: 'account' as AdminTab, group: 'Settings' },
+            { label: 'Project & Built-up Area Rules', section: 'project-bua' as AdminTab, group: 'Engine' },
+            { label: 'Rooms & Space Standards', section: 'rooms-spaces' as AdminTab, group: 'Engine' },
+            { label: 'RCC, Steel & Cement Calibration', section: 'rcc-structure' as AdminTab, group: 'Engine' },
+            { label: 'Wall Height & Masonry Type', section: 'walls-masonry' as AdminTab, group: 'Engine' },
+            { label: 'Flooring Wastage & Specifications', section: 'flooring-tiles' as AdminTab, group: 'Engine' },
+            { label: 'Waterproofing Rules', section: 'waterproofing' as AdminTab, group: 'Engine' },
+            { label: 'Paint Coverage Calibration', section: 'paint-finishes' as AdminTab, group: 'Engine' },
+            { label: 'Electrical Wiring Calibration', section: 'electrical' as AdminTab, group: 'Engine' },
+            { label: 'Plumbing Supply Calibration', section: 'plumbing' as AdminTab, group: 'Engine' },
+            { label: 'Calculation Methods Switcher', section: 'calculation-methods' as AdminTab, group: 'Engine' },
+            { label: 'Formula Library', section: 'formula-library' as AdminTab, group: 'Engine' },
+            { label: 'Test Calculator Sandbox', section: 'test-calculator' as AdminTab, group: 'Engine' },
+            { label: 'Simulation & Impact Analysis', section: 'simulation' as AdminTab, group: 'Engine' },
+            { label: 'Config Version History & Rollback', section: 'versions-history' as AdminTab, group: 'Engine' },
           ];
 
           const searchResults = searchQuery.trim()
             ? searchCatalog.filter((item) => item.label.toLowerCase().includes(searchQuery.toLowerCase()))
             : [];
 
-          // 8 Numbered Operational Groups
+          // Streamlined 6-Group Business Information Architecture (HUTTY 3.3)
+          const engineCalibrationSections: Array<{ id: AdminTab; label: string; badge?: number }> = [
+            { id: 'plot-setbacks', label: 'Plot Setbacks' },
+            ...(adminViewMode === 'ADVANCED'
+              ? [
+                  { id: 'project-bua' as AdminTab, label: 'Project & BUA' },
+                  { id: 'rooms-spaces' as AdminTab, label: 'Rooms & Spaces' },
+                  { id: 'rcc-structure' as AdminTab, label: 'RCC, Steel & Cement' },
+                  { id: 'walls-masonry' as AdminTab, label: 'Masonry' },
+                  { id: 'flooring-tiles' as AdminTab, label: 'Flooring' },
+                  { id: 'waterproofing' as AdminTab, label: 'Waterproofing' },
+                  { id: 'paint-finishes' as AdminTab, label: 'Paint & Finishes' },
+                  { id: 'electrical' as AdminTab, label: 'Electrical' },
+                  { id: 'plumbing' as AdminTab, label: 'Plumbing' },
+                  { id: 'calculation-methods' as AdminTab, label: 'Calculation Methods' },
+                  { id: 'formula-library' as AdminTab, label: 'Formula Library' },
+                  { id: 'test-calculator' as AdminTab, label: 'Test Calculator' },
+                  { id: 'simulation' as AdminTab, label: 'Simulation & Impact' },
+                  { id: 'versions-history' as AdminTab, label: 'Version History' },
+                ]
+              : [{ id: 'test-calculator' as AdminTab, label: 'Test Calculator' }]),
+          ];
+
           const navGroups: Array<{
             num: string;
             id: string;
@@ -617,120 +641,66 @@ export const AdminPage: React.FC = () => {
             sections: Array<{ id: AdminTab; label: string; badge?: number }>;
           }> = [
             {
-              num: '00',
-              id: 'OVERVIEW',
-              name: 'System Overview',
-              icon: <Home className="w-3.5 h-3.5" />,
-              sections: [{ id: 'overview', label: 'System Overview' }],
-            },
-            {
               num: '01',
-              id: 'PROJECT',
-              name: 'Project & Planning',
-              icon: <Building className="w-3.5 h-3.5" />,
+              id: 'DASHBOARD',
+              name: 'Dashboard',
+              icon: <Home className="w-3.5 h-3.5" />,
               sections: [
-                { id: 'project-bua', label: 'Project & BUA' },
-                { id: 'plot-setbacks', label: 'Plot Setbacks' },
-                { id: 'rooms-spaces', label: 'Rooms & Spaces' },
+                { id: 'overview', label: 'Business Overview' },
+                { id: 'analytics', label: '5-Step Analytics' },
               ],
             },
             {
               num: '02',
-              id: 'CONSTRUCTION',
-              name: 'Construction & Specs',
-              icon: <Hammer className="w-3.5 h-3.5" />,
-              sections: [
-                { id: 'rcc-structure', label: 'RCC & Structure' },
-                { id: 'steel', label: 'Steel' },
-                { id: 'walls-masonry', label: 'Masonry' },
-                { id: 'cement-aggregates', label: 'Cement & Aggregates' },
-                { id: 'flooring-tiles', label: 'Flooring' },
-                { id: 'waterproofing', label: 'Waterproofing' },
-                { id: 'paint-finishes', label: 'Paint & Finishes' },
-                { id: 'doors-windows', label: 'Doors & Windows' },
-              ],
+              id: 'CONTENT',
+              name: 'Content Management',
+              icon: <BookOpen className="w-3.5 h-3.5" />,
+              sections: [{ id: 'blogs', label: 'Blog Articles' }],
             },
             {
               num: '03',
-              id: 'SERVICES',
-              name: 'MEP Services',
-              icon: <Zap className="w-3.5 h-3.5" />,
+              id: 'CUSTOMERS',
+              name: 'Customers & Orders',
+              icon: <Users className="w-3.5 h-3.5" />,
               sections: [
-                { id: 'electrical', label: 'Electrical' },
-                { id: 'plumbing', label: 'Plumbing' },
-                { id: 'fixtures-sanitary', label: 'Fixtures & Sanitary' },
+                { id: 'users', label: 'Customer Accounts' },
+                { id: 'pricing-purchases', label: 'Orders & Payments' },
               ],
             },
             {
               num: '04',
               id: 'PRICING',
-              name: 'Rates & Pricing',
+              name: 'Pricing & Materials',
               icon: <Coins className="w-3.5 h-3.5" />,
               sections: [
-                { id: 'material-prices', label: 'Rate Master', badge: overrides.length || undefined },
-                { id: 'price-update', label: 'Auto Price Updates' },
-                { id: 'labour', label: 'Labour Rates' },
+                { id: 'pricing-tiers', label: 'Report Pricing Tiers' },
+                { id: 'material-prices', label: 'Material & Regional Rates', badge: overrides.length || undefined },
+                { id: 'price-update', label: 'Market Price Updates' },
                 { id: 'commercial-tax', label: 'Commercial & Tax' },
-                { id: 'pricing-tiers', label: 'Pricing Tiers' },
-                { id: 'pricing-purchases', label: 'Purchases & Revenue' },
               ],
             },
             {
               num: '05',
-              id: 'CONSULTATION',
-              name: 'Consultations',
+              id: 'LEADS_CONSULT',
+              name: 'Leads & Consultations',
               icon: <UserCheck className="w-3.5 h-3.5" />,
               sections: [
-                { id: 'admin-consultants', label: 'Consultants' },
-                { id: 'admin-consultation-requests', label: 'Requests' },
+                { id: 'leads', label: 'Leads & Enquiries' },
+                { id: 'admin-consultation-requests', label: 'Consultation Bookings' },
+                { id: 'admin-consultants', label: 'Consultants Directory' },
                 { id: 'admin-professional-applications', label: 'Pro Applications' },
               ],
             },
             {
               num: '06',
-              id: 'CALCULATION',
-              name: 'Engine & Formulas',
-              icon: <TrendingUp className="w-3.5 h-3.5" />,
-              sections: [
-                { id: 'calculation-methods', label: 'Calculation Methods' },
-                { id: 'formula-library', label: 'Formula Library' },
-                { id: 'test-calculator', label: 'Test Calculator' },
-                { id: 'versions-history', label: 'Version History' },
-                { id: 'simulation', label: 'Simulation & Impact' },
-              ],
-            },
-            {
-              num: '07',
-              id: 'AUDIT',
-              name: 'System & Audit',
+              id: 'SYSTEM',
+              name: 'System & Settings',
               icon: <Shield className="w-3.5 h-3.5" />,
               sections: [
-                { id: 'report-settings', label: 'Report Settings' },
-                { id: 'audit', label: 'Audit Trail' },
-                { id: 'analytics', label: 'Analytics' },
                 { id: 'account', label: 'Account & Security' },
+                { id: 'audit', label: 'Rate Audit Trail' },
+                ...engineCalibrationSections,
               ],
-            },
-            {
-              num: '08',
-              id: 'LEADS',
-              name: 'Leads & Enquiries',
-              icon: <Users className="w-3.5 h-3.5" />,
-              sections: [{ id: 'leads', label: 'Leads Management' }],
-            },
-            {
-              num: '09',
-              id: 'USERS',
-              name: 'User Management',
-              icon: <ShieldCheck className="w-3.5 h-3.5" />,
-              sections: [{ id: 'users', label: 'Customer Accounts' }],
-            },
-            {
-              num: '10',
-              id: 'BLOG',
-              name: 'Blog & Content',
-              icon: <BookOpen className="w-3.5 h-3.5" />,
-              sections: [{ id: 'blogs', label: 'Blog Articles' }],
             },
           ];
 
@@ -923,23 +893,23 @@ export const AdminPage: React.FC = () => {
                     })}
                   </div>
 
-                  {/* System Telemetry Widget */}
-                  <div className="p-3.5 bg-slate-900 text-white rounded-2xl shadow-xs space-y-2.5">
+                  {/* Engine & Catalog Status Summary */}
+                  <div className="p-3.5 bg-white text-[#18211E] rounded-2xl border border-[#E5E7EB] shadow-2xs space-y-2.5">
                     <div className="flex items-center justify-between text-[11px]">
-                      <span className="font-mono text-slate-400 uppercase tracking-wider">Engine State</span>
-                      <span className="text-emerald-400 font-bold font-mono flex items-center gap-1">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                        NORMAL
+                      <span className="font-mono text-[#66716B] uppercase tracking-wider">Rate Catalog</span>
+                      <span className="text-emerald-700 font-bold font-mono flex items-center gap-1">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
+                        SYNCED
                       </span>
                     </div>
-                    <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-800 text-[10px]">
+                    <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[#F0F1EE] text-[10px]">
                       <div>
-                        <span className="text-slate-400 block">Rate Items</span>
-                        <span className="font-mono font-bold text-white text-xs">{rates.length}</span>
+                        <span className="text-[#66716B] block">Tracked Rates</span>
+                        <span className="font-mono font-bold text-[#18211E] text-xs">{rates.length}</span>
                       </div>
                       <div>
-                        <span className="text-slate-400 block">Active Overrides</span>
-                        <span className="font-mono font-bold text-amber-400 text-xs">{overrides.length}</span>
+                        <span className="text-[#66716B] block">Active Overrides</span>
+                        <span className="font-mono font-bold text-[#F28C28] text-xs">{overrides.length}</span>
                       </div>
                     </div>
                   </div>
@@ -1825,38 +1795,50 @@ export const AdminPage: React.FC = () => {
             </div>
           </div>
 
+          {/* Honest Empty State When No Real Events Are Recorded */}
+          {(!analytics || analytics.totalSessions === 0) && (
+            <div className="p-5 bg-white border border-[#E5E7EB] rounded-2xl text-xs text-[#66716B] flex items-center gap-3">
+              <Info className="w-4 h-4 text-[#1B3D34] shrink-0" />
+              <span>
+                No calculator sessions have been recorded in this date window yet. Real user visits to the 5-step planner populate these charts automatically.
+              </span>
+            </div>
+          )}
+
           {/* Overview KPI Cards */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
             <div className="p-4 bg-white border border-[#E5E7EB] rounded-2xl shadow-xs space-y-1">
               <span className="text-[11px] font-bold text-slate-400 uppercase">Calculator Sessions</span>
               <div className="text-2xl font-extrabold font-mono text-[#18211E]">{analytics?.totalSessions || 0}</div>
-              <span className="text-[10px] text-[#707873]">100% anonymous tracking</span>
+              <span className="text-[10px] text-[#707873]">First-party anonymous events</span>
             </div>
             <div className="p-4 bg-white border border-[#E5E7EB] rounded-2xl shadow-xs space-y-1">
               <span className="text-[11px] font-bold text-slate-400 uppercase">Completion Rate</span>
               <div className="text-2xl font-extrabold font-mono text-emerald-700">{analytics?.completionRate || 0}%</div>
-              <span className="text-[10px] text-[#707873]">{analytics?.abandonmentRate || 0}% abandonment</span>
+              <span className="text-[10px] text-[#707873]">{analytics?.abandonmentRate || 0}% drop-off</span>
             </div>
             <div className="p-4 bg-white border border-[#E5E7EB] rounded-2xl shadow-xs space-y-1">
               <span className="text-[11px] font-bold text-slate-400 uppercase">Average Duration</span>
               <div className="text-2xl font-extrabold font-mono text-[#18211E]">
-                {Math.round((analytics?.avgDurationSec || 180) / 60)}m {((analytics?.avgDurationSec || 180) % 60)}s
+                {analytics?.avgDurationSec
+                  ? `${Math.floor(analytics.avgDurationSec / 60)}m ${analytics.avgDurationSec % 60}s`
+                  : '0m 0s'}
               </div>
-              <span className="text-[10px] text-[#707873]">per full calculator journey</span>
+              <span className="text-[10px] text-[#707873]">recorded step timing</span>
             </div>
             <div className="p-4 bg-white border border-[#E5E7EB] rounded-2xl shadow-xs space-y-1">
-              <span className="text-[11px] font-bold text-slate-400 uppercase">Top Abandonment Step</span>
-              <div className="text-base font-bold text-amber-700 truncate">{analytics?.highestDropOffStep || 'Plot Dimensions'}</div>
-              <span className="text-[10px] text-[#707873]">primary funnel drop point</span>
+              <span className="text-[11px] font-bold text-slate-400 uppercase">Top Drop-Off Step</span>
+              <div className="text-base font-bold text-amber-700 truncate">{analytics?.highestDropOffStep || '—'}</div>
+              <span className="text-[10px] text-[#707873]">5-step funnel analysis</span>
             </div>
           </div>
 
-          {/* ── 14-STEP VISUAL FUNNEL ── */}
+          {/* ── 5-STEP CUSTOMER CALCULATOR FUNNEL ── */}
           <div className="bg-white p-6 rounded-3xl border border-[#E5E7EB] shadow-xs space-y-4">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
-                <h3 className="text-base font-bold text-[#18211E] font-heading">14-Step Calculator Progression Funnel</h3>
-                <p className="text-xs text-[#707873]">Tracks user transition from initial onboarding to final calculation completion.</p>
+                <h3 className="text-base font-bold text-[#18211E] font-heading">5-Step Customer Calculator Funnel</h3>
+                <p className="text-xs text-[#707873]">Tracks user progression from Plot &amp; Open Space through Your Estimate.</p>
               </div>
               <div className="flex items-center gap-1 text-xs">
                 <span className="text-[#707873]">Sort table by:</span>
@@ -1959,9 +1941,9 @@ export const AdminPage: React.FC = () => {
               <span className="text-xs font-bold text-slate-700 block">Package Selection Breakdown</span>
               <div className="space-y-2">
                 {[
-                  { name: 'Standard', pct: analytics?.packagePercentages.STANDARD ?? 25, color: 'bg-blue-600' },
-                  { name: 'Premium', pct: analytics?.packagePercentages.PREMIUM ?? 55, color: 'bg-emerald-600' },
-                  { name: 'Luxury', pct: analytics?.packagePercentages.LUXURY ?? 20, color: 'bg-amber-500' },
+                  { name: 'Essential / Standard', pct: analytics?.packagePercentages.STANDARD ?? 0, color: 'bg-blue-600' },
+                  { name: 'Premium', pct: analytics?.packagePercentages.PREMIUM ?? 0, color: 'bg-emerald-600' },
+                  { name: 'Luxury', pct: analytics?.packagePercentages.LUXURY ?? 0, color: 'bg-amber-500' },
                 ].map((item) => (
                   <div key={item.name} className="space-y-1 text-xs">
                     <div className="flex justify-between font-bold text-[#18211E]">
@@ -1981,11 +1963,11 @@ export const AdminPage: React.FC = () => {
               <div className="space-y-2 text-xs">
                 <div className="flex justify-between font-bold">
                   <span>Bengaluru Metropolitan</span>
-                  <span className="font-mono">{analytics?.locationCounts.Bangalore || 34}</span>
+                  <span className="font-mono">{analytics?.locationCounts.Bangalore ?? 0}</span>
                 </div>
                 <div className="flex justify-between font-bold">
                   <span>Mysuru &amp; Mandya</span>
-                  <span className="font-mono">{analytics?.locationCounts.Mysore || 11}</span>
+                  <span className="font-mono">{analytics?.locationCounts.Mysore ?? 0}</span>
                 </div>
               </div>
             </div>
@@ -1996,12 +1978,12 @@ export const AdminPage: React.FC = () => {
                 <div className="text-center">
                   <Monitor className="w-6 h-6 text-[#707873] mx-auto" />
                   <span className="text-xs font-bold text-[#18211E] block mt-1">Desktop</span>
-                  <span className="text-[11px] font-mono text-[#707873]">{analytics?.deviceDistribution.desktop || 32} sessions</span>
+                  <span className="text-[11px] font-mono text-[#707873]">{analytics?.deviceDistribution.desktop ?? 0} sessions</span>
                 </div>
                 <div className="text-center">
                   <Smartphone className="w-6 h-6 text-[#707873] mx-auto" />
                   <span className="text-xs font-bold text-[#18211E] block mt-1">Mobile</span>
-                  <span className="text-[11px] font-mono text-[#707873]">{analytics?.deviceDistribution.mobile || 13} sessions</span>
+                  <span className="text-[11px] font-mono text-[#707873]">{analytics?.deviceDistribution.mobile ?? 0} sessions</span>
                 </div>
               </div>
             </div>
