@@ -35,6 +35,7 @@ import { useCustomerAuthStore } from '../../../store/useCustomerAuthStore';
 import { formatCurrency } from '../../../utils/cn';
 import { modalScaleVariant, backdropFadeVariant } from '../../../animations/variants';
 import { consultationAnalytics } from '../../../utils/consultationAnalytics';
+import { trackGaConsultationRequested } from '../../../utils/ga4';
 import { getApiUrl } from '../../../config/api';
 import { normalizeIndianPhoneNumber } from '../../../utils/phone';
 
@@ -404,6 +405,12 @@ export const ConsultationBookingModal: React.FC<ConsultationBookingModalProps> =
       });
 
       const { request, payment, razorpayOptions, cashfreeOptions } = bookingData;
+      if (request?.id) {
+        trackGaConsultationRequested({
+          topic: consultationTopic,
+          consultantCategory: consultant.category,
+        });
+      }
 
       const isCashfree =
         payment.gateway === 'CASHFREE' ||

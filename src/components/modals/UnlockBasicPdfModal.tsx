@@ -162,6 +162,14 @@ export const UnlockBasicPdfModal: React.FC<Props> = ({
 
       const targetProjectId = purchase.projectId || effectiveProjectId || projectId;
 
+      if (requiresPayment && gatewayOrder) {
+        analytics.trackCheckoutStarted(
+          'BASIC_ESTIMATE_PDF',
+          99,
+          gatewayOrder.gateway || 'CASHFREE'
+        );
+      }
+
       // 2. Cashfree Sandbox / Live Gateway Integration
       if (requiresPayment && gatewayOrder?.gateway === 'CASHFREE') {
         const paymentSessionId = gatewayOrder.paymentSessionId || (gatewayOrder as any).payment_session_id;
@@ -266,6 +274,12 @@ export const UnlockBasicPdfModal: React.FC<Props> = ({
                 response.razorpay_payment_id,
                 response.razorpay_order_id,
                 response.razorpay_signature
+              );
+              analytics.trackPaymentSuccess(
+                'BASIC_ESTIMATE_PDF',
+                response.razorpay_order_id || gatewayOrder.orderId,
+                99,
+                'RAZORPAY'
               );
               setCompletedOrderRef(purchase.publicReference);
               grantBasicPdfAccess(targetProjectId, purchase.publicReference);

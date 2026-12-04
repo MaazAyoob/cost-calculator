@@ -6,6 +6,13 @@
 // ============================================================
 
 import { getApiUrl } from '../config/api';
+import {
+  trackGaCalculatorStarted,
+  trackGaCalculatorStepCompleted,
+  trackGaEstimateGenerated,
+  trackGaReportPurchaseCompleted,
+  trackGaReportPurchaseInitiated,
+} from './ga4';
 
 export type CalculatorEventType =
   // Canonical Client Funnel Events
@@ -220,11 +227,12 @@ class CalculatorAnalytics {
   }
 
   public trackCalculatorStart(chapter: number = 1) {
+    const deviceCategory = this.getDeviceCategory();
     this.trackEvent({
       eventType: 'calculator_start',
       step: chapter,
       metadata: {
-        deviceCategory: this.getDeviceCategory(),
+        deviceCategory,
       },
     });
     // Also track legacy event for backward dashboard telemetry
@@ -232,6 +240,7 @@ class CalculatorAnalytics {
       eventType: 'calculator_started',
       step: chapter,
     });
+    trackGaCalculatorStarted(chapter, deviceCategory);
   }
 
   public trackChapterStarted(chapter: number, chapterName: string) {
@@ -249,6 +258,7 @@ class CalculatorAnalytics {
   }
 
   public trackChapterCompleted(chapter: number, chapterName: string, durationMs?: number) {
+    const deviceCategory = this.getDeviceCategory();
     this.trackEvent({
       eventType: 'chapter_completed',
       step: chapter,
@@ -257,12 +267,14 @@ class CalculatorAnalytics {
       metadata: {
         chapter,
         chapterName,
-        deviceCategory: this.getDeviceCategory(),
+        deviceCategory,
       },
     });
+    trackGaCalculatorStepCompleted(chapter, chapterName, deviceCategory);
   }
 
   public trackEstimateGenerated(estimatedCost: number, builtUpArea: number, costPerSqFt: number, packageTier?: string) {
+    const deviceCategory = this.getDeviceCategory();
     this.trackEvent({
       eventType: 'estimate_generated',
       estimatedCost,
@@ -271,8 +283,14 @@ class CalculatorAnalytics {
       packageTier,
       metadata: {
         packageTier,
-        deviceCategory: this.getDeviceCategory(),
+        deviceCategory,
       },
+    });
+    trackGaEstimateGenerated({
+      estimatedCost,
+      builtUpAreaSqFt: builtUpArea,
+      packageTier,
+      deviceCategory,
     });
   }
 
@@ -298,6 +316,11 @@ class CalculatorAnalytics {
         deviceCategory: this.getDeviceCategory(),
       },
     });
+    trackGaReportPurchaseInitiated({
+      tierCode: plan,
+      amountINR: amount,
+      gateway,
+    });
   }
 
   public trackPaymentSuccess(plan: string, orderId: string, amount: number, gateway: string = 'CASHFREE') {
@@ -313,6 +336,12 @@ class CalculatorAnalytics {
         deviceCategory: this.getDeviceCategory(),
         verifiedAt: new Date().toISOString(),
       },
+    });
+    trackGaReportPurchaseCompleted({
+      transactionId: orderId,
+      tierCode: plan,
+      amountINR: amount,
+      gateway,
     });
   }
 

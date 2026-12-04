@@ -4,6 +4,7 @@ import { X, CheckCircle2, AlertCircle, Loader2, HelpCircle, Phone, Mail, User, M
 import { getApiUrl } from '../../../config/api';
 import { modalScaleVariant } from '../../../animations/variants';
 import { consultationAnalytics } from '../../../utils/consultationAnalytics';
+import { trackGaLeadSubmitted } from '../../../utils/ga4';
 
 interface ExpertFallbackModalProps {
   isOpen: boolean;
@@ -97,6 +98,10 @@ export const ExpertFallbackModal: React.FC<ExpertFallbackModalProps> = ({
         eventName: 'consultation_fallback_submitted',
         category: topic,
         referenceId: refId,
+      });
+      trackGaLeadSubmitted({
+        source: 'expert_enquiry',
+        topic,
       });
     } catch (err: any) {
       setErrorMessage(err.message || 'Could not connect to Hutty enquiry desk. Please try again.');

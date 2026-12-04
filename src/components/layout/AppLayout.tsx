@@ -3,11 +3,19 @@ import { Outlet, useLocation } from 'react-router-dom';
 import { WebsiteHeader } from './WebsiteHeader';
 import { WebsiteFooter } from './WebsiteFooter';
 import { ToastContainer } from '../ui/Toast';
+import { trackGaPageView } from '../../utils/ga4';
 
 import { motion } from 'framer-motion';
 
 export const AppLayout: React.FC = () => {
   const location = useLocation();
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      trackGaPageView(location.pathname, location.search, document.title);
+    }, 40);
+    return () => window.clearTimeout(timer);
+  }, [location.pathname, location.search]);
 
   useEffect(() => {
     const syncRates = () => {

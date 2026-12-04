@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { getApiUrl } from '../../config/api';
 import { formatCurrency } from '../../utils/cn';
+import { trackGaReportPurchaseCompleted } from '../../utils/ga4';
 
 interface PaymentStatusState {
   status: 'LOADING' | 'PAID' | 'PENDING' | 'FAILED';
@@ -74,6 +75,19 @@ export const PaymentStatusPage: React.FC = () => {
           data: json.data,
           type: isConsultation ? 'CONSULTATION' : 'REPORT',
         });
+
+        if (!isConsultation) {
+          const verifiedAmountMinor =
+            json.data?.purchase?.amountMinorUnits ||
+            json.data?.payment?.amountMinorUnits ||
+            0;
+          trackGaReportPurchaseCompleted({
+            transactionId: orderId,
+            tierCode: json.data?.purchase?.tierCodeSnapshot || 'REPORT',
+            amountINR: Math.round(verifiedAmountMinor / 100),
+            gateway: 'CASHFREE',
+          });
+        }
       } else if (json.isPending || json.status === 'PENDING') {
         setState({
           status: 'PENDING',

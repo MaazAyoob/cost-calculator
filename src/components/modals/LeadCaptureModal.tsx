@@ -4,6 +4,7 @@ import { useReportStore } from '../../store/useReportStore';
 import { usePricingStore } from '../../store/usePricingStore';
 import { useCalculationStore } from '../../store/useCalculationStore';
 import { FileText, ShieldCheck, ArrowRight, User, Phone, Mail, X } from 'lucide-react';
+import { trackGaLeadSubmitted } from '../../utils/ga4';
 
 interface LeadCaptureModalProps {
   isOpen: boolean;
@@ -54,6 +55,10 @@ export const LeadCaptureModal: React.FC<LeadCaptureModalProps> = ({
           totalCostINR: result.budget?.totalProjectCost,
           houseType: result.input?.houseType,
         },
+      });
+      trackGaLeadSubmitted({
+        source: 'free_report_gate',
+        houseType: result.input?.houseType,
       });
     } catch (err) {
       console.warn('Backend lead persistence warning:', err);

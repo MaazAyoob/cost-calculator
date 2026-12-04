@@ -202,6 +202,15 @@ export const UnlockReportModal: React.FC<Props> = ({
       });
 
       const targetProjectId = purchase.projectId || effectiveProjectId || projectId;
+      const checkoutAmountINR = Math.round((gatewayOrder?.amountMinorUnits || 19900) / 100);
+
+      if (requiresPayment && gatewayOrder) {
+        analytics.trackCheckoutStarted(
+          selectedTier,
+          checkoutAmountINR,
+          gatewayOrder.gateway || 'CASHFREE'
+        );
+      }
 
       // 1. Cashfree Sandbox / Live Gateway Integration
       if (requiresPayment && gatewayOrder?.gateway === 'CASHFREE') {
@@ -246,8 +255,7 @@ export const UnlockReportModal: React.FC<Props> = ({
               }
               try {
                 await verifyCashfreePayment(purchase.id, gatewayOrder.orderId);
-                const orderAmount = 199;
-                analytics.trackPaymentSuccess(selectedTier, gatewayOrder.orderId, orderAmount, 'CASHFREE');
+                analytics.trackPaymentSuccess(selectedTier, gatewayOrder.orderId, checkoutAmountINR, 'CASHFREE');
                 setCompletedOrderRef(purchase.publicReference);
                 grantReportAccess(targetProjectId, purchase.publicReference);
                 grantEntitlementsDirectly(selectedTier, targetProjectId, leadEmail, purchase.publicReference);
@@ -308,6 +316,12 @@ export const UnlockReportModal: React.FC<Props> = ({
                 response.razorpay_payment_id,
                 response.razorpay_order_id,
                 response.razorpay_signature
+              );
+              analytics.trackPaymentSuccess(
+                selectedTier,
+                response.razorpay_order_id || gatewayOrder.orderId,
+                checkoutAmountINR,
+                'RAZORPAY'
               );
               setCompletedOrderRef(purchase.publicReference);
               grantReportAccess(targetProjectId, purchase.publicReference);
