@@ -43,7 +43,7 @@ function createMockDom(hostname = 'hutty.in', pathname = '/', search = '') {
 
   const mockWindow: any = {
     dataLayer,
-    location: { hostname, pathname, search },
+    location: { origin: `https://${hostname}`, hostname, pathname, search },
   };
 
   return { mockWindow, mockDocument, appendedScripts, dataLayer };
@@ -108,13 +108,13 @@ describe('HUTTY 3.3 — Google Analytics 4 Integration Verification', () => {
     expect(evaluateGa4Eligibility({ measurementId: 'G-BWN7WPRFDM', isProd: true, mode: 'production', hostname: 'hutty.in', pathname: '/', consentDenied: true })).toBe(false);
   });
 
-  it('3. Initializes gtag.js once on production hutty.in and prevents duplicate script or config calls', () => {
+  it('3. Initializes gtag.js once using native Arguments objects, configures Measurement ID, and emits initial page_view', () => {
     const { mockWindow, mockDocument, appendedScripts, dataLayer } = createMockDom('hutty.in', '/');
     (globalThis as any).window = mockWindow;
     (globalThis as any).document = mockDocument;
 
     setGaRuntimeOverridesForTesting({
-      measurementId: 'G-UNITTEST99',
+      measurementId: 'G-BWN7WPRFDM',
       isProd: true,
       mode: 'production',
       hostname: 'hutty.in',
@@ -126,24 +126,43 @@ describe('HUTTY 3.3 — Google Analytics 4 Integration Verification', () => {
     expect(initGA4()).toBe(true);
     expect(initGA4()).toBe(true); // Second call is a no-op
     expect(appendedScripts).toHaveLength(1);
-    expect(appendedScripts[0].src).toBe('https://www.googletagmanager.com/gtag/js?id=G-UNITTEST99');
+    expect(appendedScripts[0].src).toBe('https://www.googletagmanager.com/gtag/js?id=G-BWN7WPRFDM');
 
-    // Only one 'js' and one 'config' command with send_page_view: false
+    // CRITICAL REGRESSION GUARD: Google gtag.js strictly requires native `Arguments` entries in dataLayer
+    expect(dataLayer.length).toBeGreaterThanOrEqual(3);
+    for (const entry of dataLayer) {
+      expect(Object.prototype.toString.call(entry)).toBe('[object Arguments]');
+    }
+
     const calls = dataLayer.map((args) => Array.from(args));
     expect(calls.filter((c) => c[0] === 'config')).toHaveLength(1);
+    expect(calls.find((c) => c[0] === 'config')?.[1]).toBe('G-BWN7WPRFDM');
     expect(calls.find((c) => c[0] === 'config')?.[2]).toMatchObject({
       send_page_view: false,
       anonymize_ip: true,
     });
+
+    // Initial page_view must be dispatched right after initialization using the exact same Measurement ID
+    const initialPageViews = calls.filter((c) => c[0] === 'event' && c[1] === 'page_view');
+    expect(initialPageViews).toHaveLength(1);
+    expect(initialPageViews[0][2]).toMatchObject({
+      send_to: 'G-BWN7WPRFDM',
+      page_path: '/',
+      page_location: 'https://hutty.in/',
+    });
+
+    // React initial mount on '/' immediately afterward must NOT double-fire page_view
+    expect(trackGaPageView('/', '', 'Hutty Home')).toBe(false);
+    expect(dataLayer.map((args) => Array.from(args)).filter((c) => c[0] === 'event' && c[1] === 'page_view')).toHaveLength(1);
   });
 
-  it('4. Tracks SPA page_view transitions without duplicates, excludes /admin, and scrubs query PII', () => {
+  it('4. Tracks SPA page_view transitions once per route change with send_to matching config, excludes /admin, and scrubs query PII', () => {
     const { mockWindow, mockDocument, dataLayer } = createMockDom('hutty.in', '/');
     (globalThis as any).window = mockWindow;
     (globalThis as any).document = mockDocument;
 
     setGaRuntimeOverridesForTesting({
-      measurementId: 'G-UNITTEST99',
+      measurementId: 'G-BWN7WPRFDM',
       isProd: true,
       mode: 'production',
       hostname: 'hutty.in',
@@ -161,8 +180,15 @@ describe('HUTTY 3.3 — Google Analytics 4 Integration Verification', () => {
       .filter((c) => c[0] === 'event' && c[1] === 'page_view');
 
     expect(pageViewCalls).toHaveLength(3);
+    expect(pageViewCalls[0][2]).toMatchObject({
+      send_to: 'G-BWN7WPRFDM',
+      page_path: '/',
+      page_title: 'Hutty Home',
+    });
     expect(pageViewCalls[1][2]).toEqual({
+      send_to: 'G-BWN7WPRFDM',
       page_path: '/calculator?utm_source=ads',
+      page_location: 'https://hutty.in/calculator?utm_source=ads',
       page_title: 'Calculator',
     });
     expect(sanitizeGa4PagePath('/payment/status', '?order_id=ord_1&token=abc&phone=9999999999')).toBe('/payment/status?order_id=ord_1');
@@ -222,6 +248,7 @@ describe('HUTTY 3.3 — Google Analytics 4 Integration Verification', () => {
     const events = dataLayer.map((args) => Array.from(args)).filter((c) => c[0] === 'event');
     const eventNames = events.map((e) => e[1]);
     expect(eventNames).toEqual([
+      'page_view',
       'calculator_started',
       'calculator_step_completed',
       'estimate_generated',
@@ -230,6 +257,9 @@ describe('HUTTY 3.3 — Google Analytics 4 Integration Verification', () => {
       'consultation_requested',
       'lead_submitted',
     ]);
+    for (const ev of events) {
+      expect(ev[2].send_to).toBe('G-UNITTEST99');
+    }
 
     // Verify PII scrubbing helper directly
     const scrubbed = sanitizeGa4Params({

@@ -11,10 +11,7 @@ export const AppLayout: React.FC = () => {
   const location = useLocation();
 
   useEffect(() => {
-    const timer = window.setTimeout(() => {
-      trackGaPageView(location.pathname, location.search, document.title);
-    }, 40);
-    return () => window.clearTimeout(timer);
+    trackGaPageView(location.pathname, location.search, document.title);
   }, [location.pathname, location.search]);
 
   useEffect(() => {

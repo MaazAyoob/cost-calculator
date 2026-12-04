@@ -235,7 +235,11 @@ function getMeasurementIdIfEligible(pathnameOverride?: string): string | null {
 /**
  * Initializes Google Analytics 4 gtag.js exactly once in eligible production environments.
  */
-export function initGA4(pathnameOverride?: string): boolean {
+export function initGA4(
+  pathnameOverride?: string,
+  searchOverride?: string,
+  titleOverride?: string
+): boolean {
   if (typeof window === 'undefined' || typeof document === 'undefined') return false;
 
   const measurementId = getMeasurementIdIfEligible(pathnameOverride);
@@ -245,11 +249,13 @@ export function initGA4(pathnameOverride?: string): boolean {
     return true;
   }
 
-  // Ensure gtag queue function exists
+  // Ensure gtag queue function exists and strictly pushes native `arguments` objects
+  // (`[object Arguments]`), NOT ES6 rest Arrays (`[...args]`), which gtag.js ignores.
   window.dataLayer = window.dataLayer || [];
   if (typeof window.gtag !== 'function') {
-    window.gtag = function gtag(...args: unknown[]) {
-      window.dataLayer!.push(args);
+    window.gtag = function gtag() {
+      // eslint-disable-next-line prefer-rest-params
+      window.dataLayer!.push(arguments);
     };
   }
 
@@ -266,15 +272,37 @@ export function initGA4(pathnameOverride?: string): boolean {
     document.head.appendChild(script);
   }
 
+  isInitialized = true;
+  activeMeasurementId = measurementId;
+
   window.gtag('js', new Date());
   window.gtag('config', measurementId, {
-    send_page_view: false, // Handled once per React Router transition
+    send_page_view: false,
     anonymize_ip: true,
     allow_google_signals: false,
   });
 
-  isInitialized = true;
-  activeMeasurementId = measurementId;
+  // Immediately dispatch initial page_view for the current route when initialized
+  const initialPathname = pathnameOverride || window.location.pathname || '/';
+  if (!isExcludedAnalyticsRoute(initialPathname)) {
+    const initialSearch = searchOverride !== undefined ? searchOverride : window.location.search || '';
+    const cleanInitialPath = sanitizeGa4PagePath(initialPathname, initialSearch);
+    const initialPageLocation =
+      typeof window.location.origin === 'string' && window.location.origin !== 'null'
+        ? `${window.location.origin}${cleanInitialPath}`
+        : cleanInitialPath;
+
+    if (lastTrackedPagePath !== cleanInitialPath) {
+      window.gtag('event', 'page_view', {
+        send_to: measurementId,
+        page_path: cleanInitialPath,
+        page_location: initialPageLocation,
+        page_title: titleOverride || document.title || 'Hutty',
+      });
+      lastTrackedPagePath = cleanInitialPath;
+    }
+  }
+
   return true;
 }
 
@@ -285,10 +313,13 @@ function dispatchGtagEvent(
 ): boolean {
   if (typeof window === 'undefined') return false;
   if (!initGA4(pathnameOverride)) return false;
-  if (typeof window.gtag !== 'function') return false;
+  if (typeof window.gtag !== 'function' || !activeMeasurementId) return false;
 
   const safeParams = sanitizeGa4Params(params);
-  window.gtag('event', eventName, safeParams);
+  window.gtag('event', eventName, {
+    ...safeParams,
+    send_to: activeMeasurementId,
+  });
   return true;
 }
 
@@ -300,14 +331,28 @@ export function trackGaPageView(
   if (isExcludedAnalyticsRoute(pathname)) return false;
 
   const cleanPagePath = sanitizeGa4PagePath(pathname, search);
+  const wasInitializedBeforeCall = isInitialized;
+
+  // Ensure GA4 initializes cleanly (and dispatches initial page_view on first eligible load)
+  if (!initGA4(pathname, search, pageTitle)) return false;
+
+  // Skip duplicate page_view if already tracked (including initial page_view emitted by initGA4)
   if (lastTrackedPagePath === cleanPagePath) {
-    return false;
+    return wasInitializedBeforeCall ? false : true;
   }
+
+  const resolvedLocation =
+    typeof window !== 'undefined' &&
+    typeof window.location?.origin === 'string' &&
+    window.location.origin !== 'null'
+      ? `${window.location.origin}${cleanPagePath}`
+      : cleanPagePath;
 
   const dispatched = dispatchGtagEvent(
     'page_view',
     {
       page_path: cleanPagePath,
+      page_location: resolvedLocation,
       page_title: pageTitle || (typeof document !== 'undefined' ? document.title : 'Hutty'),
     },
     pathname
