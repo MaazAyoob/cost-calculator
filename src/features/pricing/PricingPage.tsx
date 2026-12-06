@@ -28,6 +28,7 @@ import { PricingTierCode } from '../../types/pricing';
 import { formatPaiseToINR } from '../../config/pricing';
 import { SEO } from '../../components/common/SEO';
 import consultationArchitectImg from '../../assets/consultation-architect.jpg';
+import { PageArchitecturalBackdrop } from '../../components/graphics/PageArchitecturalBackdrop';
 
 export const PricingPage: React.FC = () => {
   const navigate = useNavigate();
@@ -58,13 +59,14 @@ export const PricingPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8F8F6] text-[#183B32] py-10 sm:py-16">
+    <div className="relative min-h-screen bg-[#F8F8F6] text-[#183B32] py-10 sm:py-16 overflow-x-clip">
+      <PageArchitecturalBackdrop variant="pricing-page" />
       <SEO
         title="Plans & Pricing | Hutty Residential Construction"
         description="Transparent pricing for residential construction planning: Free on-screen estimate and ₹199 Complete Construction Planning & Estimation Report. Expert consultation available at ₹1,499."
       />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
         
         {/* Editorial Top Header */}
         <div className="text-center max-w-3xl mx-auto space-y-4">

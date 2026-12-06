@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { pageFadeVariant } from '../../animations/variants';
 import { Home, Calculator, Compass, ArrowRight } from 'lucide-react';
 import { HuttyLogo } from '../../components/brand/HuttyLogo';
+import { PageArchitecturalBackdrop } from '../../components/graphics/PageArchitecturalBackdrop';
 
 export const NotFoundPage: React.FC = () => {
   const navigate = useNavigate();
@@ -14,9 +15,10 @@ export const NotFoundPage: React.FC = () => {
       initial="initial"
       animate="animate"
       exit="exit"
-      className="min-h-[75vh] flex flex-col items-center justify-center text-center p-6 select-none bg-[#F8F8F6]"
+      className="relative min-h-[75vh] flex flex-col items-center justify-center text-center p-6 select-none bg-[#F8F8F6] overflow-x-clip"
     >
-      <div className="w-full max-w-lg bg-white rounded-3xl border border-[#E5E7EB] shadow-soft-lg p-8 sm:p-12 space-y-6">
+      <PageArchitecturalBackdrop variant="auth" />
+      <div className="relative z-10 w-full max-w-lg bg-white rounded-3xl border border-[#E5E7EB] shadow-soft-lg p-8 sm:p-12 space-y-6">
         <div className="flex justify-center">
           <HuttyLogo variant="compact" width={120} />
         </div>

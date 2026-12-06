@@ -101,7 +101,10 @@ interface ConsultationState {
   ) => Promise<void>;
 }
 
-import { CURATED_INITIAL_CONSULTANTS } from '../config/consultation';
+import {
+  CURATED_INITIAL_CONSULTANTS,
+  mapCategoryToConsultantCategories,
+} from '../config/consultation';
 
 export const useConsultationStore = create<ConsultationState>((set, get) => ({
   // Discovery & Public
@@ -169,14 +172,38 @@ export const useConsultationStore = create<ConsultationState>((set, get) => ({
       const { activeCategory, searchQuery, selectedCity } = get();
       let list = [...(CURATED_INITIAL_CONSULTANTS as unknown as Consultant[])];
       if (activeCategory && activeCategory !== 'ALL') {
-        list = list.filter((c) => c.category.toLowerCase() === activeCategory.toLowerCase());
+        const mappedCategories = mapCategoryToConsultantCategories(activeCategory).map((m) =>
+          m.toLowerCase()
+        );
+        const target = activeCategory.toLowerCase();
+        list = list.filter(
+          (c) =>
+            c.category.toLowerCase() === target ||
+            mappedCategories.includes(c.category.toLowerCase())
+        );
       }
       if (selectedCity && selectedCity !== 'ALL') {
-        list = list.filter((c) => c.city.toLowerCase() === selectedCity.toLowerCase() || c.serviceAreas.some(a => a.toLowerCase().includes(selectedCity.toLowerCase())));
+        const cityTarget = selectedCity.toLowerCase();
+        const isAllBangalore = cityTarget === 'all bangalore';
+        list = list.filter((c) => {
+          if (isAllBangalore && c.city.toLowerCase() === 'bangalore') return true;
+          return (
+            c.city.toLowerCase() === cityTarget ||
+            c.serviceAreas.some((a) => a.toLowerCase().includes(cityTarget))
+          );
+        });
       }
       if (searchQuery && searchQuery.trim().length > 0) {
         const q = searchQuery.toLowerCase().trim();
-        list = list.filter((c) => c.name.toLowerCase().includes(q) || c.title.toLowerCase().includes(q) || c.specializations.some(s => s.toLowerCase().includes(q)));
+        list = list.filter(
+          (c) =>
+            c.name.toLowerCase().includes(q) ||
+            c.title.toLowerCase().includes(q) ||
+            c.category.toLowerCase().includes(q) ||
+            c.city.toLowerCase().includes(q) ||
+            c.about.toLowerCase().includes(q) ||
+            c.specializations.some((s) => s.toLowerCase().includes(q))
+        );
       }
       set({ consultants: list, isLoading: false, error: null });
     }

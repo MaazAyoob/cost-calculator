@@ -30,6 +30,26 @@ import {
 import { getAuthorityRules } from '../data/authorityRules';
 import { getActiveConflicts } from './conflictRegistry';
 
+const COMMERCIAL_PERCENT_RATIO_KEYS = new Set([
+  'config.commercial.contractor_margin',
+  'config.commercial.contingency',
+  'config.commercial.professional_fees',
+  'config.commercial.gst_rate',
+]);
+
+function normalizeSyncedParameterValue(key: string, value: any): any {
+  if (
+    COMMERCIAL_PERCENT_RATIO_KEYS.has(key) &&
+    typeof value === 'number' &&
+    Number.isFinite(value)
+  ) {
+    // Backend canonical config stores percentage units (e.g. 15, 5, 6, 18);
+    // calculation engine expects decimal ratios (0.15, 0.05, 0.06, 0.18).
+    return value >= 1 ? value / 100 : value;
+  }
+  return value;
+}
+
 export class ConfigurationResolver {
   private activeVersion: ConfigurationVersion = HUTTY_BASELINE_VERSION;
   private parameterStore: Map<string, CalculationParameter[]> = new Map();
@@ -88,7 +108,8 @@ export class ConfigurationResolver {
     this.resolutionSource = payload.source === 'POSTGRESQL' ? 'POSTGRESQL' : 'STATIC_APPROVED_BASELINE';
     this.dbStatus = 'NONE';
 
-    for (const [key, value] of Object.entries(payload.parameters)) {
+    for (const [key, rawValue] of Object.entries(payload.parameters)) {
+      const value = normalizeSyncedParameterValue(key, rawValue);
       const existingList = this.parameterStore.get(key) || [];
       const globalActive = existingList.find(
         (p) => p.location.toUpperCase() === 'ALL' && p.specificationTier.toUpperCase() === 'ALL' && p.status === 'ACTIVE'

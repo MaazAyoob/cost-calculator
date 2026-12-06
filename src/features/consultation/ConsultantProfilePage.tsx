@@ -8,28 +8,26 @@ import {
   ShieldCheck,
   Calendar,
   Clock,
-  Sparkles,
   ArrowRight,
-  HelpCircle,
   FileText,
   UserX,
+  Video,
 } from 'lucide-react';
 import { SEO } from '../../components/common/SEO';
 import { consultationApi } from '../../services/consultationApi';
 import { Consultant } from '../../types/consultation';
 import {
   LAUNCH_CONSULTATION_PRICE_DISPLAY,
-  LAUNCH_CONSULTATION_PRICE_INR,
   CURATED_INITIAL_CONSULTANTS,
 } from '../../config/consultation';
 import { ConsultationBookingModal } from './components/ConsultationBookingModal';
 import { consultationAnalytics } from '../../utils/consultationAnalytics';
-import { useCustomerAuthStore } from '../../store/useCustomerAuthStore';
+import { getConsultantVerificationInfo } from './utils/consultantVerification';
+import { PageArchitecturalBackdrop } from '../../components/graphics/PageArchitecturalBackdrop';
 
 export const ConsultantProfilePage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
-  const { isAuthenticated } = useCustomerAuthStore();
 
   const [consultant, setConsultant] = useState<Consultant | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -65,12 +63,14 @@ export const ConsultantProfilePage: React.FC = () => {
       })
       .catch((err: any) => {
         if (isMounted) {
-          // If explicitly 404 or inactive, show not found
-          if (err?.message?.includes('404') || err?.message?.includes('not found') || err?.message?.includes('inactive')) {
+          if (
+            err?.message?.includes('404') ||
+            err?.message?.includes('not found') ||
+            err?.message?.includes('inactive')
+          ) {
             setNotFound(true);
             setConsultant(null);
           } else {
-            // Offline fallback only when backend is completely unreachable
             const fallback = CURATED_INITIAL_CONSULTANTS.find((c) => c.slug === slug);
             if (fallback && fallback.active) {
               setConsultant(fallback as unknown as Consultant);
@@ -89,6 +89,16 @@ export const ConsultantProfilePage: React.FC = () => {
     };
   }, [slug]);
 
+  const handleOpenBooking = () => {
+    if (!consultant) return;
+    consultationAnalytics.track({
+      eventName: 'consultation_booking_started',
+      consultantId: consultant.id,
+      consultantCategory: consultant.category,
+    });
+    setIsBookingModalOpen(true);
+  };
+
   if (isLoading) {
     return (
       <div className="min-h-[70vh] flex flex-col items-center justify-center space-y-3 bg-[#F8F8F6]">
@@ -101,23 +111,22 @@ export const ConsultantProfilePage: React.FC = () => {
   if (notFound || !consultant) {
     return (
       <div className="min-h-[75vh] flex items-center justify-center p-4 bg-[#F8F8F6]">
-        <div className="max-w-md w-full p-8 bg-white border border-[#E5E7EB] rounded-3xl shadow-sm text-center space-y-4">
+        <div className="max-w-md w-full p-8 bg-white border border-[#E5E7EB] rounded-2xl shadow-xs text-center space-y-4">
           <div className="w-14 h-14 rounded-2xl bg-[#F8F8F6] border border-[#E5E7EB] flex items-center justify-center mx-auto text-[#66716B]">
             <UserX className="w-6 h-6" />
           </div>
           <div>
-            <h2 className="text-xl font-bold text-[#183B32] font-heading">
+            <h2 className="text-xl font-bold text-[#18211E] font-heading">
               Expert Not Available
             </h2>
             <p className="text-xs text-[#66716B] mt-1.5 leading-relaxed">
-              This professional profile is either inactive or does not exist. Please return to the consultant directory
-              to view currently active experts.
+              This professional profile is either inactive or does not exist. Return to the directory to browse active specialists.
             </p>
           </div>
           <button
             type="button"
             onClick={() => navigate('/consult')}
-            className="hutty-btn-primary px-5 py-2.5 rounded-xl text-xs font-bold inline-flex items-center gap-2 cursor-pointer"
+            className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#183B32] hover:bg-[#245747] text-white text-xs font-semibold inline-flex items-center gap-2 cursor-pointer transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Browse All Experts</span>
@@ -127,35 +136,45 @@ export const ConsultantProfilePage: React.FC = () => {
     );
   }
 
+  const verification = getConsultantVerificationInfo(consultant);
+
   return (
-    <div className="min-h-screen bg-[#F8F8F6] text-[#183B32] pb-24">
+    <div className="relative min-h-screen bg-[#F8F8F6] text-[#18211E] pb-28 lg:pb-16 overflow-x-clip">
+      <PageArchitecturalBackdrop variant="consult-profile" />
       <SEO
         title={`${consultant.name} — ${consultant.title} | Hutty Consultation`}
         description={consultant.about.slice(0, 160)}
       />
 
-      {/* Top Breadcrumb & Back Link */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
-        <button
-          type="button"
-          onClick={() => navigate('/consult')}
-          className="inline-flex items-center gap-2 text-xs font-bold text-[#66716B] hover:text-[#183B32] transition-colors cursor-pointer"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Back to All Experts</span>
-        </button>
+      {/* Top Editorial Breadcrumb */}
+      <div className="relative z-10 bg-[#F7F3EA]/90 border-b border-[#E5E7EB]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between gap-4">
+          <button
+            type="button"
+            onClick={() => navigate('/consult')}
+            className="min-h-[44px] inline-flex items-center gap-2 text-xs font-semibold text-[#183B32] hover:text-[#C66B4E] transition-colors cursor-pointer"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span>Back to Expert Directory</span>
+          </button>
+
+          <span className="hidden sm:inline-flex items-center gap-2 text-xs text-[#66716B]">
+            <span>45-minute session</span>
+            <span aria-hidden="true">·</span>
+            <strong className="font-mono text-[#183B32]">{LAUNCH_CONSULTATION_PRICE_DISPLAY}</strong>
+          </span>
+        </div>
       </div>
 
-      {/* Main Container */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Left 2 Cols: Main Dossier */}
-          <div className="lg:col-span-2 space-y-6">
-            {/* Profile Overview Card */}
-            <div className="bg-white rounded-3xl border border-[#E5E7EB] p-6 sm:p-8 shadow-xs space-y-6">
+      {/* Profile Content */}
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          {/* Left 8 Cols: Professional Identity & Credentials */}
+          <div className="lg:col-span-8 space-y-6 text-left">
+            {/* Identity Header Card */}
+            <section className="bg-white rounded-2xl border border-[#E5E7EB] p-6 sm:p-8 shadow-2xs space-y-6">
               <div className="flex flex-col sm:flex-row items-start gap-6">
-                {/* Photo */}
-                <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl overflow-hidden bg-[#F8F8F6] border border-[#E5E7EB] shrink-0">
+                <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden bg-[#F8F8F6] border border-[#E5E7EB] shrink-0">
                   {consultant.profileImage ? (
                     <img
                       src={consultant.profileImage}
@@ -163,190 +182,220 @@ export const ConsultantProfilePage: React.FC = () => {
                       className="w-full h-full object-cover object-top"
                     />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center font-bold text-2xl text-[#183B32]">
-                      {consultant.name.slice(0, 2)}
+                    <div className="w-full h-full flex items-center justify-center font-bold text-2xl text-[#183B32] bg-[#F7F3EA]">
+                      {consultant.name.slice(0, 2).toUpperCase()}
                     </div>
                   )}
                 </div>
 
-                {/* Details */}
-                <div className="flex-1 space-y-2">
+                <div className="flex-1 min-w-0 space-y-2.5">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-[rgba(27,61,52,0.08)] text-[#183B32] border border-[rgba(27,61,52,0.12)]">
+                    <span className="px-3 py-1 rounded-md text-[11px] font-semibold uppercase tracking-wider bg-[#F8F8F6] text-[#183B32] border border-[#E5E7EB]">
                       {consultant.category}
                     </span>
-                    <span className="px-2.5 py-1 rounded-full text-[11px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 flex items-center gap-1">
-                      <ShieldCheck className="w-3 h-3 text-emerald-600" />
-                      <span>Hutty Verified</span>
-                    </span>
+
+                    {verification.isVerified ? (
+                      <span className="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-[#E7F3E8] text-[#183B32] border border-[#C5E3C8] inline-flex items-center gap-1">
+                        <ShieldCheck className="w-3.5 h-3.5 text-[#245747]" />
+                        <span>{verification.label}</span>
+                      </span>
+                    ) : (
+                      <span className="px-2.5 py-1 rounded-md text-[11px] font-medium bg-[#F7F3EA] text-[#66716B] border border-[#E9DDC9]">
+                        {verification.label}
+                      </span>
+                    )}
                   </div>
 
-                  <h1 className="text-2xl sm:text-3xl font-extrabold text-[#183B32] font-heading">
+                  <h1 className="text-2xl sm:text-3xl font-extrabold text-[#18211E] font-heading tracking-tight">
                     {consultant.name}
                   </h1>
 
-                  <p className="text-sm font-semibold text-[#66716B]">
-                    {consultant.title}
-                  </p>
+                  <p className="text-sm font-medium text-[#5C6660]">{consultant.title}</p>
 
-                  <div className="flex items-center gap-4 text-xs text-[#66716B] pt-1">
-                    <span className="flex items-center gap-1">
-                      <Briefcase className="w-4 h-4 text-[#183B32]/70" />
-                      <span>{consultant.experienceYears}+ Years Practical Experience</span>
+                  <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[#5C6660] pt-1">
+                    <span className="inline-flex items-center gap-1.5">
+                      <Briefcase className="w-4 h-4 text-[#183B32]/75" />
+                      <span>{consultant.experienceYears} Years Experience</span>
                     </span>
-                    <span>•</span>
-                    <span className="flex items-center gap-1">
-                      <MapPin className="w-4 h-4 text-[#183B32]/70" />
+                    <span className="inline-flex items-center gap-1.5">
+                      <MapPin className="w-4 h-4 text-[#C66B4E]" />
                       <span>{consultant.city}</span>
                     </span>
                   </div>
                 </div>
               </div>
 
-              {/* Service Areas */}
               {consultant.serviceAreas && consultant.serviceAreas.length > 0 && (
-                <div className="pt-4 border-t border-[#E5E7EB] text-xs">
-                  <span className="font-bold text-[#183B32] block mb-1">Service Areas &amp; Site Visits:</span>
-                  <div className="flex flex-wrap gap-1.5">
+                <div className="pt-5 border-t border-[#E5E7EB]">
+                  <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#66716B] block mb-2">
+                    Coverage &amp; Zones
+                  </span>
+                  <div className="flex flex-wrap gap-2">
                     {consultant.serviceAreas.map((area, idx) => (
-                      <span key={idx} className="px-2.5 py-0.5 rounded-lg bg-[#F8F8F6] border border-[#E5E7EB] text-[#66716B]">
+                      <span
+                        key={idx}
+                        className="px-3 py-1 rounded-lg bg-[#F8F8F6] border border-[#E5E7EB] text-xs font-medium text-[#183B32]"
+                      >
                         {area}
                       </span>
                     ))}
                   </div>
                 </div>
               )}
-            </div>
+            </section>
 
-            {/* About & Philosophy Card */}
-            <div className="bg-white rounded-3xl border border-[#E5E7EB] p-6 sm:p-8 shadow-xs space-y-4">
-              <h3 className="text-lg font-bold text-[#183B32] font-heading">
-                About the Expert
-              </h3>
-              <p className="text-sm text-[#66716B] leading-relaxed whitespace-pre-line">
+            {/* About */}
+            <section className="bg-white rounded-2xl border border-[#E5E7EB] p-6 sm:p-8 shadow-2xs space-y-3">
+              <span className="text-[11px] font-mono font-bold uppercase tracking-[0.14em] text-[#C66B4E] block">
+                Overview
+              </span>
+              <h2 className="text-lg font-bold text-[#18211E] font-heading">
+                About &amp; Background
+              </h2>
+              <p className="text-sm text-[#5C6660] leading-relaxed whitespace-pre-line">
                 {consultant.about}
               </p>
-            </div>
+            </section>
 
-            {/* Specializations & Core Competencies */}
+            {/* Specialities & Advisory Scope */}
             {consultant.specializations && consultant.specializations.length > 0 && (
-              <div className="bg-white rounded-3xl border border-[#E5E7EB] p-6 sm:p-8 shadow-xs space-y-4">
-                <h3 className="text-lg font-bold text-[#183B32] font-heading">
-                  Specializations &amp; Advisory Focus
-                </h3>
+              <section className="bg-white rounded-2xl border border-[#E5E7EB] p-6 sm:p-8 shadow-2xs space-y-4">
+                <div>
+                  <span className="text-[11px] font-mono font-bold uppercase tracking-[0.14em] text-[#C66B4E] block">
+                    Capabilities
+                  </span>
+                  <h2 className="text-lg font-bold text-[#18211E] font-heading mt-1">
+                    Specialities &amp; Areas of Focus
+                  </h2>
+                </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {consultant.specializations.map((spec, idx) => (
                     <div
                       key={idx}
-                      className="p-3 bg-[#F8F8F6] rounded-xl border border-[#E5E7EB] text-xs font-semibold text-[#183B32] flex items-center gap-2"
+                      className="p-3.5 bg-[#F8F8F6] rounded-xl border border-[#E5E7EB] text-xs font-semibold text-[#183B32] flex items-center gap-2.5"
                     >
-                      <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
+                      <CheckCircle2 className="w-4 h-4 text-[#245747] shrink-0" />
                       <span>{spec}</span>
                     </div>
                   ))}
                 </div>
-              </div>
+              </section>
             )}
 
-            {/* Services Offered Card */}
+            {/* Consultation Details / Topics */}
             {consultant.services && consultant.services.length > 0 && (
-              <div className="bg-white rounded-3xl border border-[#E5E7EB] p-6 sm:p-8 shadow-xs space-y-4">
-                <h3 className="text-lg font-bold text-[#183B32] font-heading">
-                  Consultation Services Covered
-                </h3>
-                <ul className="space-y-2.5 text-xs sm:text-sm text-[#66716B]">
+              <section className="bg-white rounded-2xl border border-[#E5E7EB] p-6 sm:p-8 shadow-2xs space-y-4">
+                <div>
+                  <span className="text-[11px] font-mono font-bold uppercase tracking-[0.14em] text-[#C66B4E] block">
+                    Session Scope
+                  </span>
+                  <h2 className="text-lg font-bold text-[#18211E] font-heading mt-1">
+                    What You Can Cover in This Session
+                  </h2>
+                </div>
+                <ul className="space-y-2.5 text-sm text-[#5C6660]">
                   {consultant.services.map((svc, idx) => (
-                    <li key={idx} className="flex items-start gap-2.5">
+                    <li key={idx} className="flex items-start gap-3">
                       <span className="w-1.5 h-1.5 rounded-full bg-[#C66B4E] mt-2 shrink-0" />
                       <span>{svc}</span>
                     </li>
                   ))}
                 </ul>
-              </div>
+              </section>
             )}
           </div>
 
-          {/* Right Col: Fixed Fee & Booking Card (Sticky) */}
-          <div className="space-y-6">
-            <div className="bg-white rounded-3xl border border-[#E5E7EB] p-6 sm:p-7 shadow-sm sticky top-24 space-y-6">
-              <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#C66B4E]">
-                  TRANSPARENT PRICING
+          {/* Right 4 Cols: Sticky Booking Card */}
+          <aside className="lg:col-span-4 lg:sticky lg:top-24 text-left">
+            <div className="bg-white rounded-2xl border border-[#E5E7EB] p-6 sm:p-7 shadow-sm space-y-6">
+              <div className="space-y-1.5 pb-5 border-b border-[#E5E7EB]">
+                <span className="text-[11px] font-mono font-bold uppercase tracking-[0.14em] text-[#C66B4E]">
+                  Consultation Fee
                 </span>
-                <div className="mt-1 flex items-baseline gap-2">
+                <div className="flex items-baseline gap-2">
                   <span className="text-3xl font-mono font-extrabold text-[#183B32]">
                     {LAUNCH_CONSULTATION_PRICE_DISPLAY}
                   </span>
-                  <span className="text-xs text-[#66716B]">/ consultation</span>
+                  <span className="text-xs text-[#66716B]">flat per session</span>
                 </div>
-                <p className="text-xs text-[#66716B] mt-1">
-                  Flat launch rate. No hidden platform surcharges or commissions.
+                <p className="text-xs text-[#66716B]">
+                  Single transparent rate. Separate from estimation PDF reports.
                 </p>
               </div>
 
-              {/* Consultation Inclusions */}
-              <div className="p-4 bg-[#F8F8F6] rounded-2xl border border-[#E5E7EB] space-y-2 text-xs">
-                <div className="flex items-center gap-2 text-[#183B32] font-semibold">
-                  <Clock className="w-3.5 h-3.5 text-[#183B32]" />
-                  <span>45–60 Minutes Focused Advisory</span>
+              {/* Session Inclusions */}
+              <div className="space-y-3 text-xs">
+                <div className="flex items-center gap-3 text-[#18211E] font-medium">
+                  <div className="w-8 h-8 rounded-lg bg-[#F8F8F6] border border-[#E5E7EB] flex items-center justify-center shrink-0">
+                    <Clock className="w-4 h-4 text-[#C66B4E]" />
+                  </div>
+                  <span>45-minute 1-on-1 consultation</span>
                 </div>
-                <div className="flex items-center gap-2 text-[#183B32] font-semibold">
-                  <FileText className="w-3.5 h-3.5 text-[#183B32]" />
-                  <span>Drawing / BOQ Review Included</span>
+                <div className="flex items-center gap-3 text-[#18211E] font-medium">
+                  <div className="w-8 h-8 rounded-lg bg-[#F8F8F6] border border-[#E5E7EB] flex items-center justify-center shrink-0">
+                    <Video className="w-4 h-4 text-[#183B32]" />
+                  </div>
+                  <span>Online video or phone session</span>
                 </div>
-                <div className="flex items-center gap-2 text-[#183B32] font-semibold">
-                  <Calendar className="w-3.5 h-3.5 text-[#183B32]" />
-                  <span>Flexible Date &amp; Time Slots</span>
+                <div className="flex items-center gap-3 text-[#18211E] font-medium">
+                  <div className="w-8 h-8 rounded-lg bg-[#F8F8F6] border border-[#E5E7EB] flex items-center justify-center shrink-0">
+                    <FileText className="w-4 h-4 text-[#183B32]" />
+                  </div>
+                  <span>Plan, drawing, or estimate discussion</span>
+                </div>
+                <div className="flex items-center gap-3 text-[#18211E] font-medium">
+                  <div className="w-8 h-8 rounded-lg bg-[#F8F8F6] border border-[#E5E7EB] flex items-center justify-center shrink-0">
+                    <Calendar className="w-4 h-4 text-[#183B32]" />
+                  </div>
+                  <span>Choose preferred date &amp; time window</span>
                 </div>
               </div>
 
-              {/* Booking CTA */}
               <button
                 type="button"
-                onClick={() => {
-                  
-                  setIsBookingModalOpen(true);
-                }}
-                className="w-full hutty-btn-primary py-3.5 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-md hover:shadow-lg transition-all cursor-pointer"
+                onClick={handleOpenBooking}
+                className="w-full min-h-[48px] px-5 py-3.5 rounded-xl bg-[#183B32] hover:bg-[#245747] text-white text-sm font-semibold flex items-center justify-center gap-2 transition-colors shadow-xs cursor-pointer active:scale-[0.99]"
               >
-                <span>Book Consultation</span>
+                <span>Book Session</span>
                 <ArrowRight className="w-4 h-4 text-[#C66B4E]" />
               </button>
 
-              {/* Reassurance Disclaimer */}
-              <div className="p-3 bg-amber-50/70 rounded-xl border border-amber-200 text-[11px] text-amber-900 space-y-1">
-                <strong className="block">Scheduling Note:</strong>
+              {/* Calm Editorial Scheduling Reassurance */}
+              <div className="p-3.5 bg-[#F7F3EA] rounded-xl border border-[#E9DDC9] text-xs text-[#5C6660] space-y-1 leading-relaxed">
+                <strong className="block text-[#183B32] font-semibold">
+                  How scheduling is confirmed
+                </strong>
                 <span>
-                  Payment confirms your consultation request. The exact appointment is confirmed once Hutty reviews and schedules it.
+                  Payment secures your request. Our team confirms availability with {consultant.name} and sends your calendar &amp; meeting link by email.
                 </span>
               </div>
             </div>
-          </div>
+          </aside>
         </div>
       </div>
 
-      {/* Mobile Sticky Bottom Booking CTA */}
-      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#E5E7EB] p-3.5 shadow-lg flex items-center justify-between gap-4">
-        <div>
-          <span className="text-[10px] font-bold text-[#66716B] uppercase block">Fee</span>
-          <span className="text-base font-extrabold text-[#183B32] font-mono leading-tight">
+      {/* Sticky Mobile Booking Bar */}
+      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#E5E7EB] px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-lg flex items-center justify-between gap-4">
+        <div className="text-left">
+          <span className="text-[10px] font-semibold text-[#66716B] uppercase tracking-wider block">
+            45-min Session
+          </span>
+          <span className="text-lg font-extrabold text-[#183B32] font-mono leading-tight">
             {LAUNCH_CONSULTATION_PRICE_DISPLAY}
           </span>
         </div>
+
         <button
           type="button"
-          onClick={() => {
-            
-            setIsBookingModalOpen(true);
-          }}
-          className="hutty-btn-primary px-5 py-3 rounded-xl text-xs font-bold flex items-center gap-2 cursor-pointer shadow-xs min-h-[44px]"
+          onClick={handleOpenBooking}
+          className="min-h-[44px] flex-1 max-w-[240px] px-5 py-3 rounded-xl bg-[#183B32] hover:bg-[#245747] text-white text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer transition-colors"
         >
-          <span>Book Consultation — {LAUNCH_CONSULTATION_PRICE_DISPLAY}</span>
-          <ArrowRight className="w-3.5 h-3.5 text-[#C66B4E]" />
+          <span>Book Session</span>
+          <ArrowRight className="w-4 h-4 text-[#C66B4E]" />
         </button>
       </div>
 
-      {/* Booking Modal */}
+      {/* Unified Booking Modal */}
       <ConsultationBookingModal
         isOpen={isBookingModalOpen}
         onClose={() => setIsBookingModalOpen(false)}
@@ -355,4 +404,3 @@ export const ConsultantProfilePage: React.FC = () => {
     </div>
   );
 };
-

@@ -115,35 +115,36 @@ export const MyConsultationsModal: React.FC<MyConsultationsModalProps> = ({ isOp
           >
         <div className="flex items-center justify-between pb-3 border-b border-[#E5E7EB]">
           <div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[#F28C28]">
-              HOMEOWNER PORTAL
+            <span className="text-[11px] font-mono font-bold uppercase tracking-[0.12em] text-[#C66B4E]">
+              Homeowner Portal
             </span>
-            <h2 className="text-xl font-bold text-[#1B3D34] mt-0.5 font-heading">
+            <h2 className="text-xl font-bold text-[#18211E] mt-0.5 font-heading">
               My Consultation Requests
             </h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-xl hover:bg-[#F8F8F6] text-[#707873] hover:text-[#1B3D34] transition-colors cursor-pointer"
+            aria-label="Close my consultations"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl hover:bg-[#F8F8F6] text-[#66716B] hover:text-[#18211E] transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Email Lookup Input */}
-        <form onSubmit={handleLookupSubmit} className="flex gap-2">
+        <form onSubmit={handleLookupSubmit} className="flex flex-col sm:flex-row gap-2">
           <input
             type="email"
             required
             value={lookupEmail}
             onChange={(e) => setLookupEmail(e.target.value)}
             placeholder="Enter your booking email (e.g. rahul@example.com)..."
-            className="flex-1 px-3.5 py-2 text-xs border border-[#E5E7EB] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1B3D34] bg-[#F8F8F6]"
+            className="flex-1 min-h-[44px] px-3.5 py-2 text-xs sm:text-sm border border-[#E5E7EB] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#183B32]/20 focus:border-[#183B32] bg-[#F8F8F6]"
           />
           <button
             type="submit"
-            className="hutty-btn-primary px-4 py-2 rounded-xl text-xs font-bold cursor-pointer"
+            className="min-h-[44px] px-5 py-2 bg-[#183B32] hover:bg-[#245747] text-white rounded-xl text-xs font-semibold cursor-pointer transition-colors"
           >
             Find Requests
           </button>

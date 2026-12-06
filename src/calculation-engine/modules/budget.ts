@@ -29,6 +29,27 @@ import { BUDGET_HEAD_COLORS } from '../data/qualityTiers';
 import { rateService } from '../data/rateService';
 import { configResolver } from '../config/configurationResolver';
 
+const MIN_CONTRACTOR_MARGIN_RATE = 0.08;
+const MAX_CONTRACTOR_MARGIN_RATE = 0.20;
+const DEFAULT_CONTRACTOR_MARGIN_RATE = 0.10;
+const DEFAULT_CONTRACTOR_GST_RATE = 0.18;
+
+/**
+ * Normalizes a rate that may be stored either as a decimal ratio (0.10, 0.18)
+ * or as a percentage integer (10, 18) into a safe non-negative decimal ratio.
+ */
+function normalizeDecimalRate(rawRate: number | undefined, fallback = 0): number {
+  if (typeof rawRate !== 'number' || !Number.isFinite(rawRate) || rawRate < 0) {
+    return fallback;
+  }
+  return rawRate >= 1 ? rawRate / 100 : rawRate;
+}
+
+function clampContractorMarginRate(rawRate: number | undefined): number {
+  const decimal = normalizeDecimalRate(rawRate, DEFAULT_CONTRACTOR_MARGIN_RATE);
+  return Math.min(MAX_CONTRACTOR_MARGIN_RATE, Math.max(MIN_CONTRACTOR_MARGIN_RATE, decimal));
+}
+
 export function calculateBudget(
   input: EngineInput,
   area: AreaResult,
@@ -112,41 +133,45 @@ export function calculateBudget(
   let gstAmount = 0;
 
   if (isContractorMode) {
-    const defaultMargin = configResolver.resolveParameter('config.commercial.contractor_margin', undefined, cfg.contractorMarginRate ?? 0.10);
-    const marginRate = typeof input.contractorMarginRate === 'number'
-      ? input.contractorMarginRate
-      : defaultMargin;
+    const marginRate =
+      typeof input.contractorMarginRate === 'number'
+        ? clampContractorMarginRate(input.contractorMarginRate)
+        : DEFAULT_CONTRACTOR_MARGIN_RATE;
     contractorMargin = Math.round(directConstructionBudget * marginRate);
 
-    const defaultContingency = configResolver.resolveParameter('config.commercial.contingency', undefined, (cfg as any).contractorContingencyRate ?? 0);
-    contingency = Math.round(directConstructionBudget * defaultContingency);
-
-    const defaultProfFees = configResolver.resolveParameter('config.commercial.professional_fees', undefined, (cfg as any).contractorProfFeesRate ?? 0);
-    professionalFees = Math.round(directConstructionBudget * defaultProfFees);
+    // Turnkey Contractor mode only adds configurable contractor margin (8-20%, default 10%)
+    // and optional 18% contractual GST; no hidden contingency or extra professional fees.
+    contingency = 0;
+    professionalFees = 0;
 
     if (input.applyContractorGST) {
-      const taxableBase = directConstructionBudget + contractorMargin + professionalFees;
-      const gstRate = configResolver.resolveParameter('config.commercial.gst_rate', undefined, cfg.gstRate ?? 0.18);
+      const taxableBase = directConstructionBudget + contractorMargin;
+      const rawGst = configResolver.resolveParameter(
+        'config.commercial.gst_rate',
+        undefined,
+        cfg.gstRate ?? DEFAULT_CONTRACTOR_GST_RATE
+      );
+      const gstRate = normalizeDecimalRate(rawGst, DEFAULT_CONTRACTOR_GST_RATE);
       gstAmount = Math.round(taxableBase * gstRate);
     }
   } else if (!isExplicitIndependent) {
     // Backward-compatible propagation for tests configuring rateService.setConfig without contractorMode flag
-    const marginRate = cfg.contractorMarginRate ?? 0;
+    const marginRate = normalizeDecimalRate(cfg.contractorMarginRate, 0);
     if (marginRate > 0) {
       contractorMargin = Math.round(directConstructionBudget * marginRate);
     }
-    const contingencyRate = (cfg as any).contingencyRate ?? 0;
+    const contingencyRate = normalizeDecimalRate((cfg as any).contingencyRate, 0);
     if (contingencyRate > 0) {
       contingency = Math.round(directConstructionBudget * contingencyRate);
     }
-    const archFees = (cfg as any).architectFeesRate ?? 0;
-    const structFees = (cfg as any).structuralFeesRate ?? 0;
+    const archFees = normalizeDecimalRate((cfg as any).architectFeesRate, 0);
+    const structFees = normalizeDecimalRate((cfg as any).structuralFeesRate, 0);
     const combinedFees = archFees + structFees;
-    const profFeesRate = combinedFees > 0 ? combinedFees : ((cfg as any).professionalFeesRate ?? 0.05);
+    const profFeesRate = combinedFees > 0 ? combinedFees : normalizeDecimalRate((cfg as any).professionalFeesRate, 0.05);
     if (profFeesRate > 0) {
       professionalFees = Math.round(directConstructionBudget * profFeesRate);
     }
-    const gstRate = cfg.gstRate ?? 0;
+    const gstRate = normalizeDecimalRate(cfg.gstRate, 0);
     if (gstRate > 0) {
       gstAmount = Math.round((directConstructionBudget + professionalFees) * gstRate);
     }

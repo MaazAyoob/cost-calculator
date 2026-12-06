@@ -1,8 +1,8 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { MapPin, Briefcase, CheckCircle2, ArrowRight, ShieldCheck, Sparkles, Clock } from 'lucide-react';
+import { MapPin, Briefcase, ArrowRight, ShieldCheck } from 'lucide-react';
 import { Consultant } from '../../../types/consultation';
-import { LAUNCH_CONSULTATION_PRICE_DISPLAY } from '../../../config/consultation';
+import { getConsultantVerificationInfo } from '../utils/consultantVerification';
 
 interface ConsultantCardProps {
   consultant: Consultant;
@@ -11,21 +11,23 @@ interface ConsultantCardProps {
 
 export const ConsultantCard: React.FC<ConsultantCardProps> = ({ consultant, onBookClick }) => {
   const navigate = useNavigate();
+  const verification = getConsultantVerificationInfo(consultant);
 
-  const handleCardClick = () => {
+  const handleViewProfile = () => {
     navigate(`/consult/${consultant.slug}`);
   };
 
   return (
-    <div className="bg-white rounded-2xl border border-[#E5E7EB] hover:border-[#1B3D34]/30 shadow-xs hover:shadow-md transition-all duration-200 flex flex-col justify-between overflow-hidden group">
-      {/* Top Content */}
+    <article className="bg-white rounded-2xl border border-[#E5E7EB] hover:border-[#183B32]/35 shadow-2xs hover:shadow-md transition-all duration-200 flex flex-col justify-between overflow-hidden group text-left">
+      {/* Main Content */}
       <div className="p-5 sm:p-6 space-y-4">
-        {/* Header: Photo + Info + Category Badge */}
+        {/* Identity Header */}
         <div className="flex items-start gap-4">
-          {/* Avatar */}
-          <div
-            onClick={handleCardClick}
-            className="w-16 h-16 sm:w-18 sm:h-18 rounded-2xl overflow-hidden shrink-0 bg-[#F8F8F6] border border-[#E5E7EB] cursor-pointer"
+          <button
+            type="button"
+            onClick={handleViewProfile}
+            aria-label={`View profile for ${consultant.name}`}
+            className="w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-xl overflow-hidden shrink-0 bg-[#F8F8F6] border border-[#E5E7EB] cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#183B32]"
           >
             {consultant.profileImage ? (
               <img
@@ -35,122 +37,94 @@ export const ConsultantCard: React.FC<ConsultantCardProps> = ({ consultant, onBo
                 loading="lazy"
               />
             ) : (
-              <div className="w-full h-full flex items-center justify-center font-bold text-lg text-[#1B3D34] bg-[#1B3D34]/10">
+              <div className="w-full h-full flex items-center justify-center font-bold text-lg text-[#183B32] bg-[#F7F3EA]">
                 {consultant.name.slice(0, 2).toUpperCase()}
               </div>
             )}
-          </div>
+          </button>
 
-          {/* Titles */}
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[rgba(27,61,52,0.08)] text-[#1B3D34] border border-[rgba(27,61,52,0.12)]">
+          <div className="flex-1 min-w-0 space-y-1">
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <span className="px-2.5 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wider bg-[#F8F8F6] text-[#183B32] border border-[#E5E7EB]">
                 {consultant.category}
               </span>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-50 text-amber-800 border border-amber-200">
-                Sample Profile
-              </span>
-              {consultant.featured && (
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#C66B4E]/15 text-[#C66B4E] flex items-center gap-1">
-                  <Sparkles className="w-2.5 h-2.5" />
-                  <span>Featured</span>
+
+              {verification.isVerified ? (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-[#E7F3E8] text-[#183B32] border border-[#C5E3C8]">
+                  <ShieldCheck className="w-3 h-3 text-[#245747]" />
+                  <span>{verification.label}</span>
+                </span>
+              ) : (
+                <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-medium bg-[#F7F3EA] text-[#66716B] border border-[#E9DDC9]">
+                  {verification.label}
                 </span>
               )}
             </div>
 
             <h3
-              onClick={handleCardClick}
-              className="text-base sm:text-lg font-bold text-[#1B3D34] mt-1 truncate hover:text-[#C66B4E] transition-colors cursor-pointer font-heading"
+              onClick={handleViewProfile}
+              className="text-base sm:text-lg font-bold text-[#18211E] truncate hover:text-[#C66B4E] transition-colors cursor-pointer font-heading pt-0.5"
             >
               {consultant.name}
             </h3>
 
-            <p className="text-xs text-[#707873] truncate mt-0.5">{consultant.title}</p>
-
-            <div className="flex items-center gap-3 text-xs text-[#707873] mt-2">
-              <span className="flex items-center gap-1">
-                <Briefcase className="w-3.5 h-3.5 text-[#1B3D34]/70" />
-                <span>{consultant.experienceYears}+ yrs exp</span>
-              </span>
-              <span>•</span>
-              <span className="flex items-center gap-1 truncate">
-                <MapPin className="w-3.5 h-3.5 text-[#1B3D34]/70" />
-                <span>{consultant.city}</span>
-              </span>
-            </div>
+            <p className="text-xs font-medium text-[#66716B] truncate">
+              {consultant.title}
+            </p>
           </div>
         </div>
 
-        {/* Short About Preview */}
-        <p className="text-xs text-[#707873] line-clamp-3 leading-relaxed">
+        {/* Experience & City Metadata */}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[#5C6660] pt-1 border-t border-[#F2F2EE]">
+          <span className="inline-flex items-center gap-1.5">
+            <Briefcase className="w-3.5 h-3.5 text-[#183B32]/70 shrink-0" />
+            <span>{consultant.experienceYears} yrs experience</span>
+          </span>
+          <span className="inline-flex items-center gap-1.5 min-w-0">
+            <MapPin className="w-3.5 h-3.5 text-[#C66B4E] shrink-0" />
+            <span className="truncate">{consultant.city}</span>
+          </span>
+        </div>
+
+        {/* Short Biography */}
+        <p className="text-xs sm:text-[13px] text-[#5C6660] line-clamp-3 leading-relaxed">
           {consultant.about}
         </p>
 
-        {/* Specializations Tags */}
+        {/* Up to 3 Relevant Speciality Tags */}
         {consultant.specializations && consultant.specializations.length > 0 && (
-          <div className="space-y-1.5 pt-1">
-            <span className="text-[10px] font-bold text-[#707873] uppercase tracking-wider block">
-              Specialties
-            </span>
-            <div className="flex flex-wrap gap-1.5">
-              {consultant.specializations.slice(0, 3).map((spec, idx) => (
-                <span
-                  key={idx}
-                  className="px-2 py-0.5 rounded-md text-[11px] font-medium bg-[#F8F8F6] text-[#1B3D34] border border-[#E5E7EB]"
-                >
-                  {spec}
-                </span>
-              ))}
-              {consultant.specializations.length > 3 && (
-                <span className="text-[10px] text-[#707873] self-center">
-                  +{consultant.specializations.length - 3} more
-                </span>
-              )}
-            </div>
+          <div className="flex flex-wrap gap-1.5 pt-1">
+            {consultant.specializations.slice(0, 3).map((spec, idx) => (
+              <span
+                key={idx}
+                className="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#F8F8F6] text-[#183B32] border border-[#E5E7EB]"
+              >
+                {spec}
+              </span>
+            ))}
           </div>
         )}
-
-        {/* Session Inclusions Strip */}
-        <div className="pt-2 border-t border-[#E5E7EB] flex items-center justify-between text-[11px] text-[#707873]">
-          <span className="flex items-center gap-1 font-semibold text-[#1B3D34]">
-            <Clock className="w-3.5 h-3.5 text-[#C66B4E]" /> 45-min session
-          </span>
-          <span className="text-[#707873]">
-            Includes review &amp; written advice
-          </span>
-        </div>
       </div>
 
-      {/* Card Footer: Fee + Action Buttons */}
-      <div className="px-5 py-4 sm:px-6 bg-[#F8F8F6]/70 border-t border-[#E5E7EB] flex items-center justify-between gap-3">
-        <div>
-          <span className="text-[10px] uppercase font-bold text-[#707873] tracking-wider block">
-            Consultation Fee
-          </span>
-          <span className="text-base sm:text-lg font-mono font-extrabold text-[#1B3D34]">
-            {LAUNCH_CONSULTATION_PRICE_DISPLAY}
-          </span>
-        </div>
+      {/* Card Actions Footer */}
+      <div className="px-5 py-4 sm:px-6 bg-[#F8F8F6] border-t border-[#E5E7EB] grid grid-cols-2 gap-2.5">
+        <button
+          type="button"
+          onClick={handleViewProfile}
+          className="min-h-[44px] px-3 py-2 rounded-xl text-xs font-semibold text-[#183B32] bg-white hover:bg-[#F7F3EA] border border-[#CBD5CB] hover:border-[#183B32] transition-colors cursor-pointer flex items-center justify-center"
+        >
+          View Profile
+        </button>
 
-        <div className="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={handleCardClick}
-            className="px-3 py-2 rounded-xl text-xs font-bold text-[#1B3D34] hover:bg-white border border-[#E5E7EB] transition-colors cursor-pointer"
-          >
-            View Profile
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onBookClick(consultant)}
-            className="hutty-btn-primary px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-xs hover:shadow-md transition-all cursor-pointer"
-          >
-            <span>Book</span>
-            <ArrowRight className="w-3.5 h-3.5 text-[#C66B4E]" />
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => onBookClick(consultant)}
+          className="min-h-[44px] px-3 py-2 rounded-xl text-xs font-semibold text-white bg-[#183B32] hover:bg-[#245747] transition-colors flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.99]"
+        >
+          <span>Book Session</span>
+          <ArrowRight className="w-3.5 h-3.5 text-[#C66B4E]" />
+        </button>
       </div>
-    </div>
+    </article>
   );
 };

@@ -16,6 +16,7 @@ import {
 import { SEO } from '../../components/common/SEO';
 import { useWizardStore } from '../../store/useWizardStore';
 import familyHomeImg from '../../assets/how-it-works-family.jpg';
+import { PageArchitecturalBackdrop } from '../../components/graphics/PageArchitecturalBackdrop';
 
 const STEPS = [
   {
@@ -78,13 +79,14 @@ export const HowItWorksPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8F8F6] text-[#183B32] py-10 sm:py-16">
+    <div className="relative min-h-screen bg-[#F8F8F6] text-[#183B32] py-10 sm:py-16 overflow-x-clip">
+      <PageArchitecturalBackdrop variant="guide" />
       <SEO
         title="How Hutty Works — Step-by-Step Home Construction Planning"
         description="Learn how Hutty calculates your home construction cost, checks municipal setbacks, plans material quantities, and connects you with verified independent experts."
       />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
         
         {/* Editorial Hero with Authentic Indian Family Photography */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center text-left">

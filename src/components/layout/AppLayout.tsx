@@ -4,6 +4,7 @@ import { WebsiteHeader } from './WebsiteHeader';
 import { WebsiteFooter } from './WebsiteFooter';
 import { ToastContainer } from '../ui/Toast';
 import { trackGaPageView } from '../../utils/ga4';
+import { PageArchitecturalBackdrop } from '../graphics/PageArchitecturalBackdrop';
 
 import { motion } from 'framer-motion';
 
@@ -30,6 +31,12 @@ export const AppLayout: React.FC = () => {
   }, []);
 
   const isCalculatorRoute = location.pathname === '/calculator' || location.pathname === '/planner' || location.pathname === '/plan';
+  const isWorkspaceRoute =
+    location.pathname.startsWith('/account') ||
+    location.pathname === '/dashboard' ||
+    location.pathname === '/report' ||
+    location.pathname === '/reports' ||
+    location.pathname === '/settings';
 
   // Calculator wizard manages its own minimalist top bar & sticky bottom bar
   if (isCalculatorRoute) {
@@ -47,13 +54,14 @@ export const AppLayout: React.FC = () => {
   return (
     <div className="min-h-screen bg-[#F8F8F6] flex flex-col font-sans antialiased text-[#18211E]">
       <WebsiteHeader />
-      <main className="flex-1 w-full min-w-0">
+      <main className="relative flex-1 w-full min-w-0 overflow-x-clip">
+        {isWorkspaceRoute && <PageArchitecturalBackdrop variant="workspace" />}
         <motion.div
           key={location.pathname}
           initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-          className="w-full"
+          className="relative z-10 w-full"
         >
           <Outlet />
         </motion.div>

@@ -86,20 +86,24 @@ export const LivePreviewPanel: React.FC<LivePreviewPanelProps> = ({
   const structureCost = budget.structuralCost || 0;
   const finishesCost = budget.finishingCost || 0;
   const mepCost = budget.mepCost || ((budget.heads?.find((h) => h.id === 'electrical')?.allocatedAmount || 0) + (budget.heads?.find((h) => h.id === 'plumbingSanitary')?.allocatedAmount || 0));
-  const gstAndContingency = (budget.gstAmount || 0) + (budget.contingency || 0);
+  const commercialAdditions =
+    (budget.contractorMargin || 0) +
+    (budget.contingency || 0) +
+    (budget.professionalFees || 0) +
+    (budget.gstAmount || 0);
 
   // ── Delta Tracking & Change Feedback ──
   const [costDelta, setCostDelta] = useState<number | null>(null);
   const prevCostRef = useRef<number>(totalCost);
 
   useEffect(() => {
-    if (prevCostRef.current > 0 && totalCost > 0 && prevCostRef.current !== totalCost) {
-      const diff = totalCost - prevCostRef.current;
-      setCostDelta(diff);
+    const prev = prevCostRef.current;
+    prevCostRef.current = totalCost;
+    if (prev > 0 && totalCost > 0 && prev !== totalCost) {
+      setCostDelta(totalCost - prev);
       const timer = setTimeout(() => setCostDelta(null), 2800);
       return () => clearTimeout(timer);
     }
-    prevCostRef.current = totalCost;
   }, [totalCost]);
 
   // ── Formula Inspector Modal State ──
@@ -378,9 +382,11 @@ export const LivePreviewPanel: React.FC<LivePreviewPanelProps> = ({
             </span>
           </div>
           <div>
-            <span className="block font-medium text-[#5C6964]">GST &amp; Buffer</span>
+            <span className="block font-medium text-[#5C6964]">
+              {store.contractorMode === 'contractor' ? 'Margin & GST' : 'GST & Buffer'}
+            </span>
             <span className="font-bold text-[#183B32] tabular-nums block">
-              <AnimatedNumber value={gstAndContingency} format={(v) => formatCurrency(Math.round(v))} duration={350} />
+              <AnimatedNumber value={commercialAdditions} format={(v) => formatCurrency(Math.round(v))} duration={350} />
             </span>
           </div>
         </div>

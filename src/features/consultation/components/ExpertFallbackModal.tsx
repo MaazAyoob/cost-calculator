@@ -140,11 +140,11 @@ export const ExpertFallbackModal: React.FC<ExpertFallbackModalProps> = ({
             {/* Header */}
             <div className="flex items-start justify-between pb-4 border-b border-[#E5E7EB]">
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#F28C28] block">
-                  TALK TO A HUTTY EXPERT &bull; DIRECT ASSISTANCE
+                <span className="text-[11px] font-mono font-bold uppercase tracking-[0.12em] text-[#C66B4E] block">
+                  Expert Matching Desk
                 </span>
-                <h2 className="text-xl font-bold text-[#1B3D34] mt-1 font-heading">
-                  {confirmationRef ? 'Enquiry Confirmed' : 'Request Expert Guidance'}
+                <h2 className="text-xl font-bold text-[#18211E] mt-1 font-heading">
+                  {confirmationRef ? 'Enquiry Confirmed' : 'Help Me Find an Expert'}
                 </h2>
                 <p className="text-xs text-[#707873] mt-0.5">
                   {confirmationRef
@@ -309,15 +309,15 @@ export const ExpertFallbackModal: React.FC<ExpertFallbackModalProps> = ({
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="w-full py-3 bg-[#1B3D34] text-white rounded-xl text-xs font-bold hover:bg-[#2A5C4E] transition-colors cursor-pointer flex items-center justify-center gap-2 disabled:opacity-60 shadow-xs"
+                    className="w-full min-h-[44px] py-3 bg-[#183B32] text-white rounded-xl text-xs font-semibold hover:bg-[#245747] transition-colors cursor-pointer flex items-center justify-center gap-2 disabled:opacity-60"
                   >
                     {isSubmitting ? (
                       <>
-                        <Loader2 className="w-4 h-4 animate-spin text-[#F28C28]" />
-                        <span>Submitting to Engineering Desk...</span>
+                        <Loader2 className="w-4 h-4 animate-spin text-[#C66B4E]" />
+                        <span>Submitting Request...</span>
                       </>
                     ) : (
-                      <span>Submit Request &bull; 24 hr Response</span>
+                      <span>Submit Request · 24 hr Response</span>
                     )}
                   </button>
                 </div>

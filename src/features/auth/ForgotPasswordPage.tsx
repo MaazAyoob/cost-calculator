@@ -8,6 +8,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { Mail, Lock, Eye, EyeOff, ArrowRight, CheckCircle2, AlertCircle, ArrowLeft } from 'lucide-react';
 import { requestPasswordReset, completePasswordReset } from '../../services/accountApi';
 import { HuttyLogo } from '../../components/brand/HuttyLogo';
+import { PageArchitecturalBackdrop } from '../../components/graphics/PageArchitecturalBackdrop';
 
 export const ForgotPasswordPage: React.FC = () => {
   const [searchParams] = useSearchParams();
@@ -81,8 +82,8 @@ export const ForgotPasswordPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8F8F6] flex flex-col justify-center py-12 sm:px-6 lg:px-8 relative selection:bg-[#1B3D34] selection:text-white">
-      <div className="absolute inset-0 pointer-events-none arch-grid-bg opacity-30" />
+    <div className="min-h-screen bg-[#F8F8F6] flex flex-col justify-center py-12 sm:px-6 lg:px-8 relative overflow-x-clip selection:bg-[#1B3D34] selection:text-white">
+      <PageArchitecturalBackdrop variant="auth" />
 
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center relative z-10 mb-6">
         <Link to="/" className="inline-block transition-transform hover:scale-105 active:scale-95">

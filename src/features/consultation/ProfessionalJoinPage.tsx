@@ -29,6 +29,7 @@ import {
 import { useConsultationStore } from '../../store/useConsultationStore';
 import { consultationAnalytics } from '../../utils/consultationAnalytics';
 import professionalEngineerImg from '../../assets/professional-engineer.jpg';
+import { PageArchitecturalBackdrop } from '../../components/graphics/PageArchitecturalBackdrop';
 
 export const ProfessionalJoinPage: React.FC = () => {
   const navigate = useNavigate();
@@ -151,14 +152,15 @@ export const ProfessionalJoinPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8F8F6] text-[#183B32] pb-24">
+    <div className="relative min-h-screen bg-[#F8F8F6] text-[#183B32] pb-24 overflow-x-clip">
+      <PageArchitecturalBackdrop variant="professionals" />
       <SEO
         title="Join Hutty as a Construction Professional — Architect, Engineer & Contractor Network"
         description="Connect with genuine homeowners planning residential construction across Bangalore. Offer verified independent advisory consultations. Submit your application for review."
       />
 
       {/* Top Breadcrumb */}
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 pt-8 text-left">
+      <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 pt-8 text-left">
         <button
           type="button"
           onClick={() => navigate('/consult')}
@@ -169,7 +171,7 @@ export const ProfessionalJoinPage: React.FC = () => {
         </button>
       </div>
 
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 py-6 text-left">
+      <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 py-6 text-left">
         {submittedData ? (
           /* Success Screen */
           <div className="bg-white rounded-3xl border border-[#E5E7EB] p-8 sm:p-12 shadow-sm text-center space-y-6">

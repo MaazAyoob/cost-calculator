@@ -24,6 +24,7 @@ import { HuttyLogo } from '../../components/brand/HuttyLogo';
 import { sanitizeRedirectUrl } from '../../components/auth/AuthGuard';
 import { normalizeIndianPhoneNumber } from '../../utils/phone';
 import { getApiUrl } from '../../config/api';
+import { PageArchitecturalBackdrop } from '../../components/graphics/PageArchitecturalBackdrop';
 
 const isValidEmailSyntax = (val: string): boolean => {
   const trimmed = val.trim();
@@ -270,9 +271,8 @@ export const SignupPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8F8F6] flex flex-col justify-center py-10 sm:px-6 lg:px-8 selection:bg-[#1B3D34] selection:text-white relative">
-      {/* Background Architectural Grid Pattern */}
-      <div className="absolute inset-0 pointer-events-none arch-grid-bg opacity-30" />
+    <div className="min-h-screen bg-[#F8F8F6] flex flex-col justify-center py-10 sm:px-6 lg:px-8 selection:bg-[#1B3D34] selection:text-white relative overflow-x-clip">
+      <PageArchitecturalBackdrop variant="auth" />
 
       {/* Top Header Logo */}
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center relative z-10 mb-6">

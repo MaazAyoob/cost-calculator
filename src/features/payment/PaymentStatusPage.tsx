@@ -15,6 +15,7 @@ import {
 import { getApiUrl } from '../../config/api';
 import { formatCurrency } from '../../utils/cn';
 import { trackGaReportPurchaseCompleted } from '../../utils/ga4';
+import { PageArchitecturalBackdrop } from '../../components/graphics/PageArchitecturalBackdrop';
 
 interface PaymentStatusState {
   status: 'LOADING' | 'PAID' | 'PENDING' | 'FAILED';
@@ -119,11 +120,12 @@ export const PaymentStatusPage: React.FC = () => {
   }, [orderId]);
 
   return (
-    <div className="min-h-[80vh] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 bg-[#F8F8F6]">
+    <div className="relative min-h-[80vh] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 bg-[#F8F8F6] overflow-x-clip">
+      <PageArchitecturalBackdrop variant="auth" />
       <motion.div
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
-        className="max-w-lg w-full bg-white rounded-3xl border border-[#E5E7EB] shadow-xs p-8 text-center space-y-6"
+        className="relative z-10 max-w-lg w-full bg-white rounded-3xl border border-[#E5E7EB] shadow-xs p-8 text-center space-y-6"
       >
         {/* Loading State */}
         {state.status === 'LOADING' && (

@@ -82,6 +82,7 @@ export const Step5Estimate: React.FC<Step5EstimateProps> = ({
     authority,
     specificationTier,
     contractorMode,
+    contractorMarginRate,
     applyContractorGST,
     setContractorMode,
   } = useWizardStore();
@@ -110,6 +111,17 @@ export const Step5Estimate: React.FC<Step5EstimateProps> = ({
 
   // Cost heads (reconciled so all segments sum to totalCost)
   const isTurnkey = contractorMode === 'contractor';
+  const rawMarginRatio =
+    typeof contractorMarginRate === 'number' && Number.isFinite(contractorMarginRate)
+      ? contractorMarginRate >= 1
+        ? contractorMarginRate / 100
+        : contractorMarginRate
+      : 0.10;
+  const activeMarginRatio = Math.min(0.20, Math.max(0.08, rawMarginRatio));
+  const activeMarginPct = Math.round(activeMarginRatio * 100);
+  const directBaseCost = budget.directConstructionBudget || 0;
+  const turnkeySubtotal = directBaseCost + (isTurnkey ? budget.contractorMargin || 0 : 0);
+
   const materialCost = budget.directMaterialCost || 0;
   const labourCost = budget.directLabourCost || 0;
   const contractorMargin = budget.contractorMargin || 0;
@@ -176,7 +188,7 @@ export const Step5Estimate: React.FC<Step5EstimateProps> = ({
 
   const handleShareEstimate = async () => {
     const modeLabel = isTurnkey
-      ? `Turnkey Contractor${applyContractorGST ? ' (+18% GST)' : ''}`
+      ? `Turnkey Contractor (+${activeMarginPct}%${applyContractorGST ? ', +18% GST' : ''})`
       : 'Self-Build (Direct)';
     const summaryText = [
       `Hutty Home Estimate (${city || 'Bangalore'})`,
@@ -308,7 +320,7 @@ export const Step5Estimate: React.FC<Step5EstimateProps> = ({
               How do you plan to build?
             </h3>
             <p className="text-xs text-[#66716B] mt-0.5">
-              Compare managing the build yourself vs. hiring a full-service builder (+10% fee).
+              Compare managing the build yourself vs. hiring a full-service builder (+{activeMarginPct}% fee).
             </p>
           </div>
 
@@ -319,7 +331,7 @@ export const Step5Estimate: React.FC<Step5EstimateProps> = ({
           >
             <button
               type="button"
-              onClick={() => setContractorMode('independent', 0.1, false)}
+              onClick={() => setContractorMode('independent', activeMarginRatio, false)}
               className={`flex-1 sm:flex-initial px-3.5 py-2 rounded-lg text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
                 !isTurnkey
                   ? 'bg-[#183B32] text-white shadow-xs'
@@ -330,14 +342,14 @@ export const Step5Estimate: React.FC<Step5EstimateProps> = ({
             </button>
             <button
               type="button"
-              onClick={() => setContractorMode('contractor', 0.1, applyContractorGST)}
+              onClick={() => setContractorMode('contractor', activeMarginRatio, applyContractorGST)}
               className={`flex-1 sm:flex-initial px-3.5 py-2 rounded-lg text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
                 isTurnkey
                   ? 'bg-[#183B32] text-white shadow-xs'
                   : 'text-[#52605B] hover:text-[#183B32]'
               }`}
             >
-              Turnkey Contractor (+10%)
+              Turnkey Contractor (+{activeMarginPct}%)
             </button>
           </div>
         </div>
@@ -351,20 +363,48 @@ export const Step5Estimate: React.FC<Step5EstimateProps> = ({
               exit="exit"
               className="overflow-hidden"
             >
-              <div className="pt-3 border-t border-[#E5E7EB] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <label className="inline-flex items-center gap-2.5 text-xs font-semibold text-[#183B32] cursor-pointer select-none">
-                  <input
-                    type="checkbox"
-                    checked={applyContractorGST}
-                    onChange={(e) => setContractorMode('contractor', 0.1, e.target.checked)}
-                    className="w-4 h-4 rounded border-[#CBD5E1] accent-[#183B32] cursor-pointer"
-                  />
-                  <span>Include 18% GST on contractor contract</span>
-                </label>
+              <div className="pt-3 border-t border-[#E5E7EB] space-y-3">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <label className="inline-flex items-center gap-2.5 text-xs font-semibold text-[#183B32] cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={applyContractorGST}
+                      onChange={(e) => setContractorMode('contractor', activeMarginRatio, e.target.checked)}
+                      className="w-4 h-4 rounded border-[#CBD5E1] accent-[#183B32] cursor-pointer"
+                    />
+                    <span>Include 18% GST on contractor contract</span>
+                  </label>
 
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-mono text-[#52605B]">
+                  <div className="flex items-center gap-2.5 text-xs">
+                    <label htmlFor="turnkey-margin-range" className="font-semibold text-[#52605B] whitespace-nowrap">
+                      Contractor margin:
+                    </label>
+                    <input
+                      id="turnkey-margin-range"
+                      type="range"
+                      min={8}
+                      max={20}
+                      step={1}
+                      value={activeMarginPct}
+                      onChange={(e) => setContractorMode('contractor', Number(e.target.value) / 100, applyContractorGST)}
+                      className="w-24 sm:w-28 accent-[#183B32] cursor-pointer"
+                      aria-label="Contractor margin percentage"
+                    />
+                    <span className="font-mono font-bold text-[#183B32] bg-[#F3F4F1] border border-[#E5E7EB] px-2 py-0.5 rounded-md min-w-[42px] text-center">
+                      {activeMarginPct}%
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs font-mono text-[#52605B] bg-[#F8F8F6] px-3 py-2 rounded-xl border border-[#E5E7EB]/80">
                   <span>
-                    Margin (10%): <strong className="text-[#183B32]">{formatCurrency(contractorMargin)}</strong>
+                    Base: <strong className="text-[#183B32]">{formatCurrency(directBaseCost)}</strong>
+                  </span>
+                  <span>
+                    Margin ({activeMarginPct}%): <strong className="text-[#183B32]">{formatCurrency(contractorMargin)}</strong>
+                  </span>
+                  <span>
+                    Subtotal: <strong className="text-[#183B32]">{formatCurrency(turnkeySubtotal)}</strong>
                   </span>
                   {applyContractorGST && (
                     <span>

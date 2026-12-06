@@ -872,6 +872,12 @@ export function generateStepExplanations(
   const gst = budget?.gstAmount || 0;
   const grandTotal = budget?.totalProjectCost || 0;
 
+  const marginPct = directCivilCost > 0 ? Math.round((contractorMargin / directCivilCost) * 100) : 0;
+  const contPct = directCivilCost > 0 ? Math.round((contingency / directCivilCost) * 100) : 0;
+  const profPct = directCivilCost > 0 ? Math.round((designFee / directCivilCost) * 100) : 0;
+  const gstTaxableBase = directCivilCost + contractorMargin + designFee;
+  const gstPct = gstTaxableBase > 0 ? Math.round((gst / gstTaxableBase) * 100) : 0;
+
   explanations['summary'] = {
     stepKey: 'summary',
     title: 'Total Project Cost & Commercial Reconciliation',
@@ -886,10 +892,10 @@ export function generateStepExplanations(
     ],
     inputsUsed: [
       { label: 'Total BUA', value: `${formatNumber(bua)} sq.ft` },
-      { label: 'Contractor Margin Rate', value: '12% on Direct Works' },
-      { label: 'Contingency Rate', value: '3% on Direct Works' },
-      { label: 'Architectural / Design Fee', value: '4% on Direct Works' },
-      { label: 'Statutory GST', value: '18% on Subtotal' },
+      { label: 'Contractor Margin Rate', value: `${marginPct}% on Direct Works` },
+      { label: 'Contingency Rate', value: `${contPct}% on Direct Works` },
+      { label: 'Architectural / Design Fee', value: `${profPct}% on Direct Works` },
+      { label: 'Statutory GST', value: gst > 0 ? `${gstPct}% on Turnkey Subtotal` : 'Not Applied (0%)' },
     ],
     derivedQuantities: [
       { label: 'Works BOQ Sum', quantity: formatCurrency(directCivilCost), unit: 'INR' },
@@ -907,17 +913,17 @@ export function generateStepExplanations(
       },
       {
         title: 'Grand Total with GST',
-        formula: 'Subtotal + 18% GST',
+        formula: gst > 0 ? `Subtotal + ${gstPct}% GST` : 'Subtotal (No GST)',
         substitutions: `${formatCurrency(grandTotal - gst)} + ${formatCurrency(gst)}`,
         resultText: formatCurrency(grandTotal),
       },
     ],
     rateBreakdown: [
       { item: 'Direct Works BOQ', quantity: 1, unit: 'Package', rate: directCivilCost, rateUnit: '₹', cost: directCivilCost },
-      { item: 'Contractor Margin (12%)', quantity: 1, unit: 'Overhead', rate: contractorMargin, rateUnit: '₹', cost: contractorMargin },
-      { item: 'Contingency Fund (3%)', quantity: 1, unit: 'Buffer', rate: contingency, rateUnit: '₹', cost: contingency },
-      { item: 'Design & Engineering (4%)', quantity: 1, unit: 'Professional', rate: designFee, rateUnit: '₹', cost: designFee },
-      { item: 'Government Tax (GST 18%)', quantity: 1, unit: 'Statutory', rate: gst, rateUnit: '₹', cost: gst },
+      { item: `Contractor Margin (${marginPct}%)`, quantity: 1, unit: 'Overhead', rate: contractorMargin, rateUnit: '₹', cost: contractorMargin },
+      { item: `Contingency Fund (${contPct}%)`, quantity: 1, unit: 'Buffer', rate: contingency, rateUnit: '₹', cost: contingency },
+      { item: `Design & Engineering (${profPct}%)`, quantity: 1, unit: 'Professional', rate: designFee, rateUnit: '₹', cost: designFee },
+      { item: `Government Tax (GST ${gstPct}%)`, quantity: 1, unit: 'Statutory', rate: gst, rateUnit: '₹', cost: gst },
     ],
     costBreakdown: {
       materials: budget?.directMaterialCost || 0,

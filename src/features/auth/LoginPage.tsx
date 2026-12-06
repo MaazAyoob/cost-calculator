@@ -9,6 +9,7 @@ import { Mail, Lock, Eye, EyeOff, ArrowRight, ShieldCheck, CheckCircle2, AlertCi
 import { useCustomerAuthStore } from '../../store/useCustomerAuthStore';
 import { HuttyLogo } from '../../components/brand/HuttyLogo';
 import { sanitizeRedirectUrl } from '../../components/auth/AuthGuard';
+import { PageArchitecturalBackdrop } from '../../components/graphics/PageArchitecturalBackdrop';
 
 export const LoginPage: React.FC = () => {
   const navigate = useNavigate();
@@ -51,9 +52,8 @@ export const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8F8F6] flex flex-col justify-center py-12 sm:px-6 lg:px-8 selection:bg-[#1B3D34] selection:text-white relative">
-      {/* Background Architectural Grid Pattern */}
-      <div className="absolute inset-0 pointer-events-none arch-grid-bg opacity-30" />
+    <div className="min-h-screen bg-[#F8F8F6] flex flex-col justify-center py-12 sm:px-6 lg:px-8 selection:bg-[#1B3D34] selection:text-white relative overflow-x-clip">
+      <PageArchitecturalBackdrop variant="auth" />
 
       {/* Top Header Logo */}
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center relative z-10 mb-6">

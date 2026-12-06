@@ -1,40 +1,25 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { motion } from 'framer-motion';
-import { useNavigate } from 'react-router-dom';
 import { SEO } from '../../components/common/SEO';
 import { useConsultationStore } from '../../store/useConsultationStore';
-import { useCustomerAuthStore } from '../../store/useCustomerAuthStore';
 import { ConsultationHero } from './components/ConsultationHero';
-import { ConsultationTrustStrip } from './components/ConsultationTrustStrip';
-import { ConsultationCategoriesGrid } from './components/ConsultationCategoriesGrid';
-import { PopularConsultationsSection } from './components/PopularConsultationsSection';
 import { HowConsultationWorksSection } from './components/HowConsultationWorksSection';
-import { FallbackHelpSection } from './components/FallbackHelpSection';
+import {
+  QuickStartTopicsSection,
+  QuickStartTopic,
+} from './components/QuickStartTopicsSection';
 import { ProfessionalSignUpBanner } from './components/ProfessionalSignUpBanner';
 import { ConsultationFilters } from './components/ConsultationFilters';
 import { ConsultantCard } from './components/ConsultantCard';
 import { ConsultationBookingModal } from './components/ConsultationBookingModal';
 import { MyConsultationsModal } from './components/MyConsultationsModal';
 import { ExpertFallbackModal } from './components/ExpertFallbackModal';
-import { Consultant, CanonicalConsultationCategory } from '../../types/consultation';
-import {
-  LAUNCH_CONSULTATION_PRICE_DISPLAY,
-  mapCategoryToConsultantCategories,
-} from '../../config/consultation';
-import {
-  HelpCircle,
-  Clock,
-  RefreshCw,
-  SearchX,
-  CheckCircle2,
-  X,
-  Users,
-} from 'lucide-react';
+import { Consultant } from '../../types/consultation';
+import { LAUNCH_CONSULTATION_PRICE_DISPLAY } from '../../config/consultation';
+import { HelpCircle, Clock, RefreshCw, SearchX, X } from 'lucide-react';
 import { consultationAnalytics } from '../../utils/consultationAnalytics';
+import { PageArchitecturalBackdrop } from '../../components/graphics/PageArchitecturalBackdrop';
 
 export const ConsultationPage: React.FC = () => {
-  const navigate = useNavigate();
-  const { isAuthenticated } = useCustomerAuthStore();
   const {
     consultants,
     isLoading,
@@ -53,10 +38,9 @@ export const ConsultationPage: React.FC = () => {
   const [showHistoryModal, setShowHistoryModal] = useState(false);
   const [showFallbackModal, setShowFallbackModal] = useState(false);
   const [fallbackTopic, setFallbackTopic] = useState("I'm not sure — help me choose");
-  const [activeChoiceBanner, setActiveChoiceBanner] = useState<string | null>(null);
+  const [activeTopicBanner, setActiveTopicBanner] = useState<string | null>(null);
 
   const directoryRef = useRef<HTMLDivElement>(null);
-  const categoriesRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     consultationAnalytics.track({ eventName: 'consultation_page_viewed' });
@@ -67,18 +51,10 @@ export const ConsultationPage: React.FC = () => {
   }, [fetchConsultants, activeCategory, searchQuery, selectedCity]);
 
   const scrollToDirectory = () => {
-    directoryRef.current?.scrollIntoView({ behavior: 'smooth' });
-  };
-
-  const scrollToCategories = () => {
-    categoriesRef.current?.scrollIntoView({ behavior: 'smooth' });
+    directoryRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   const handleBookClick = (consultant: Consultant, topic?: string) => {
-    if (!isAuthenticated) {
-      navigate('/login?redirect=' + encodeURIComponent('/consult'));
-      return;
-    }
     consultationAnalytics.track({
       eventName: 'consultation_booking_started',
       consultantId: consultant.id,
@@ -89,145 +65,124 @@ export const ConsultationPage: React.FC = () => {
     setBookingTopic(topic);
   };
 
-  const handleSelectCategory = (categoryName: string) => {
+  const handleQuickStartTopic = (topic: QuickStartTopic) => {
     consultationAnalytics.track({
-      eventName: 'consultation_category_clicked',
-      category: categoryName,
+      eventName: 'consultation_service_clicked',
+      serviceId: topic.id,
+      category: topic.category,
     });
-    setActiveCategory(categoryName);
-    setSearchQuery('');
-    if (categoryName !== 'ALL') {
-      setActiveChoiceBanner(`Showing approved specialists for "${categoryName}".`);
-    } else {
-      setActiveChoiceBanner(null);
+
+    if (activeCategory === topic.category) {
+      setActiveCategory('ALL');
+      setBookingTopic(undefined);
+      setActiveTopicBanner(null);
+      return;
     }
+
+    setActiveCategory(topic.category);
+    setSearchQuery('');
+    setBookingTopic(topic.bookingTopic);
+    setActiveTopicBanner(`${topic.title} — showing specialists in ${topic.category}.`);
     scrollToDirectory();
   };
 
-  const handleSelectServiceExample = (categoryName: string, exampleTitle: string) => {
-    consultationAnalytics.track({
-      eventName: 'consultation_service_clicked',
-      serviceId: exampleTitle,
-      category: categoryName,
-    });
-    setActiveCategory(categoryName);
+  const handleClearFilters = () => {
+    setActiveCategory('ALL');
     setSearchQuery('');
-    setActiveChoiceBanner(`Selected topic: "${exampleTitle}". Choose a verified specialist below.`);
-    setBookingTopic(exampleTitle);
-    scrollToDirectory();
-  };
-
-  const handleSelectPopularService = (serviceTitle: string, category: CanonicalConsultationCategory) => {
-    consultationAnalytics.track({
-      eventName: 'consultation_service_clicked',
-      serviceId: serviceTitle,
-      category,
-    });
-    // Filter to mapped specialists
-    setActiveCategory(category);
-    setSearchQuery('');
-    setActiveChoiceBanner(`Popular Service: "${serviceTitle}". Select an approved expert to schedule.`);
-    setBookingTopic(serviceTitle);
-
-    // If an expert is already available in this category, pre-select first matching
-    const mapped = mapCategoryToConsultantCategories(category);
-    const candidate = consultants.find(
-      (c) => c.category === category || mapped.includes(c.category)
-    );
-
-    if (candidate) {
-      setBookingConsultant(candidate);
-    } else {
-      scrollToDirectory();
-    }
+    setSelectedCity('ALL');
+    setBookingTopic(undefined);
+    setActiveTopicBanner(null);
   };
 
   return (
-    <div className="min-h-screen bg-[#F8F8F6] text-[#183B32]">
+    <div className="min-h-screen bg-[#F8F8F6] text-[#18211E]">
       <SEO
-        title="Consult Construction Experts — Verified Architects, Structural Engineers & Contractors | Hutty"
-        description="Get practical guidance for your home construction—from planning and approvals to structure, materials and interiors. Verified independent professionals in Bangalore for a single fixed fee of ₹1,499."
+        title="Construction Advisory & Consultations | Hutty"
+        description="Speak 1-on-1 with independent residential architects, structural engineers, and approvals specialists in Bangalore for a flat ₹1,499 fee."
       />
 
-      {/* ── 1. HERO SECTION ── */}
-      <ConsultationHero onFindExpertClick={scrollToCategories} />
+      {/* ── SECTION 1: FOCUSED HERO ── */}
+      <ConsultationHero
+        onBrowseExpertsClick={scrollToDirectory}
+        onHelpFindExpertClick={() => {
+          setFallbackTopic("I'm not sure — help me choose");
+          setShowFallbackModal(true);
+        }}
+      />
 
-      {/* ── 2. TRUST STRIP (4 ITEMS) ── */}
-      <ConsultationTrustStrip />
+      {/* ── SECTION 2: COMPACT THREE-STEP PROCESS ── */}
+      <HowConsultationWorksSection />
 
-      {/* ── 3. SIX CANONICAL CONSULTATION CATEGORIES ── */}
-      <div ref={categoriesRef}>
-        <ConsultationCategoriesGrid
-          activeCategory={activeCategory}
-          onSelectCategory={handleSelectCategory}
-          onSelectServiceExample={handleSelectServiceExample}
-        />
-      </div>
+      {/* ── SECTION 3 & 4 WRAPPER WITH SUBTLE ARCHITECTURAL DRAFTING BACKDROP ── */}
+      <div className="relative overflow-x-clip">
+        <PageArchitecturalBackdrop variant="consult-directory" />
 
-      {/* ── 4. FOUR POPULAR CONSULTATION SERVICES ── */}
-      <PopularConsultationsSection onSelectService={handleSelectPopularService} />
+        <div className="relative z-10">
+          {/* ── SECTION 3: THREE QUICK-START TOPICS ── */}
+          <QuickStartTopicsSection
+            activeCategory={activeCategory}
+            onSelectTopic={handleQuickStartTopic}
+          />
 
-      {/* ── 5. EXPERT DIRECTORY SECTION ── */}
-      <div ref={directoryRef} className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-8 text-left">
-        {/* Active Feedback Banner */}
-        {activeChoiceBanner && (
-          <div className="p-4 bg-[rgba(27,61,52,0.08)] border border-[#183B32]/20 rounded-2xl flex items-center justify-between text-xs sm:text-sm text-[#183B32]">
-            <div className="flex items-center gap-2.5 font-medium">
-              <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
-              <span>{activeChoiceBanner}</span>
-            </div>
+          {/* ── SECTION 4: EXPERT DIRECTORY ── */}
+          <section
+            ref={directoryRef}
+            id="expert-directory"
+            aria-label="Expert directory"
+            className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-6 text-left scroll-mt-20"
+          >
+        {/* Active Quick-Start Feedback */}
+        {activeTopicBanner && (
+          <div className="px-4 py-3 bg-[#F7F3EA] border border-[#E9DDC9] rounded-xl flex items-center justify-between gap-3 text-xs sm:text-sm text-[#183B32]">
+            <span className="font-medium">{activeTopicBanner}</span>
             <button
               type="button"
-              onClick={() => setActiveChoiceBanner(null)}
-              className="p-1 hover:bg-black/5 rounded cursor-pointer"
+              onClick={handleClearFilters}
+              className="min-h-[36px] px-2.5 text-xs font-semibold text-[#C66B4E] hover:text-[#183B32] inline-flex items-center gap-1 cursor-pointer shrink-0"
             >
-              <X className="w-4 h-4 text-[#183B32]" />
+              <X className="w-3.5 h-3.5" />
+              <span>Clear</span>
             </button>
           </div>
         )}
 
-        {/* Directory Header & Tracking Actions */}
+        {/* Directory Header + Track Bookings Action */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div className="space-y-1">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[#C66B4E]">
-              APPROVED PRACTITIONERS DIRECTORY
+            <span className="text-[11px] font-mono font-bold uppercase tracking-[0.14em] text-[#C66B4E]">
+              Expert Directory
             </span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#183B32] font-heading tracking-tight">
-              Browse Available Construction Experts
+            <h2 className="text-2xl sm:text-3xl font-bold text-[#18211E] font-heading tracking-tight">
+              Browse construction specialists
             </h2>
-            <p className="text-xs sm:text-sm text-[#687770]">
-              Every listed professional is pre-vetted with certified credentials. Fixed fee of {LAUNCH_CONSULTATION_PRICE_DISPLAY} per consultation.
+            <p className="text-xs sm:text-sm text-[#66716B]">
+              45-minute 1-on-1 consultations at a flat{' '}
+              <strong className="font-mono text-[#183B32]">
+                {LAUNCH_CONSULTATION_PRICE_DISPLAY}
+              </strong>{' '}
+              fee.
             </p>
           </div>
 
-          <div className="flex items-center gap-2.5 self-start sm:self-auto flex-wrap">
-            <button
-              type="button"
-              onClick={() => {
-                setFallbackTopic("I'm not sure — help me choose");
-                setShowFallbackModal(true);
-              }}
-              className="px-4 py-2.5 bg-emerald-50 hover:bg-emerald-100 text-xs font-bold text-emerald-900 border border-emerald-300 rounded-xl transition-all shadow-2xs flex items-center gap-2 cursor-pointer"
-            >
-              <HelpCircle className="w-3.5 h-3.5 text-emerald-700" />
-              <span>Match Me with an Expert</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setShowHistoryModal(true)}
-              className="px-4 py-2.5 bg-white hover:bg-[#F8F8F6] text-xs font-bold text-[#183B32] border border-[#E5E7EB] rounded-xl transition-all shadow-2xs hover:shadow-xs flex items-center gap-2 cursor-pointer"
-            >
-              <Clock className="w-3.5 h-3.5 text-[#183B32]" />
-              <span>Track My Consultation</span>
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => setShowHistoryModal(true)}
+            className="min-h-[44px] px-4 py-2 bg-white hover:bg-[#F7F3EA] text-xs font-semibold text-[#183B32] border border-[#CBD5CB] hover:border-[#183B32] rounded-xl transition-colors inline-flex items-center justify-center gap-2 self-start sm:self-auto cursor-pointer shrink-0"
+          >
+            <Clock className="w-3.5 h-3.5 text-[#C66B4E]" />
+            <span>Track My Consultation</span>
+          </button>
         </div>
 
-        {/* ── Search & Filter Controls ── */}
+        {/* Filters */}
         <ConsultationFilters
           selectedCategory={activeCategory}
-          onSelectCategory={setActiveCategory}
+          onSelectCategory={(cat) => {
+            setActiveCategory(cat);
+            if (cat === 'ALL') {
+              setActiveTopicBanner(null);
+            }
+          }}
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
           selectedCity={selectedCity}
@@ -235,22 +190,22 @@ export const ConsultationPage: React.FC = () => {
           totalResults={consultants.length}
         />
 
-        {/* ── Cards Grid / Loading / Empty State ── */}
+        {/* Directory Grid */}
         {isLoading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {[1, 2, 3, 4, 5, 6].map((i) => (
               <div
                 key={i}
-                className="bg-white rounded-2xl border border-[#E5E7EB] p-6 space-y-4 animate-pulse h-72"
+                className="bg-white rounded-2xl border border-[#E5E7EB] p-6 space-y-4 animate-pulse h-80"
               >
                 <div className="flex items-center gap-4">
-                  <div className="w-16 h-16 rounded-2xl bg-[#E5E7EB]" />
+                  <div className="w-16 h-16 rounded-xl bg-[#E5E7EB]" />
                   <div className="space-y-2 flex-1">
                     <div className="h-4 bg-[#E5E7EB] rounded w-3/4" />
                     <div className="h-3 bg-[#E5E7EB] rounded w-1/2" />
                   </div>
                 </div>
-                <div className="space-y-2 pt-2">
+                <div className="space-y-2 pt-3">
                   <div className="h-3 bg-[#E5E7EB] rounded w-full" />
                   <div className="h-3 bg-[#E5E7EB] rounded w-5/6" />
                 </div>
@@ -258,43 +213,38 @@ export const ConsultationPage: React.FC = () => {
             ))}
           </div>
         ) : error ? (
-          <div className="bg-white p-8 rounded-2xl border border-red-200 text-center space-y-3 shadow-xs">
-            <SearchX className="w-8 h-8 text-red-500 mx-auto" />
-            <h3 className="text-base font-bold text-slate-800">Unable to load consultants</h3>
+          <div className="bg-white p-8 rounded-2xl border border-red-200 text-center space-y-3">
+            <SearchX className="w-8 h-8 text-red-600 mx-auto" />
+            <h3 className="text-base font-bold text-[#18211E]">Unable to load consultants</h3>
             <p className="text-xs text-[#66716B] max-w-md mx-auto">{error}</p>
             <button
               type="button"
               onClick={() => fetchConsultants()}
-              className="px-4 py-2 bg-[#183B32] text-white text-xs font-bold rounded-xl cursor-pointer inline-flex items-center gap-1.5"
+              className="min-h-[44px] px-5 py-2.5 bg-[#183B32] text-white text-xs font-semibold rounded-xl cursor-pointer inline-flex items-center gap-1.5"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               <span>Retry</span>
             </button>
           </div>
         ) : consultants.length === 0 ? (
-          <div className="bg-white p-10 sm:p-12 rounded-3xl border border-[#E5E7EB] text-center space-y-4 shadow-xs">
-            <SearchX className="w-10 h-10 text-[#687770]/60 mx-auto" />
-            <div className="space-y-1">
-              <h3 className="text-lg font-bold text-[#183B32] font-heading">
-                No verified experts currently available for this selection
+          <div className="bg-white p-8 sm:p-12 rounded-2xl border border-[#E5E7EB] text-center space-y-4">
+            <SearchX className="w-9 h-9 text-[#66716B] mx-auto" />
+            <div className="space-y-1.5">
+              <h3 className="text-lg font-bold text-[#18211E] font-heading">
+                No matching specialists found
               </h3>
-              <p className="text-xs text-[#687770] max-w-md mx-auto leading-relaxed">
-                We couldn&apos;t find approved consultants matching &ldquo;{activeCategory !== 'ALL' ? activeCategory : searchQuery}&rdquo;.
-                Tell us about your project and our advisory desk will match the right specialist.
+              <p className="text-xs sm:text-sm text-[#66716B] max-w-md mx-auto leading-relaxed">
+                No active experts match your current search or filters. Clear your filters or request matching assistance from our team.
               </p>
             </div>
 
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 pt-2">
               <button
                 type="button"
-                onClick={() => {
-                  setActiveCategory('ALL');
-                  setSearchQuery('');
-                  setSelectedCity('ALL');
-                }}
-                className="px-4 py-2.5 bg-[#F8F8F6] hover:bg-[#E5E7EB] text-[#183B32] border border-[#E5E7EB] text-xs font-bold rounded-xl cursor-pointer transition-colors"
+                onClick={handleClearFilters}
+                className="min-h-[44px] px-5 py-2.5 bg-[#F8F8F6] hover:bg-[#E5E7EB]/60 text-[#183B32] border border-[#CBD5CB] text-xs font-semibold rounded-xl cursor-pointer transition-colors"
               >
-                Clear All Filters
+                Reset Filters
               </button>
               <button
                 type="button"
@@ -308,10 +258,10 @@ export const ConsultationPage: React.FC = () => {
                   );
                   setShowFallbackModal(true);
                 }}
-                className="hutty-btn-primary px-5 py-2.5 text-xs font-bold rounded-xl cursor-pointer flex items-center gap-2"
+                className="min-h-[44px] px-5 py-2.5 bg-[#183B32] hover:bg-[#245747] text-white text-xs font-semibold rounded-xl cursor-pointer inline-flex items-center justify-center gap-2 transition-colors"
               >
-                <HelpCircle className="w-3.5 h-3.5" />
-                <span>Submit Project Question to Hutty</span>
+                <HelpCircle className="w-4 h-4 text-[#C66B4E]" />
+                <span>Help Me Find an Expert</span>
               </button>
             </div>
           </div>
@@ -326,30 +276,16 @@ export const ConsultationPage: React.FC = () => {
             ))}
           </div>
         )}
-
-        {/* ── 6. HOW CONSULTATION WORKS SECTION ── */}
-        <div className="pt-8">
-          <HowConsultationWorksSection />
-        </div>
-
-        {/* ── 7. NO-EXPERT-AVAILABLE FALLBACK SECTION ── */}
-        <div className="pt-4">
-          <FallbackHelpSection
-            selectedCategory={activeCategory}
-            onOpenFallbackModal={(t) => {
-              if (t) setFallbackTopic(t);
-              setShowFallbackModal(true);
-            }}
-          />
-        </div>
-
-        {/* ── 8. PROFESSIONAL REGISTRATION PROMO BANNER ── */}
-        <div className="pt-4">
-          <ProfessionalSignUpBanner />
+      </section>
         </div>
       </div>
 
-      {/* ── BOOKING MODAL ── */}
+      {/* ── SECTION 5: PROFESSIONAL REGISTRATION BANNER ── */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-14 sm:pb-16">
+        <ProfessionalSignUpBanner />
+      </div>
+
+      {/* ── UNIFIED BOOKING MODAL (WITH INLINE SIGN-IN WHEN LOGGED OUT) ── */}
       <ConsultationBookingModal
         isOpen={Boolean(bookingConsultant)}
         onClose={() => {
@@ -360,13 +296,13 @@ export const ConsultationPage: React.FC = () => {
         initialTopic={bookingTopic}
       />
 
-      {/* ── HOMEOWNER CONSULTATIONS HISTORY MODAL ── */}
+      {/* ── HOMEOWNER CONSULTATIONS TRACKER ── */}
       <MyConsultationsModal
         isOpen={showHistoryModal}
         onClose={() => setShowHistoryModal(false)}
       />
 
-      {/* ── FALLBACK ENQUIRY MODAL ── */}
+      {/* ── EXPERT MATCHING MODAL ── */}
       <ExpertFallbackModal
         isOpen={showFallbackModal}
         onClose={() => setShowFallbackModal(false)}

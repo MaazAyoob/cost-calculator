@@ -17,6 +17,7 @@ import {
   formatBlogDate,
   sanitizeArticleHtml,
 } from './blogSanitizer';
+import { PageArchitecturalBackdrop } from '../../components/graphics/PageArchitecturalBackdrop';
 
 export const BlogDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -154,7 +155,8 @@ export const BlogDetailPage: React.FC = () => {
   const readMins = estimateReadingMinutes(post.contentHtml);
 
   return (
-    <div className="min-h-screen bg-[#F8F8F6] text-[#18211E]">
+    <div className="relative min-h-screen bg-[#F8F8F6] text-[#18211E] overflow-x-clip">
+      <PageArchitecturalBackdrop variant="article" />
       <SEO
         title={post.seoTitle || `${post.title} | Hutty Journal`}
         description={post.metaDescription || post.excerpt}
@@ -164,7 +166,7 @@ export const BlogDetailPage: React.FC = () => {
         structuredData={structuredData}
       />
 
-      <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-10">
+      <main className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-10">
         {/* Back Breadcrumb */}
         <nav aria-label="Breadcrumb" className="flex items-center justify-between gap-4">
           <Link

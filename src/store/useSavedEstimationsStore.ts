@@ -62,6 +62,9 @@ export const useSavedEstimationsStore = create<SavedEstimationsState>()(
             electrical: wizardState.electrical,
             bathroomFittings: wizardState.bathroomFittings,
             painting: wizardState.painting,
+            contractorMode: wizardState.contractorMode,
+            contractorMarginRate: wizardState.contractorMarginRate,
+            applyContractorGST: wizardState.applyContractorGST,
           },
         };
 

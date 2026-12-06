@@ -967,11 +967,21 @@ export const useWizardStore = create<ConfiguratorState>()(
       },
 
       setContractorMode: (mode, marginRate, applyGST) => {
-        set((state) => ({
-          contractorMode: mode,
-          contractorMarginRate: typeof marginRate === 'number' ? marginRate : state.contractorMarginRate,
-          applyContractorGST: typeof applyGST === 'boolean' ? applyGST : state.applyContractorGST,
-        }));
+        set((state) => {
+          const fallbackRate =
+            typeof state.contractorMarginRate === 'number' && state.contractorMarginRate > 0
+              ? state.contractorMarginRate
+              : 0.10;
+          const raw = typeof marginRate === 'number' && Number.isFinite(marginRate) ? marginRate : fallbackRate;
+          const normalized = raw >= 1 ? raw / 100 : raw;
+          const clampedMargin = Math.min(0.20, Math.max(0.08, normalized));
+
+          return {
+            contractorMode: mode,
+            contractorMarginRate: clampedMargin,
+            applyContractorGST: typeof applyGST === 'boolean' ? applyGST : state.applyContractorGST,
+          };
+        });
       },
 
       resetConfigurator: () => {

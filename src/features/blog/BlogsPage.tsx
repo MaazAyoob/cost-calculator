@@ -13,6 +13,7 @@ import {
 import { SEO } from '../../components/common/SEO';
 import { BlogPost, fetchPublicBlogs } from '../../api/blogApi';
 import { estimateReadingMinutes, formatBlogDate } from './blogSanitizer';
+import { PageArchitecturalBackdrop } from '../../components/graphics/PageArchitecturalBackdrop';
 
 export const BlogsPage: React.FC = () => {
   const navigate = useNavigate();
@@ -96,17 +97,8 @@ export const BlogsPage: React.FC = () => {
 
       {/* ── EDITORIAL HERO BANNER ── */}
       <section className="relative overflow-hidden bg-[#183B32] text-white border-b border-[#245747]">
-        {/* Architectural grid lines */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-15"
-          style={{
-            backgroundImage:
-              'linear-gradient(to right, rgba(255,255,255,0.16) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.16) 1px, transparent 1px)',
-            backgroundSize: '64px 64px',
-          }}
-        />
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
+        <PageArchitecturalBackdrop variant="blogs-hero" />
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
           <div className="max-w-3xl space-y-5">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-mono font-bold uppercase tracking-widest text-[#E5D5B4]">
               <Compass className="w-3.5 h-3.5 text-[#F28C28]" />
@@ -123,7 +115,9 @@ export const BlogsPage: React.FC = () => {
       </section>
 
       {/* ── MAIN EDITORIAL CONTENT ── */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-10">
+      <div className="relative overflow-x-clip">
+        <PageArchitecturalBackdrop variant="blogs-body" />
+        <main className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-10">
         {/* Category Filters & Search Bar */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-[#E5E7EB]">
           <div className="flex items-center gap-2 flex-wrap" role="tablist" aria-label="Blog Categories">
@@ -430,6 +424,7 @@ export const BlogsPage: React.FC = () => {
           </button>
         </section>
       </main>
+      </div>
     </div>
   );
 };

@@ -10,17 +10,18 @@ import {
   ArrowRight,
   ArrowLeft,
   Building,
-  FileText,
   User,
   Phone,
   Mail,
   MapPin,
   Lock,
-  Sparkles,
-  ExternalLink,
   RefreshCw,
   CreditCard,
+  Eye,
+  EyeOff,
+  Loader2,
 } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { Consultant, ConsultationRequest } from '../../../types/consultation';
 import {
   LAUNCH_CONSULTATION_PRICE_INR,
@@ -57,11 +58,28 @@ export const ConsultationBookingModal: React.FC<ConsultationBookingModalProps> =
   const { result } = useCalculationStore();
   const wizard = useWizardStore();
 
-  const { user, isAuthenticated } = useCustomerAuthStore();
+  const {
+    user,
+    isAuthenticated,
+    login,
+    signup,
+    isLoading: isAuthLoading,
+    error: authStoreError,
+    clearError: clearAuthError,
+  } = useCustomerAuthStore();
 
-  // Wizard Steps: 1: Details, 2: Project Link (Optional), 3: Review & Pay, 4: Confirmed
-  const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
+  // Wizard Steps: 0: Sign In (when logged out), 1: Details, 2: Project Link (Optional), 3: Review & Pay, 4: Confirmed
+  const [step, setStep] = useState<0 | 1 | 2 | 3 | 4>(() => (isAuthenticated ? 1 : 0));
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  // Integrated Sign-In / Sign-Up State (Step 0)
+  const [authMode, setAuthMode] = useState<'login' | 'signup'>('login');
+  const [authName, setAuthName] = useState('');
+  const [authEmail, setAuthEmail] = useState('');
+  const [authPhone, setAuthPhone] = useState('');
+  const [authPassword, setAuthPassword] = useState('');
+  const [showAuthPassword, setShowAuthPassword] = useState(false);
+  const [authClientError, setAuthClientError] = useState<string | null>(null);
 
   // Form Fields
   const [homeownerName, setHomeownerName] = useState('');
@@ -115,8 +133,10 @@ export const ConsultationBookingModal: React.FC<ConsultationBookingModalProps> =
 
   useEffect(() => {
     if (isOpen) {
-      setStep(1);
+      setStep(isAuthenticated ? 1 : 0);
       setErrorMessage(null);
+      setAuthClientError(null);
+      clearAuthError();
       setPaymentPendingState(null);
       setPreferredDate(tomorrowStr);
       if (initialTopic) setConsultationTopic(initialTopic);
@@ -129,7 +149,73 @@ export const ConsultationBookingModal: React.FC<ConsultationBookingModalProps> =
       // Pre-fill location from consultant city or wizard
       if (wizard.city) setProjectLocation(wizard.city);
     }
-  }, [isOpen, tomorrowStr, wizard.city, initialTopic, user]);
+  }, [isOpen, tomorrowStr, wizard.city, initialTopic, user, isAuthenticated, clearAuthError]);
+
+  // Move from Sign-In step straight into Booking Details once signed in
+  useEffect(() => {
+    if (isOpen && isAuthenticated && step === 0) {
+      if (user) {
+        if (user.name && !homeownerName) setHomeownerName(user.name);
+        if (user.email && !homeownerEmail) setHomeownerEmail(user.email);
+        if (user.phone && !homeownerPhone) setHomeownerPhone(user.phone);
+      }
+      setAuthClientError(null);
+      clearAuthError();
+      setStep(1);
+    }
+  }, [isOpen, isAuthenticated, step, user, homeownerName, homeownerEmail, homeownerPhone, clearAuthError]);
+
+  const handleInlineAuthSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAuthClientError(null);
+    clearAuthError();
+
+    const trimmedEmail = authEmail.trim().toLowerCase();
+    if (!trimmedEmail || !trimmedEmail.includes('@') || !trimmedEmail.includes('.')) {
+      setAuthClientError('Please enter a valid email address.');
+      return;
+    }
+
+    if (authMode === 'login') {
+      if (!authPassword) {
+        setAuthClientError('Please enter your password.');
+        return;
+      }
+      const ok = await login(trimmedEmail, authPassword);
+      if (ok) {
+        const loggedUser = useCustomerAuthStore.getState().user;
+        if (loggedUser) {
+          setHomeownerName((prev) => prev || loggedUser.name || '');
+          setHomeownerEmail((prev) => prev || loggedUser.email || trimmedEmail);
+          setHomeownerPhone((prev) => prev || loggedUser.phone || '');
+        }
+        setStep(1);
+      }
+      return;
+    }
+
+    // Create Account path
+    if (!authName.trim() || authName.trim().length < 2) {
+      setAuthClientError('Please enter your full name.');
+      return;
+    }
+    const normAuthPhone = normalizeIndianPhoneNumber(authPhone);
+    if (!normAuthPhone.isValid) {
+      setAuthClientError(normAuthPhone.error || 'Please enter a valid 10-digit Indian mobile number.');
+      return;
+    }
+    if (!authPassword || authPassword.length < 12) {
+      setAuthClientError('Password must be at least 12 characters long.');
+      return;
+    }
+    const ok = await signup(authName.trim(), trimmedEmail, authPassword, normAuthPhone.e164);
+    if (ok) {
+      setHomeownerName((prev) => prev || authName.trim());
+      setHomeownerEmail((prev) => prev || trimmedEmail);
+      setHomeownerPhone((prev) => prev || normAuthPhone.e164);
+      setStep(1);
+    }
+  };
 
   useEffect(() => {
     if (isOpen) {
@@ -619,18 +705,13 @@ export const ConsultationBookingModal: React.FC<ConsultationBookingModalProps> =
         {/* Header */}
         <div className="flex items-start justify-between pb-4 border-b border-[#E5E7EB]">
           <div>
-            <div className="flex items-center gap-2">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#F28C28]">
-                HUTTY EXPERT CONSULTATION
-              </span>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#1B3D34]/10 text-[#1B3D34]">
-                Phase 1 MVP
-              </span>
-            </div>
-            <h2 className="text-xl sm:text-2xl font-bold text-[#1B3D34] mt-1 font-heading">
-              {step === 4 ? 'Consultation Request Received' : `Book Consultation with ${consultant.name}`}
+            <span className="text-[11px] font-mono font-bold uppercase tracking-[0.12em] text-[#C66B4E]">
+              1-on-1 Advisory Session
+            </span>
+            <h2 className="text-xl sm:text-2xl font-bold text-[#18211E] mt-1 font-heading">
+              {step === 4 ? 'Consultation Request Received' : `Book with ${consultant.name}`}
             </h2>
-            <p className="text-xs text-[#707873] mt-0.5">
+            <p className="text-xs text-[#66716B] mt-0.5">
               {consultant.title} · {consultant.category}
             </p>
           </div>
@@ -638,7 +719,7 @@ export const ConsultationBookingModal: React.FC<ConsultationBookingModalProps> =
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-xl hover:bg-[#F8F8F6] text-[#707873] hover:text-[#1B3D34] transition-colors cursor-pointer"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl hover:bg-[#F8F8F6] text-[#66716B] hover:text-[#18211E] transition-colors cursor-pointer"
             aria-label="Close modal"
           >
             <X className="w-5 h-5" />
@@ -647,23 +728,209 @@ export const ConsultationBookingModal: React.FC<ConsultationBookingModalProps> =
 
         {/* Step Progress Indicators */}
         {step !== 4 && (
-          <div className="flex items-center justify-between text-[11px] sm:text-xs font-bold text-[#707873] bg-[#F8F8F6] p-2.5 rounded-xl border border-[#E5E7EB] gap-1 overflow-x-auto">
-            <span className={`shrink-0 ${step === 1 ? 'text-[#1B3D34]' : ''}`}>1. Details</span>
-            <span className="shrink-0 text-[#E5E7EB]">→</span>
-            <span className={`shrink-0 ${step === 2 ? 'text-[#1B3D34]' : ''}`}>2. Project Link</span>
-            <span className="shrink-0 text-[#E5E7EB]">→</span>
-            <span className={`shrink-0 ${step === 3 ? 'text-[#1B3D34]' : ''}`}>3. Pay {LAUNCH_CONSULTATION_PRICE_DISPLAY}</span>
+          <div className="flex items-center justify-between text-[11px] sm:text-xs font-semibold text-[#66716B] bg-[#F8F8F6] px-3 py-2.5 rounded-xl border border-[#E5E7EB] gap-2 overflow-x-auto no-scrollbar">
+            {(!isAuthenticated || step === 0) && (
+              <>
+                <span className={`shrink-0 ${step === 0 ? 'text-[#183B32] font-bold' : ''}`}>
+                  Sign In
+                </span>
+                <span className="shrink-0 text-[#CBD5CB]">→</span>
+              </>
+            )}
+            <span className={`shrink-0 ${step === 1 ? 'text-[#183B32] font-bold' : ''}`}>1. Details</span>
+            <span className="shrink-0 text-[#CBD5CB]">→</span>
+            <span className={`shrink-0 ${step === 2 ? 'text-[#183B32] font-bold' : ''}`}>2. Project Link</span>
+            <span className="shrink-0 text-[#CBD5CB]">→</span>
+            <span className={`shrink-0 ${step === 3 ? 'text-[#183B32] font-bold' : ''}`}>
+              3. Pay {LAUNCH_CONSULTATION_PRICE_DISPLAY}
+            </span>
           </div>
         )}
 
         {/* Error Alert */}
         {errorMessage && (
-          <div className="p-3.5 bg-red-50 text-red-800 text-xs rounded-xl border border-red-200 flex items-center justify-between">
+          <div className="p-3.5 bg-red-50 text-red-800 text-xs rounded-xl border border-red-200 flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <AlertTriangle className="w-4 h-4 text-red-600 shrink-0" />
               <span>{errorMessage}</span>
             </div>
-            <button onClick={() => setErrorMessage(null)} className="text-red-500 font-bold">×</button>
+            <button
+              type="button"
+              onClick={() => setErrorMessage(null)}
+              className="min-w-[32px] min-h-[32px] text-red-500 font-bold cursor-pointer"
+              aria-label="Dismiss error"
+            >
+              ×
+            </button>
+          </div>
+        )}
+
+        {/* ── STEP 0: INTEGRATED SIGN-IN / ACCOUNT CREATION (WHEN LOGGED OUT) ── */}
+        {step === 0 && !isAuthenticated && (
+          <div className="space-y-4">
+            <div className="p-4 bg-[#F7F3EA] border border-[#E9DDC9] rounded-2xl text-xs text-[#5C6660] leading-relaxed">
+              <strong className="text-[#183B32] block mb-0.5">
+                Sign in to book your consultation
+              </strong>
+              Sign in or create an account here to keep your consultation request, project estimates, and schedule updates in one place.
+            </div>
+
+            {/* Sign In / Create Account Toggle */}
+            <div className="grid grid-cols-2 p-1 bg-[#F8F8F6] border border-[#E5E7EB] rounded-xl gap-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setAuthMode('login');
+                  setAuthClientError(null);
+                  clearAuthError();
+                }}
+                className={`min-h-[44px] rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                  authMode === 'login'
+                    ? 'bg-[#183B32] text-white shadow-2xs'
+                    : 'text-[#5C6660] hover:text-[#183B32]'
+                }`}
+              >
+                Sign In
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setAuthMode('signup');
+                  setAuthClientError(null);
+                  clearAuthError();
+                }}
+                className={`min-h-[44px] rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                  authMode === 'signup'
+                    ? 'bg-[#183B32] text-white shadow-2xs'
+                    : 'text-[#5C6660] hover:text-[#183B32]'
+                }`}
+              >
+                Create Account
+              </button>
+            </div>
+
+            {(authClientError || authStoreError) && (
+              <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-xs text-red-700 flex items-start gap-2">
+                <AlertTriangle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
+                <span>{authClientError || authStoreError}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleInlineAuthSubmit} className="space-y-3.5">
+              {authMode === 'signup' && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div>
+                    <label className="text-xs font-semibold text-[#183B32] block mb-1">
+                      Full Name <span className="text-red-500">*</span>
+                    </label>
+                    <div className="relative">
+                      <User className="w-4 h-4 text-[#66716B] absolute left-3 top-1/2 -translate-y-1/2" />
+                      <input
+                        type="text"
+                        required
+                        value={authName}
+                        onChange={(e) => setAuthName(e.target.value)}
+                        placeholder="e.g. Rahul Sharma"
+                        className="w-full min-h-[44px] pl-9 pr-3 py-2 text-xs sm:text-sm border border-[#E5E7EB] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#183B32]/20 focus:border-[#183B32]"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-semibold text-[#183B32] block mb-1">
+                      Mobile Number <span className="text-red-500">*</span>
+                    </label>
+                    <div className="relative">
+                      <Phone className="w-4 h-4 text-[#66716B] absolute left-3 top-1/2 -translate-y-1/2" />
+                      <input
+                        type="tel"
+                        required
+                        value={authPhone}
+                        onChange={(e) => setAuthPhone(e.target.value)}
+                        placeholder="10-digit mobile number"
+                        className="w-full min-h-[44px] pl-9 pr-3 py-2 text-xs sm:text-sm border border-[#E5E7EB] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#183B32]/20 focus:border-[#183B32]"
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              <div>
+                <label className="text-xs font-semibold text-[#183B32] block mb-1">
+                  Email Address <span className="text-red-500">*</span>
+                </label>
+                <div className="relative">
+                  <Mail className="w-4 h-4 text-[#66716B] absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="email"
+                    required
+                    value={authEmail}
+                    onChange={(e) => setAuthEmail(e.target.value)}
+                    placeholder="name@example.com"
+                    className="w-full min-h-[44px] pl-9 pr-3 py-2 text-xs sm:text-sm border border-[#E5E7EB] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#183B32]/20 focus:border-[#183B32]"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="text-xs font-semibold text-[#183B32]">
+                    Password <span className="text-red-500">*</span>
+                  </label>
+                  {authMode === 'login' && (
+                    <Link
+                      to="/forgot-password"
+                      onClick={onClose}
+                      className="text-[11px] font-medium text-[#C66B4E] hover:text-[#183B32]"
+                    >
+                      Forgot password?
+                    </Link>
+                  )}
+                </div>
+                <div className="relative">
+                  <Lock className="w-4 h-4 text-[#66716B] absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type={showAuthPassword ? 'text' : 'password'}
+                    required
+                    value={authPassword}
+                    onChange={(e) => setAuthPassword(e.target.value)}
+                    placeholder={authMode === 'signup' ? 'At least 12 characters' : 'Enter your password'}
+                    className="w-full min-h-[44px] pl-9 pr-11 py-2 text-xs sm:text-sm border border-[#E5E7EB] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#183B32]/20 focus:border-[#183B32]"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowAuthPassword((v) => !v)}
+                    aria-label={showAuthPassword ? 'Hide password' : 'Show password'}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 min-w-[36px] min-h-[36px] flex items-center justify-center text-[#66716B] hover:text-[#183B32] cursor-pointer"
+                  >
+                    {showAuthPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+              </div>
+
+              <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <span className="text-[11px] text-[#66716B]">
+                  Flat consultation fee: <strong className="font-mono text-[#183B32]">{LAUNCH_CONSULTATION_PRICE_DISPLAY}</strong>
+                </span>
+                <button
+                  type="submit"
+                  disabled={isAuthLoading}
+                  className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#183B32] hover:bg-[#245747] text-white text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer transition-colors disabled:opacity-60"
+                >
+                  {isAuthLoading ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin text-[#C66B4E]" />
+                      <span>{authMode === 'login' ? 'Signing In...' : 'Creating Account...'}</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>{authMode === 'login' ? 'Sign In & Continue' : 'Create Account & Continue'}</span>
+                      <ArrowRight className="w-4 h-4 text-[#C66B4E]" />
+                    </>
+                  )}
+                </button>
+              </div>
+            </form>
           </div>
         )}
 
@@ -851,14 +1118,14 @@ export const ConsultationBookingModal: React.FC<ConsultationBookingModalProps> =
             </div>
 
             {/* Bottom Actions */}
-            <div className="pt-3 flex items-center justify-between">
-              <span className="text-[11px] text-[#707873]">Step 1 of 3</span>
+            <div className="pt-3 flex items-center justify-between gap-3">
+              <span className="text-[11px] text-[#66716B]">Step 1 of 3 · 45-min session</span>
               <button
                 type="submit"
-                className="hutty-btn-primary px-5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 cursor-pointer shadow-xs"
+                className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#183B32] hover:bg-[#245747] text-white text-xs font-semibold flex items-center gap-2 cursor-pointer transition-colors"
               >
                 <span>Continue to Project Link</span>
-                <ArrowRight className="w-3.5 h-3.5 text-[#F28C28]" />
+                <ArrowRight className="w-3.5 h-3.5 text-[#C66B4E]" />
               </button>
             </div>
           </form>
@@ -984,10 +1251,10 @@ export const ConsultationBookingModal: React.FC<ConsultationBookingModalProps> =
               <button
                 type="button"
                 onClick={() => setStep(3)}
-                className="hutty-btn-primary px-5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 cursor-pointer shadow-xs"
+                className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#183B32] hover:bg-[#245747] text-white text-xs font-semibold flex items-center gap-2 cursor-pointer transition-colors"
               >
                 <span>Review &amp; Pay {LAUNCH_CONSULTATION_PRICE_DISPLAY}</span>
-                <ArrowRight className="w-3.5 h-3.5 text-[#F28C28]" />
+                <ArrowRight className="w-3.5 h-3.5 text-[#C66B4E]" />
               </button>
             </div>
           </div>
@@ -1093,16 +1360,14 @@ export const ConsultationBookingModal: React.FC<ConsultationBookingModalProps> =
               </div>
             )}
 
-            {/* MANDATORY DISCLAIMER AS REQUESTED */}
-            <div className="p-4 bg-amber-50/80 rounded-2xl border border-amber-200 text-xs text-amber-900 space-y-2">
-              <div className="flex items-center gap-2 font-bold text-amber-950">
-                <ShieldCheck className="w-4 h-4 text-amber-700 shrink-0" />
+            {/* Calm Scheduling Reassurance */}
+            <div className="p-4 bg-[#F7F3EA] rounded-2xl border border-[#E9DDC9] text-xs text-[#5C6660] space-y-1.5">
+              <div className="flex items-center gap-2 font-semibold text-[#183B32]">
+                <ShieldCheck className="w-4 h-4 text-[#245747] shrink-0" />
                 <span>Important Scheduling Policy</span>
               </div>
               <p className="leading-relaxed">
-                <strong>Payment confirms your consultation request</strong>, but the appointment is confirmed
-                only after Hutty reviews and schedules it. Our administrative team will verify expert availability
-                and send your confirmed schedule invitation.
+                <strong className="text-[#18211E]">Payment confirms your consultation request</strong>, and the appointment time is finalized once Hutty confirms specialist availability and sends your meeting invitation.
               </p>
             </div>
 
@@ -1126,12 +1391,12 @@ export const ConsultationBookingModal: React.FC<ConsultationBookingModalProps> =
               >
                 {paymentPendingState ? (
                   <>
-                    <CreditCard className="w-3.5 h-3.5 text-[#F28C28]" />
+                    <CreditCard className="w-3.5 h-3.5 text-[#C66B4E]" />
                     <span>Resume Payment</span>
                   </>
                 ) : (
                   <>
-                    <Lock className="w-3.5 h-3.5 text-[#F28C28]" />
+                    <Lock className="w-3.5 h-3.5 text-[#C66B4E]" />
                     <span>{isSubmittingBooking ? 'Securing Request...' : `Pay ${LAUNCH_CONSULTATION_PRICE_DISPLAY} Online`}</span>
                   </>
                 )}
@@ -1179,8 +1444,8 @@ export const ConsultationBookingModal: React.FC<ConsultationBookingModalProps> =
               </div>
 
               <div className="flex items-center justify-between">
-                <span className="text-[#707873]">Status:</span>
-                <span className="font-bold text-[#F28C28]">Paid — Awaiting Admin Review</span>
+                <span className="text-[#66716B]">Status:</span>
+                <span className="font-semibold text-[#C66B4E]">Paid — Awaiting Admin Review</span>
               </div>
 
               <div className="flex items-center justify-between">

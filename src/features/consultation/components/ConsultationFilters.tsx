@@ -1,8 +1,7 @@
 import React from 'react';
-import { Search, MapPin, Tag, X, Filter } from 'lucide-react';
+import { Search, MapPin, X } from 'lucide-react';
 import {
   CANONICAL_CONSULTATION_CATEGORIES,
-  LAUNCH_CONSULTATION_PRICE_DISPLAY,
   POPULAR_LOCATIONS,
   mapCategoryToConsultantCategories,
 } from '../../../config/consultation';
@@ -27,8 +26,8 @@ export const ConsultationFilters: React.FC<ConsultationFiltersProps> = ({
   totalResults,
 }) => {
   const categories = ['ALL', ...CANONICAL_CONSULTATION_CATEGORIES];
-
-  const hasActiveFilters = selectedCategory !== 'ALL' || searchQuery.trim().length > 0 || selectedCity !== 'ALL';
+  const hasActiveFilters =
+    selectedCategory !== 'ALL' || searchQuery.trim().length > 0 || selectedCity !== 'ALL';
 
   const handleResetFilters = () => {
     onSelectCategory('ALL');
@@ -37,38 +36,38 @@ export const ConsultationFilters: React.FC<ConsultationFiltersProps> = ({
   };
 
   return (
-    <div className="bg-white border border-[#E5E7EB] rounded-2xl p-4 sm:p-6 shadow-xs space-y-4">
-      {/* Top Bar: Search Input + Location Dropdown + Fixed Fee Badge */}
-      <div className="flex flex-col md:flex-row items-stretch md:items-center gap-3">
-        {/* Search Input */}
-        <div className="relative flex-1">
-          <Search className="w-4 h-4 text-[#707873] absolute left-3.5 top-1/2 -translate-y-1/2" />
+    <div className="bg-white border border-[#E5E7EB] rounded-2xl p-4 sm:p-5 shadow-2xs space-y-4">
+      {/* Top Bar: Search Input + Location Dropdown */}
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+        <div className="relative flex-1 min-w-0">
+          <Search className="w-4 h-4 text-[#66716B] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Search by consultant name, expertise, or keyword..."
-            className="w-full pl-10 pr-9 py-2.5 bg-[#F8F8F6] border border-[#E5E7EB] rounded-xl text-xs sm:text-sm text-[#1B3D34] placeholder-[#707873]/70 focus:outline-none focus:ring-2 focus:ring-[#1B3D34] focus:bg-white transition-all"
+            placeholder="Search by expert name, designation, or specialty..."
+            aria-label="Search consultants"
+            className="w-full min-h-[44px] pl-10 pr-10 py-2.5 bg-[#F8F8F6] border border-[#E5E7EB] rounded-xl text-sm text-[#18211E] placeholder-[#8D9791] focus:outline-none focus:ring-2 focus:ring-[#183B32]/20 focus:border-[#183B32] focus:bg-white transition-all"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => onSearchChange('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#707873] hover:text-[#1B3D34] p-1 cursor-pointer"
+              className="absolute right-2 top-1/2 -translate-y-1/2 min-w-[36px] min-h-[36px] flex items-center justify-center text-[#66716B] hover:text-[#183B32] rounded-lg cursor-pointer"
               aria-label="Clear search"
             >
-              <X className="w-3.5 h-3.5" />
+              <X className="w-4 h-4" />
             </button>
           )}
         </div>
 
-        {/* Location Dropdown */}
-        <div className="relative w-full md:w-56 shrink-0">
-          <MapPin className="w-4 h-4 text-[#707873] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+        <div className="relative w-full sm:w-56 shrink-0">
+          <MapPin className="w-4 h-4 text-[#66716B] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <select
             value={selectedCity}
             onChange={(e) => onSelectCity(e.target.value)}
-            className="w-full pl-10 pr-8 py-2.5 bg-[#F8F8F6] border border-[#E5E7EB] rounded-xl text-xs sm:text-sm text-[#1B3D34] focus:outline-none focus:ring-2 focus:ring-[#1B3D34] focus:bg-white transition-all cursor-pointer appearance-none font-medium"
+            aria-label="Filter by city or area"
+            className="w-full min-h-[44px] pl-10 pr-8 py-2.5 bg-[#F8F8F6] border border-[#E5E7EB] rounded-xl text-sm text-[#18211E] focus:outline-none focus:ring-2 focus:ring-[#183B32]/20 focus:border-[#183B32] focus:bg-white transition-all cursor-pointer appearance-none font-medium"
           >
             <option value="ALL">All Bangalore &amp; Zones</option>
             {POPULAR_LOCATIONS.map((loc) => (
@@ -78,19 +77,15 @@ export const ConsultationFilters: React.FC<ConsultationFiltersProps> = ({
             ))}
           </select>
         </div>
-
-        {/* Launch Fee Badge */}
-        <div className="shrink-0 flex items-center justify-between md:justify-center gap-2 px-3.5 py-2.5 bg-[#F8F8F6] border border-[#E5E7EB] rounded-xl text-xs">
-          <span className="text-[#707873] font-medium">Standard Fee:</span>
-          <span className="font-mono font-bold text-[#1B3D34] bg-white px-2 py-0.5 rounded border border-[#E5E7EB]">
-            {LAUNCH_CONSULTATION_PRICE_DISPLAY}
-          </span>
-        </div>
       </div>
 
-      {/* Category Pills (Horizontal scrollable on mobile) */}
-      <div className="pt-2 border-t border-[#E5E7EB] flex items-center justify-between gap-4">
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none max-w-full">
+      {/* Category Pills: Horizontally Scrollable on Mobile (min 44px touch targets) */}
+      <div className="pt-3 border-t border-[#E5E7EB] flex items-center gap-2">
+        <div
+          className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5 flex-1 min-w-0"
+          role="tablist"
+          aria-label="Consultation categories"
+        >
           {categories.map((cat) => {
             const mapped = cat !== 'ALL' ? mapCategoryToConsultantCategories(cat) : [];
             const isSelected = selectedCategory === cat || mapped.includes(selectedCategory);
@@ -98,11 +93,13 @@ export const ConsultationFilters: React.FC<ConsultationFiltersProps> = ({
               <button
                 key={cat}
                 type="button"
+                role="tab"
+                aria-selected={isSelected}
                 onClick={() => onSelectCategory(cat)}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer ${
+                className={`min-h-[44px] px-4 py-2 rounded-xl text-xs font-semibold transition-colors shrink-0 whitespace-nowrap cursor-pointer border ${
                   isSelected
-                    ? 'bg-[#1B3D34] text-white shadow-xs'
-                    : 'bg-[#F8F8F6] text-[#707873] hover:text-[#1B3D34] hover:bg-[#E5E7EB]/50'
+                    ? 'bg-[#183B32] text-white border-[#183B32] shadow-2xs'
+                    : 'bg-[#F8F8F6] text-[#5C6660] border-[#E5E7EB] hover:text-[#183B32] hover:border-[#CBD5CB]'
                 }`}
               >
                 {cat === 'ALL' ? 'All Experts' : cat}
@@ -111,26 +108,26 @@ export const ConsultationFilters: React.FC<ConsultationFiltersProps> = ({
           })}
         </div>
 
-        {/* Clear Filters Button if any filter active */}
         {hasActiveFilters && (
           <button
             type="button"
             onClick={handleResetFilters}
-            className="shrink-0 text-xs font-bold text-[#F28C28] hover:text-[#1B3D34] transition-colors flex items-center gap-1 cursor-pointer pl-2"
+            className="min-h-[44px] px-3 shrink-0 text-xs font-semibold text-[#C66B4E] hover:text-[#183B32] transition-colors inline-flex items-center gap-1 cursor-pointer"
           >
             <X className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Reset</span>
+            <span>Reset</span>
           </button>
         )}
       </div>
 
-      {/* Results Count Bar */}
-      <div className="flex items-center justify-between text-xs text-[#707873] pt-1">
+      {/* Concise Count Footer */}
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#66716B] pt-0.5">
         <span>
-          Showing <strong className="text-[#1B3D34]">{totalResults}</strong> approved expert{totalResults === 1 ? '' : 's'}
+          Showing <strong className="text-[#18211E]">{totalResults}</strong> specialist
+          {totalResults === 1 ? '' : 's'}
         </span>
-        <span className="text-[11px] text-[#707873]">
-          Each consultation is verified by Hutty before scheduling
+        <span className="text-[11px] text-[#66716B]">
+          45-minute advisory session · Direct confirmation after booking review
         </span>
       </div>
     </div>
